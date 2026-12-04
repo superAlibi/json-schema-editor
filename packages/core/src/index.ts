@@ -1,8 +1,22 @@
 export type {
+  EditorFields,
+  EditorRegistry,
+  EditorTemplates,
   EditorThemeClasses,
+  EditorThemePreset,
+  EditorUiSchema,
+  EditorUiSchemaNode,
+  EditorWidgets,
   EnumInputContext,
   KeyInputContext,
+  TypeSelectorContext,
 } from "./extensions/types.ts";
+export {
+  mergeEditorRegistries,
+  mergeThemePresets,
+  resolveUiSchemaAtPath,
+  resolveWidgetRef,
+} from "./extensions/uiSchema.ts";
 export { en, type Translation, zh } from "./i18n/index.ts";
 export { createSchemaFromJson, inferSchema } from "./inference/schemaInference.ts";
 export {
@@ -51,8 +65,10 @@ export {
 } from "./store/schemaStore.ts";
 export { cn, getTypeBadgeClass, getTypeLabel } from "./utils/typeMeta.ts";
 export {
+  createAjvValidator,
   extractErrorPosition,
   findLineNumberForPath,
+  type SchemaValidator,
   type ValidationError,
   type ValidationResult,
   validateJson,

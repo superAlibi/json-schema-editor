@@ -22,6 +22,22 @@ export interface ValidationResult {
   errors?: ValidationError[];
 }
 
+/**
+ * Pluggable JSON Schema validator contract (mirrors RJSF's validator adapter boundary).
+ * Consumers can pass a custom validator or use the built-in `createAjvValidator()`.
+ */
+export interface SchemaValidator {
+  validate(jsonString: string, schema: JSONSchema): ValidationResult;
+}
+
+export function createAjvValidator(): SchemaValidator {
+  return {
+    validate(jsonString: string, schema: JSONSchema): ValidationResult {
+      return validateJson(jsonString, schema);
+    },
+  };
+}
+
 export function findLineNumberForPath(
   jsonStr: string,
   path: string,
