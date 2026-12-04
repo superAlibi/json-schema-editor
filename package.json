@@ -1,0 +1,22 @@
+{
+  "name": "jse-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.4",
+  "scripts": {
+    "dev": "pnpm --filter @jse/playground dev",
+    "build": "pnpm --filter @jse/core build && pnpm --filter @jse/vue build && pnpm --filter @jse/playground build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.10",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2",
+    "vitest": "^4.0.18"
+  }
+}

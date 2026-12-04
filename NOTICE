@@ -1,0 +1,21 @@
+jse-monorepo — Modular JSON Schema Editor Monorepo
+
+This project draws inspiration from and migrates core JSON Schema logic
+(schema types, validation tree, JSON Schema inference, Ajv validation, i18n
+copy, and anti-loop store design) from:
+
+1. jsonschema-builder-vue (https://github.com/gcasotti/jsonschema-builder-vue)
+   Copyright (c) 2026 Gianluca Casotti (Vue port)
+   Licensed under the MIT License.
+
+2. jsonjoy-builder (https://github.com/lovasoa/jsonjoy-builder)
+   Copyright (c) 2025 Ophir LOJKINE
+   Licensed under the MIT License.
+
+Substantial architectural changes in this repository include:
+- Splitting framework-agnostic schema logic into `@jse/core`
+- Replacing PrimeVue UI primitives with dependency-free accessible primitives
+- Introducing `--jse-*` semantic CSS variables and Tailwind CSS v4 presets
+- Adding injectable extension points (`keyInput` and `enumInput`) with safe
+  fallbacks, `markRaw` protection, and atomic batch enum updates
+- Adding dedicated `enum` mode and exposing `integer` in type selection UI
