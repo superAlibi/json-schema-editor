@@ -1,0 +1,166 @@
+import { z } from "zod";
+
+export const simpleTypes = [
+  "string",
+  "number",
+  "integer",
+  "boolean",
+  "object",
+  "array",
+  "null",
+] as const;
+
+export const baseSchema = z.object({
+  $id: z.string().optional(),
+  $schema: z.string().optional(),
+  $ref: z.string().optional(),
+  $anchor: z.string().optional(),
+  $dynamicRef: z.string().optional(),
+  $dynamicAnchor: z.string().optional(),
+  $vocabulary: z.record(z.string(), z.boolean()).optional(),
+  $comment: z.string().optional(),
+  title: z.string().optional(),
+  description: z.string().optional(),
+  default: z.unknown().optional(),
+  deprecated: z.boolean().optional(),
+  readOnly: z.boolean().optional(),
+  writeOnly: z.boolean().optional(),
+  examples: z.array(z.unknown()).optional(),
+  type: z.union([z.enum(simpleTypes), z.array(z.enum(simpleTypes))]).optional(),
+
+  // String validations
+  minLength: z.number().int().min(0).optional(),
+  maxLength: z.number().int().min(0).optional(),
+  pattern: z.string().optional(),
+  format: z.string().optional(),
+  contentMediaType: z.string().optional(),
+  contentEncoding: z.string().optional(),
+
+  // Number validations
+  multipleOf: z.number().positive().optional(),
+  minimum: z.number().optional(),
+  maximum: z.number().optional(),
+  exclusiveMinimum: z.number().optional(),
+  exclusiveMaximum: z.number().optional(),
+
+  // Array validations
+  minItems: z.number().int().min(0).optional(),
+  maxItems: z.number().int().min(0).optional(),
+  uniqueItems: z.boolean().optional(),
+  minContains: z.number().int().min(0).optional(),
+  maxContains: z.number().int().min(0).optional(),
+
+  // Object validations
+  required: z.array(z.string()).optional(),
+  minProperties: z.number().int().min(0).optional(),
+  maxProperties: z.number().int().min(0).optional(),
+  dependentRequired: z.record(z.string(), z.array(z.string())).optional(),
+
+  // Value validations
+  const: z.unknown().optional(),
+  enum: z.array(z.unknown()).optional(),
+});
+
+export type JSONSchema =
+  | boolean
+  | (z.infer<typeof baseSchema> & {
+      $defs?: Record<string, JSONSchema>;
+      contentSchema?: JSONSchema;
+      items?: JSONSchema;
+      prefixItems?: JSONSchema[];
+      contains?: JSONSchema;
+      unevaluatedItems?: JSONSchema;
+      properties?: Record<string, JSONSchema>;
+      patternProperties?: Record<string, JSONSchema>;
+      additionalProperties?: JSONSchema | boolean;
+      propertyNames?: JSONSchema;
+      dependentSchemas?: Record<string, JSONSchema>;
+      unevaluatedProperties?: JSONSchema;
+      allOf?: JSONSchema[];
+      anyOf?: JSONSchema[];
+      oneOf?: JSONSchema[];
+      not?: JSONSchema;
+      if?: JSONSchema;
+      then?: JSONSchema;
+      else?: JSONSchema;
+    });
+
+export const jsonSchemaType: z.ZodType<JSONSchema> = z.lazy(() =>
+  z.union([
+    baseSchema.extend({
+      $defs: z.record(z.string(), jsonSchemaType).optional(),
+      contentSchema: jsonSchemaType.optional(),
+      items: jsonSchemaType.optional(),
+      prefixItems: z.array(jsonSchemaType).optional(),
+      contains: jsonSchemaType.optional(),
+      unevaluatedItems: jsonSchemaType.optional(),
+      properties: z.record(z.string(), jsonSchemaType).optional(),
+      patternProperties: z.record(z.string(), jsonSchemaType).optional(),
+      additionalProperties: z.union([jsonSchemaType, z.boolean()]).optional(),
+      propertyNames: jsonSchemaType.optional(),
+      dependentSchemas: z.record(z.string(), jsonSchemaType).optional(),
+      unevaluatedProperties: jsonSchemaType.optional(),
+      allOf: z.array(jsonSchemaType).optional(),
+      anyOf: z.array(jsonSchemaType).optional(),
+      oneOf: z.array(jsonSchemaType).optional(),
+      not: jsonSchemaType.optional(),
+      if: jsonSchemaType.optional(),
+      // biome-ignore lint/suspicious/noThenProperty: required by JSON Schema specification
+      then: jsonSchemaType.optional(),
+      else: jsonSchemaType.optional(),
+    }),
+    z.boolean(),
+  ]),
+);
+
+export type SchemaType = (typeof simpleTypes)[number];
+
+/** Field type choices exposed by visual editor controls (includes dedicated "enum" mode). */
+export type EditorFieldType = SchemaType | "enum";
+
+export type EnumValueType = "string" | "number" | "integer" | "boolean" | "mixed";
+
+export interface NewField {
+  name: string;
+  type: EditorFieldType;
+  description?: string;
+  required?: boolean;
+  validation?: ObjectJSONSchema;
+  additionalProperties?: boolean;
+  /** Initial enum values when creating an enum field (defaults to []). */
+  enumValues?: unknown[];
+  /** Underlying value type when creating an enum field (defaults to "string"). */
+  enumValueType?: EnumValueType;
+}
+
+export interface SchemaPropertyItem {
+  name: string;
+  schema: JSONSchema;
+  required: boolean;
+}
+
+export type ObjectJSONSchema = Exclude<JSONSchema, boolean>;
+
+export function isBooleanSchema(schema: JSONSchema): schema is boolean {
+  return typeof schema === "boolean";
+}
+
+export function isObjectSchema(schema: JSONSchema): schema is ObjectJSONSchema {
+  return !isBooleanSchema(schema) && typeof schema === "object" && schema !== null;
+}
+
+export function asObjectSchema(schema: JSONSchema): ObjectJSONSchema {
+  return isObjectSchema(schema) ? schema : { type: "null" };
+}
+
+export function getSchemaDescription(schema: JSONSchema): string {
+  return isObjectSchema(schema) ? schema.description || "" : "";
+}
+
+export function withObjectSchema<T>(
+  schema: JSONSchema,
+  fn: (schema: ObjectJSONSchema) => T,
+  defaultValue: T,
+): T {
+  return isObjectSchema(schema) ? fn(schema) : defaultValue;
+}
