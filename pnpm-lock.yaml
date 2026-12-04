@@ -26,6 +26,9 @@ importers:
       '@jse/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@jse/ui-schema':
+        specifier: workspace:*
+        version: link:../../packages/ui-schema
       '@jse/vue':
         specifier: workspace:*
         version: link:../../packages/vue
