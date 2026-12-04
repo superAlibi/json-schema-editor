@@ -1,22 +1,3 @@
-export type {
-  EditorFields,
-  EditorRegistry,
-  EditorTemplates,
-  EditorThemeClasses,
-  EditorThemePreset,
-  EditorUiSchema,
-  EditorUiSchemaNode,
-  EditorWidgets,
-  EnumInputContext,
-  KeyInputContext,
-  TypeSelectorContext,
-} from "./extensions/types.ts";
-export {
-  mergeEditorRegistries,
-  mergeThemePresets,
-  resolveUiSchemaAtPath,
-  resolveWidgetRef,
-} from "./extensions/uiSchema.ts";
 export { en, type Translation, zh } from "./i18n/index.ts";
 export { createSchemaFromJson, inferSchema } from "./inference/schemaInference.ts";
 export {

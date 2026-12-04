@@ -1,36 +1,20 @@
-# jse-monorepo
+# JSE Monorepo — Extensible JSON Schema Editor
 
-Modular, themeable, framework-agnostic JSON Schema editor monorepo — Vue 3 first, designed for future React and SolidJS view adapters.
+A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) (and the original React implementation by Ophir LOJKINE) and the layered UI architecture of [`react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form).
 
 ## Packages
 
-| Directory | Package | Status | Description |
-|---|---|---|---|
-| `packages/core` | `@jse/core` | Ready | Framework-agnostic schema types, headless observable `SchemaStore`, immutable tree operations, Zod constraint validation tree, Ajv JSON validator, JSON-to-Schema inference, i18n (`en`, `zh`), extension point contracts |
-| `packages/vue` | `@jse/vue` | Ready | Vue 3 visual editor built on dependency-free UI primitives, `--jse-*` semantic CSS tokens, Tailwind CSS v4 preset, and `keyInput` / `enumInput` extension points |
-| `packages/react` | `@jse/react` | Reserved | Planned React 18/19 adapter (`useSyncExternalStore` + Context registry) |
-| `packages/solid` | `@jse/solid` | Reserved | Planned SolidJS adapter (`createSignal` + Context registry) |
-| `apps/playground` | `@jse/playground` | Ready | Interactive demo showcasing default fallbacks, custom `keyInput` / `enumInput`, and Tailwind CSS theming |
+| Package | Description |
+| --- | --- |
+| [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
+| [`@jse/ui-schema`](./packages/ui-schema) | Independent, framework-agnostic UI Definition layer: `EditorUiSchema`, `createUiSchemaStore`, `ComponentDefinition` with explicit `propsSchema`, component registry, `propsSchema` option validation, theme presets, and optional decompiler adapters. |
+| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), independent UI definition editor (`UiSchemaEditor`), dependency-free primitives, `--jse-*` semantic CSS tokens, Tailwind CSS v4 preset, and default fallbacks. |
+| `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
+| `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
+| `packages/themes` | Reserved for future UI-library theme packs (`EditorThemePreset`). |
+| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo showcasing custom `keyInput`, custom batch `enumInput`, Tailwind custom themes, the `propsSchema` → `UiSchema` closed loop, and an RJSF-style live form preview. |
 
-## Quick Start
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Common workspace commands:
-
-```bash
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
-```
-
-## Basic Usage (Vue 3)
-
-`JsonSchemaEditor` uses `:schema` + `@update:schema` (compatible with `v-model:schema`):
+## Quick Start (Vue 3)
 
 ```vue
 <script setup lang="ts">
@@ -41,64 +25,105 @@ import "@jse/vue/styles.css";
 const schema = ref<JSONSchema>({
   type: "object",
   properties: {
-    status: { type: "string", enum: ["draft", "published"] },
+    username: { type: "string", description: "Login name" },
+    age: { type: "integer", minimum: 0 },
+    role: { type: "string", enum: ["admin", "editor", "viewer"] },
   },
-  required: ["status"],
+  required: ["username"],
 });
 </script>
 
 <template>
   <JsonSchemaEditor
-    v-model:schema="schema"
-    :show-json-editor="true"
-    :show-fullscreen="true"
-    :enable-enum-type="true"
+    :schema="schema"
+    @update:schema="schema = $event"
   />
 </template>
 ```
 
-`SchemaVisualEditor` also works standalone with `:schema` and `@update:schema` (or inside `JsonSchemaEditor` via injected store).
+> **Note (API accuracy):** Unlike upstream's README, `JsonSchemaEditor` and standalone `SchemaVisualEditor` use `:schema` + `@update:schema` (not `v-model`).
 
-## Custom Component Extension Points
+## Extension Points & RJSF-Style UI Layer
 
-Inject custom components for property keys (`keyInput`) and enum value editing/importing (`enumInput`) via `:components` prop, `provideEditorComponents()`, or `#key-input` / `#enum-input` scoped slots.
+### 1. Shorthand Extension Props (`:components`)
 
-- **Fallback behavior**: If `keyInput` is omitted, a plain text input (`DefaultKeyInput`) is rendered. If `enumInput` is omitted, manual chip-based enum entry (`DefaultEnumInput`) is rendered.
-- **`markRaw` protection**: `@jse/vue` automatically wraps injected components with `markRaw` internally so Vue never turns component definitions into reactive proxies.
-- **Atomic batch enum update**: `enumInput` calls `onUpdate(newValues)` once with the full array, updating the store in a single commit and avoiding rate-limit drops (`MAX_COMMITS_PER_BATCH`).
+Replace key input, enum importer, or type selector globally; omitted slots automatically fall back to built-in defaults (`DefaultKeyInput`, `DefaultEnumInput`, `TypeDropdown`). Injected components are automatically wrapped with `markRaw()`.
 
 ```vue
-<script setup lang="ts">
-import { markRaw } from "vue";
-import { JsonSchemaEditor, type EditorComponents } from "@jse/vue";
-import DictKeySelect from "./DictKeySelect.vue";
-import DictEnumImporter from "./DictEnumImporter.vue";
-
-const components: EditorComponents = {
-  keyInput: markRaw(DictKeySelect),
-  enumInput: markRaw(DictEnumImporter),
-};
-</script>
-
-<template>
-  <JsonSchemaEditor v-model:schema="schema" :components="components" />
-</template>
+<JsonSchemaEditor
+  :schema="schema"
+  :components="{
+    keyInput: MyCatalogKeyInput,
+    enumInput: MyDictEnumImporter,
+    typeSelector: MyTypeSelector,
+  }"
+  @update:schema="schema = $event"
+/>
 ```
 
-## Theming (`--jse-*` & Tailwind CSS)
+Scoped slots `#key-input` and `#enum-input` are also supported and take highest precedence.
 
-No PrimeVue or third-party UI library is required. Customize appearance at three levels:
+### 2. Independent UI Definition (`:registry` + `:editor-ui-schema`)
 
-1. **CSS variables (`--jse-*`)**: Override tokens on `.jse-root` or a wrapper element (light & `.dark` / `[data-theme="dark"]` supported out of the box).
-2. **Tailwind CSS v4 preset**: Import `@jse/vue/tailwind.css` to map `--color-jse-*` theme colors onto `--jse-*` tokens.
-3. **Slot class overrides (`:theme` prop)**: Pass Tailwind classes for `root`, `header`, `panel`, `row`, `button`, `buttonPrimary`, `input`, `badge`, `chip`, `dialog` (merged with `tailwind-merge`).
+Keep schema structure and UI rendering completely decoupled via `@jse/ui-schema`:
 
-See [`docs/architecture.md`](./docs/architecture.md) for the full API specification, store invariants, and React/SolidJS adapter guidelines.
+```ts
+import { createComponentRegistry, defineComponentDefinition } from "@jse/ui-schema";
 
-## License & Acknowledgments
+const registry = createComponentRegistry([
+  defineComponentDefinition({
+    name: "catalogKey",
+    kind: "widget",
+    slot: "keyInput",
+    propsSchema: {
+      type: "object",
+      properties: {
+        prefix: { type: "string" },
+        allowCustom: { type: "boolean" },
+      },
+    },
+    component: DictKeySelect,
+  }),
+]);
+
+const editorUiSchema = {
+  "ui:keyWidget": "catalogKey",
+  "ui:options": { prefix: "biz_", allowCustom: true },
+  country: {
+    "ui:enumWidget": "dictImporter",
+    "ui:options": { dictId: "countries" },
+  },
+};
+```
+
+```vue
+<JsonSchemaEditor
+  :schema="schema"
+  :registry="registry.toEditorRegistry()"
+  :editor-ui-schema="editorUiSchema"
+  @update:schema="schema = $event"
+/>
+```
+
+## Theming (`--jse-*` + Tailwind CSS)
+
+- **Plain CSS**: Import `@jse/vue/styles.css` and override `--jse-*` tokens on your wrapper (or toggle `.dark` / `[data-theme="dark"]`).
+- **Tailwind CSS v4**: Import `@jse/vue/tailwind.css` for `@theme` utilities (`bg-jse-accent`, `border-jse-border`, etc.) and pass `:theme` slot classes or `:theme-preset`.
+
+## Development Commands
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm dev        # starts apps/playground
+```
+
+For full architecture details, decompilation trade-offs, and React/Solid extension guidelines, see [`docs/architecture.md`](./docs/architecture.md).
+
+## Attribution & License
 
 MIT License — see [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
-
-Core schema operations, constraint validation, JSON Schema inference, and visual editor design were adapted from:
-- [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) (MIT, Copyright (c) 2026 Gianluca Casotti)
-- [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) (MIT, Copyright (c) 2025 Ophir LOJKINE)
+Based on `jsonschema-builder-vue` (Copyright © 2026 Gianluca Casotti) and `jsonjoy-builder` (Copyright © 2025 Ophir LOJKINE), with UI-layer inspiration from `react-jsonschema-form`.

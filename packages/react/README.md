@@ -1,10 +1,11 @@
 # @jse/react (Reserved)
 
-This directory is reserved for the future React 18/19 view adapter built on `@jse/core`.
+This directory is reserved for the future React 18/19 view adapter built on `@jse/core` and `@jse/ui-schema`.
 
 Planned implementation highlights:
-- Subscribe to `@jse/core`'s `SchemaStore` via `useSyncExternalStore(store.subscribe, store.getSnapshot)`.
-- Provide `keyInput` and `enumInput` extension points through React Context (`EditorComponentsProvider`) using the shared `KeyInputContext` and `EnumInputContext` types from `@jse/core`.
-- Share the `--jse-*` CSS token contract and `EditorThemeClasses` slot overrides.
+- Subscribe to `@jse/core`'s `SchemaStore` and `@jse/ui-schema`'s `UiSchemaStore` via `useSyncExternalStore(store.subscribe, store.getSnapshot)`.
+- Provide `EditorRegistry`, `EditorUiSchema`, and `ComponentRegistry` through React Context using the shared `KeyInputContext`, `EnumInputContext`, and `TypeSelectorContext` contracts from `@jse/ui-schema`.
+- Optional build-time `PropsSchemaExtractor` adapter backed by `react-docgen-typescript` / `react-docgen` (falling back behind explicit `propsSchema`).
+- Share the `--jse-*` CSS token contract and `EditorThemeClasses` / `EditorThemePreset` overrides.
 
 See [`../../docs/architecture.md`](../../docs/architecture.md) for details.
