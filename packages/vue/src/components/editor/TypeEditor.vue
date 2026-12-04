@@ -34,11 +34,23 @@ const registry = useEditorComponents();
 const resolvedType = computed(() =>
   deriveEditorFieldType(props.schema, registry.value.enableEnumType),
 );
+
+const customFieldComponent = computed(() => registry.value.fields[resolvedType.value]);
 </script>
 
 <template>
+  <component
+    v-if="customFieldComponent"
+    :is="customFieldComponent"
+    :read-only="readOnly"
+    :schema="schema"
+    :path="path"
+    :validation-node="validationNode"
+    :depth="depth"
+    @change="emit('change', $event)"
+  />
   <EnumEditor
-    v-if="resolvedType === 'enum'"
+    v-else-if="resolvedType === 'enum'"
     :read-only="readOnly"
     :schema="schema"
     :path="path"

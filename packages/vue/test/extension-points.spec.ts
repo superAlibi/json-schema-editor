@@ -1,4 +1,5 @@
-import type { EnumInputContext, KeyInputContext, ObjectJSONSchema } from "@jse/core";
+import type { ObjectJSONSchema } from "@jse/core";
+import type { EnumInputContext, KeyInputContext } from "@jse/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";

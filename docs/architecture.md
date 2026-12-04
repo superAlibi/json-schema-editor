@@ -182,7 +182,40 @@ All versions, licenses, and exports below were verified directly against each pa
   - **Heavy React & Architecture Coupling**: Storybook's Manager, Controls panel, and `@storybook/addon-docs/blocks` hard-depend on **React + ReactDOM + Emotion (`@emotion/react`) + MDX (`@mdx-js/react`) + Manager/Preview iframe Channel IPC**. Embedding them inside a Vue or Solid product (or a lightweight headless SDK) drags in a full second UI framework, megabytes of bundle weight, and fragile iframe/channel plumbing.
 - **Clear Recommendation**: Build the UI Definition editor and live preview directly on our own **`propsSchema` (JSON Schema) + lightweight native form renderer + `@jse/core`'s `validateJson`** (as implemented in `@jse/vue`'s `UiSchemaEditor` and `apps/playground`'s `LiveFormPreview`). This delivers true JSON Schema validation, zero React lock-in, tiny bundle size, and full multi-framework portability.
 
-### 4.4 Degradation Rules for Non-JSON-Schema Types (`docgenPropsToJsonSchema`)
+### 4.4 Market Landscape: Component Props Extractors & Direct-to-JSON-Schema Tools (Source-Verified)
+
+All versions, licenses, maintenance states, and output formats below were verified directly against each project's `package.json`, README, and commit history (as of Dec 2026):
+
+| Framework / Scope | Tool | Verified Version | License | Maintenance Activity | Output Format | TypeScript Support | Conversion Cost to Our `propsSchema` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Vue** | **`vue-component-meta`** (`vuejs/language-tools`) | `3.3.14` | **MIT** | **Very active** (Official Vue tooling) | Custom `ComponentMeta` / `PropertyMeta` tree (`schema.kind`: `enum`/`literal`/`array`/`object`/`event`) | **Full** (Volar + TS Language Service; `<script setup lang="ts">`, cross-file imports, TS enums) | Low–Medium (needs thin mapper `vueComponentMetaToPropsSchema` -> JSON Schema; implemented in `@jse/vue`) |
+| **Vue** | **`vue-docgen-api`** (`vue-styleguidist`) | `4.79.2` | **MIT** | Active (maintenance) | Custom `ComponentDoc` JSON | Partial (`@vue/compiler-sfc` + `@babel/parser`; weak on cross-file TS types/generics) | Medium (needs adapter + manual fixes for cross-file types) |
+| **React** | **`react-docgen`** (`reactjs/react-docgen`) | `8.0.4` | **MIT** | **Active** | Custom `Documentation` JSON | Partial (Babel AST; fast, but incomplete on cross-file TS interfaces & utility types) | Medium (custom AST -> JSON Schema mapper) |
+| **React** | **`react-docgen-typescript`** (`styleguidist`) | `2.4.0` | **MIT** | Slower cadence (peer `ts >= 4.3`) | Custom `ComponentDoc` JSON | **Strong** (TS Compiler API; resolves cross-file interfaces & unions, slower) | Medium (custom `PropItem` -> JSON Schema mapper; deprecated in Storybook 11+ builder path) |
+| **SolidJS** | **No mature standalone docgen package** (`storybook-solidjs-vite` `10.7.2` embeds internal `solid-component-meta`) | N/A | MIT (Storybook plugin) | Community (coupled to Storybook) | `__docgenInfo` (Storybook-internal) | Full inside Storybook plugin only | High if trying to extract from Storybook; **use `ts-morph` / TS Compiler API + `ts-json-schema-generator` instead** |
+| **Framework-Agnostic (TS -> JSON Schema)** | **`ts-json-schema-generator`** (`vega/ts-json-schema-generator`) | `2.0.0` | **MIT** | **Very active** (Node `>=22`, TS `>=5.9 <7`) | **Standard JSON Schema Draft-07 directly** | **Full** (TS AST + compiler; interfaces, type aliases, generics, literal unions, JSDoc `@minimum`/`@pattern`/`@default`) | **Minimal (near zero)** — directly outputs JSON Schema! Just strip/skip non-JSON callback/slot keys |
+| **Framework-Agnostic (TS -> JSON Schema)** | **`typescript-json-schema`** (`YousefED/typescript-json-schema`) | `0.68.0` | **BSD-3-Clause** | **Maintenance mode** (README recommends `ts-json-schema-generator`) | **Standard JSON Schema Draft-07 directly** | Strong (TS `~5.9.3`, type-hierarchy based; weaker on complex type aliases than Vega's generator) | Minimal, but prefer `ts-json-schema-generator` (MIT + actively developed) |
+| **Framework-Agnostic (TS AST)** | **`ts-morph`** (`dsherret/ts-morph`) | `28.0.0` | **MIT** | **Very active** (TS `~6.0.2`) | TypeScript AST / Symbol API (not a schema) | **Full** (wraps TS Compiler API) | Foundation tool: locates component props type symbol in Solid/React/TS files for `ts-json-schema-generator` |
+| **Web Components** | **`@custom-elements-manifest/analyzer`** (`open-wc/custom-elements-manifest`) | `0.11.0` | **MIT** | Active (`typescript ~5.4.2`) | `custom-elements.json` (CEM v1.0.0, **not** JSON Schema) | Good for Custom Elements / Lit / Stencil; **not** for Vue SFC, React FC, or Solid FC | High for non-WC frameworks (only useful if adding Web Components support) |
+
+#### Which Route Has the Lowest Conversion Cost to Our `propsSchema`?
+
+1. **Direct-to-JSON-Schema Route (`ts-json-schema-generator` v2.0.0, MIT) — Lowest Conversion Cost Overall**:
+   - Whenever a widget defines its configurable options as a TypeScript interface/type (e.g. `export interface DictKeyOptions { prefix?: string; catalogGroup: "user" | "commerce" | "geo"; allowCustom?: boolean }`), **`ts-json-schema-generator`** emits a ready-to-use **JSON Schema Draft-07** directly, including JSDoc constraints (`@minLength`, `@pattern`, `@minimum`, `@default`, `@description`) — **zero intermediate docgen-to-JSON-Schema translation needed**, and **100% framework-agnostic** across React, Solid, and Vue!
+   - Caveat: If pointed at raw component props containing framework callbacks (`onUpdate: () => void`) or `JSX.Element`/`VNode`, those non-JSON fields must be excluded (e.g. via `@ignore` JSDoc tag or a thin post-filter / `Omit<Props, ContextKeys>`).
+2. **Per-Framework Recommended Extractor Matrix**:
+   - **Vue (`@jse/vue`)**:
+     - *Primary*: Explicit `propsSchema` (or `ts-json-schema-generator` on exported `UiOptions` TS interface).
+     - *SFC Extraction*: **`vue-component-meta`** (`v3.3.14`, MIT) via our `vueComponentMetaToPropsSchema()` adapter (handles `.vue` `<script setup lang="ts">` `defineProps<T>()` + `withDefaults()`).
+     - *Zero-build Browser Fallback*: `createVueRuntimePropsExtractor()` (implemented in `@jse/vue`).
+   - **React (`@jse/react`)**:
+     - *Primary*: **`ts-json-schema-generator`** on exported `Props` / `UiOptions` interface (lowest conversion cost).
+     - *Fallback for inline/non-exported FC props*: **`react-docgen-typescript`** (`v2.4.0`, MIT) or `ts-morph` + `ts-json-schema-generator`.
+   - **SolidJS (`@jse/solid`)** *(no mature standalone docgen tool today)*:
+     - *Self-built lightweight extractor*: Use **`ts-morph` (v28.0.0, MIT)** (or raw TS Compiler API) to resolve the first parameter type of `Component<P>` / `(props: P) => JSX.Element`, then feed that type directly into **`ts-json-schema-generator`** to emit JSON Schema.
+   - **Web Components (optional future)**: `@custom-elements-manifest/analyzer` (`v0.11.0`, MIT) with a CEM-attributes-to-JSON-Schema adapter.
+
+### 4.5 Degradation Rules for Non-JSON-Schema Types (`docgenPropsToJsonSchema`)
 
 Static and runtime component props frequently include TypeScript/framework constructs that have no direct JSON Schema equivalent. `@jse/ui-schema`'s `docgenPropsToJsonSchema()` enforces deterministic degradation and emits structured `PropsSchemaDiagnostic` entries:
 
@@ -199,7 +232,7 @@ Static and runtime component props frequently include TypeScript/framework const
 
 **Precedence Rule (`mergePropsSchemas(extracted, explicit)`)**: Explicit hand-authored `propsSchema` **always overrides** extracted metadata property-by-property, allowing teams to bootstrap quickly with docgen while retaining full control over validation rules (`pattern`, `minLength`, `minimum`, `enum`).
 
-### 4.5 Decompilation & Adapter Interfaces in `@jse/ui-schema`
+### 4.6 Decompilation & Adapter Interfaces in `@jse/ui-schema`
 
 1. **`PropsSchemaExtractor<TComponent>`**: Framework-agnostic adapter contract (`extractPropsSchema(component): PropsSchemaExtractionResult | null`), paired with `docgenPropsToJsonSchema()` and `mergePropsSchemas(extracted, explicit)`.
 2. **`decompileToManifest()`**: Strips framework-specific component references from `ComponentRegistry` and emits a pure-JSON `ComponentManifestItem[]` (`name`, `kind`, `slot`, `title`, `description`, `propsSchema`, `defaultOptions`), safe to serialize or consume in remote builders.

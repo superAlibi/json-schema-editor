@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { type JSONSchema, type ValidationResult, validateJson } from "@jse/core";
+import {
+  type JSONSchema,
+  type SchemaValidator,
+  type ValidationResult,
+  validateJson,
+} from "@jse/core";
 import { computed, ref } from "vue";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import JseButton from "../primitives/JseButton.vue";
@@ -8,6 +13,7 @@ import JseDialog from "../primitives/JseDialog.vue";
 const props = defineProps<{
   visible: boolean;
   schema: JSONSchema;
+  validator?: SchemaValidator;
 }>();
 
 const emit = defineEmits<{
@@ -19,7 +25,9 @@ const jsonInput = ref("");
 
 const result = computed<ValidationResult | null>(() => {
   if (!jsonInput.value.trim()) return null;
-  return validateJson(jsonInput.value, props.schema);
+  return props.validator
+    ? props.validator.validate(jsonInput.value, props.schema)
+    : validateJson(jsonInput.value, props.schema);
 });
 </script>
 

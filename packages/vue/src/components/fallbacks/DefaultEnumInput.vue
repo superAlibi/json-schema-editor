@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { type EnumInputContext, normalizeEnumValues } from "@jse/core";
+import { normalizeEnumValues } from "@jse/core";
+import type { EnumInputContext } from "@jse/ui-schema";
 import { ref } from "vue";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import JseButton from "../primitives/JseButton.vue";

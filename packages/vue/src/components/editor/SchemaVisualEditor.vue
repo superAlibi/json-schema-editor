@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { buildValidationTree, isObjectSchema, type JSONSchema } from "@jse/core";
 import {
-  buildValidationTree,
+  type EditorRegistry,
   type EditorThemeClasses,
+  type EditorThemePreset,
+  type EditorUiSchema,
   type EnumInputContext,
-  isObjectSchema,
-  type JSONSchema,
   type KeyInputContext,
-} from "@jse/core";
-import { computed, onBeforeUnmount, type Slot, useSlots, watch } from "vue";
+  mergeThemePresets,
+} from "@jse/ui-schema";
+import { type Component, computed, onBeforeUnmount, type Slot, useSlots, watch } from "vue";
 import {
   type EditorComponents,
   provideEditorComponents,
@@ -31,7 +33,10 @@ const props = withDefaults(
     schema?: JSONSchema;
     readOnly?: boolean;
     components?: EditorComponents;
+    registry?: EditorRegistry<Component>;
+    editorUiSchema?: EditorUiSchema<Component>;
     theme?: EditorThemeClasses;
+    themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
   }>(),
   {
@@ -53,14 +58,26 @@ defineSlots<{
 const slots = useSlots();
 const t = useTranslation();
 
-// Merge with parent extension registry if overrides are supplied
+const mergedPreset = computed(() =>
+  mergeThemePresets<Component>(
+    props.themePreset,
+    props.theme ? { classes: props.theme } : undefined,
+  ),
+);
+
 if (
   props.components !== undefined ||
+  props.registry !== undefined ||
+  props.editorUiSchema !== undefined ||
+  props.themePreset?.registry !== undefined ||
   props.enableEnumType !== undefined ||
   slots["key-input"] ||
   slots["enum-input"]
 ) {
   provideEditorComponents(() => props.components, {
+    registry: () => props.registry,
+    themeRegistry: () => mergedPreset.value.registry,
+    editorUiSchema: () => props.editorUiSchema,
     enableEnumType:
       props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
     keyInputSlot: () => slots["key-input"],
@@ -69,14 +86,16 @@ if (
 }
 
 const parentTheme = useThemeClasses();
-const theme = computed<EditorThemeClasses>(() =>
-  props.theme ? { ...parentTheme.value, ...props.theme } : parentTheme.value,
-);
-if (props.theme !== undefined) {
+const theme = computed<EditorThemeClasses>(() => ({
+  ...parentTheme.value,
+  ...(mergedPreset.value.classes ?? {}),
+}));
+if (props.theme !== undefined || props.themePreset?.classes !== undefined) {
   provideThemeClasses(() => theme.value);
 }
 
-// Support both injected store (inside JsonSchemaEditor) and standalone mode
+const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
+
 const injectedStore = useOptionalSchemaStore();
 const useStandalone = !injectedStore || props.schema !== undefined;
 const store = useStandalone
@@ -126,7 +145,7 @@ const validationTree = computed(() => buildValidationTree(store.schema.value, t.
 </script>
 
 <template>
-  <div :class="mergeThemeClass('jse-visual-panel', theme.panel)">
+  <div :class="mergeThemeClass('jse-visual-panel', theme.panel)" :style="tokenStyle">
     <div :class="mergeThemeClass('jse-toolbar', theme.header)">
       <div class="jse-row-gap">
         <span class="jse-title">{{ t.schemaEditorEditModeVisual }}</span>

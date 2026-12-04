@@ -13,9 +13,9 @@ import {
 import { computed, useId } from "vue";
 import { useEditorComponents } from "../../../composables/useEditorComponents.ts";
 import { useTranslation } from "../../../composables/useTranslation.ts";
+import TypeSelectField from "../../fallbacks/TypeSelectField.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 import JseSwitch from "../../primitives/JseSwitch.vue";
-import TypeDropdown from "../TypeDropdown.vue";
 import TypeEditor from "../TypeEditor.vue";
 
 const props = withDefaults(
@@ -144,9 +144,10 @@ const maxItemsError = computed(
     <div class="jse-stack jse-section-divider">
       <div class="jse-row-gap" style="justify-content: space-between;">
         <span class="jse-label">{{ t.arrayItemTypeLabel }}</span>
-        <TypeDropdown
+        <TypeSelectField
           :read-only="readOnly"
           :model-value="itemType"
+          :path="[...path, 'items']"
           @update:model-value="handleItemTypeChange"
         />
       </div>

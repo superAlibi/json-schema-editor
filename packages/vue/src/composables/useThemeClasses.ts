@@ -1,4 +1,5 @@
-import { cn, type EditorThemeClasses } from "@jse/core";
+import { cn } from "@jse/core";
+import type { EditorThemeClasses } from "@jse/ui-schema";
 import {
   type ComputedRef,
   computed,

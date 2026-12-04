@@ -1,7 +1,16 @@
 <script setup lang="ts">
-import type { EditorThemeClasses, EnumInputContext, JSONSchema, KeyInputContext } from "@jse/core";
+import type { JSONSchema } from "@jse/core";
+import {
+  type EditorRegistry,
+  type EditorThemeClasses,
+  type EditorThemePreset,
+  type EditorUiSchema,
+  type EnumInputContext,
+  type KeyInputContext,
+  mergeThemePresets,
+} from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
-import { onBeforeUnmount, ref, type Slot, useSlots, watch } from "vue";
+import { type Component, computed, onBeforeUnmount, ref, type Slot, useSlots, watch } from "vue";
 import {
   type EditorComponents,
   provideEditorComponents,
@@ -20,7 +29,10 @@ const props = withDefaults(
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
     components?: EditorComponents;
+    registry?: EditorRegistry<Component>;
+    editorUiSchema?: EditorUiSchema<Component>;
     theme?: EditorThemeClasses;
+    themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
   }>(),
   {
@@ -45,13 +57,24 @@ const slots = useSlots();
 const t = useTranslation();
 const isFullscreen = ref(false);
 
+const mergedPreset = computed(() =>
+  mergeThemePresets<Component>(
+    props.themePreset,
+    props.theme ? { classes: props.theme } : undefined,
+  ),
+);
+
 provideEditorComponents(() => props.components, {
+  registry: () => props.registry,
+  themeRegistry: () => mergedPreset.value.registry,
+  editorUiSchema: () => props.editorUiSchema,
   enableEnumType: () => props.enableEnumType,
   keyInputSlot: () => slots["key-input"],
   enumInputSlot: () => slots["enum-input"],
 });
 
-const theme = provideThemeClasses(() => props.theme);
+const theme = provideThemeClasses(() => mergedPreset.value.classes);
+const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
 
 const store = createVueSchemaStore(props.schema);
 provideSchemaStore(store);
@@ -94,6 +117,7 @@ const handleJsonPanelChange = (nextSchema: JSONSchema) => {
 <template>
   <div
     :class="mergeThemeClass(isFullscreen ? 'jse-root jse-fullscreen' : 'jse-root', theme.root)"
+    :style="tokenStyle"
     data-jse-root
   >
     <div :class="mergeThemeClass('jse-toolbar', theme.header)">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KeyInputContext } from "@jse/core";
+import type { KeyInputContext } from "@jse/ui-schema";
 import JseInput from "../primitives/JseInput.vue";
 
 const props = defineProps<KeyInputContext>();

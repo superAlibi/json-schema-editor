@@ -12,15 +12,15 @@ import {
 } from "@jse/core";
 import { ChevronDown, ChevronRight, Trash2 } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import { useEditorComponents } from "../../composables/useEditorComponents.ts";
+import { resolvePathUiSchema, useEditorComponents } from "../../composables/useEditorComponents.ts";
 import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import KeyInputField from "../fallbacks/KeyInputField.vue";
+import TypeSelectField from "../fallbacks/TypeSelectField.vue";
 import JseBadge from "../primitives/JseBadge.vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseInput from "../primitives/JseInput.vue";
-import TypeDropdown from "./TypeDropdown.vue";
 import TypeEditor from "./TypeEditor.vue";
 
 const props = withDefaults(
@@ -64,6 +64,12 @@ watch(
 
 const currentPath = computed(() => [...props.path, props.name]);
 
+const pathUiSchema = computed(() => resolvePathUiSchema(registry.value, currentPath.value));
+const effectiveReadOnly = computed(() =>
+  Boolean(props.readOnly || pathUiSchema.value["ui:readonly"]),
+);
+const uiClassNames = computed(() => pathUiSchema.value["ui:classNames"]);
+
 const siblingKeys = computed(() =>
   store.getExistingKeys(props.path).filter((key) => key !== props.name),
 );
@@ -77,7 +83,7 @@ const description = computed(() => getSchemaDescription(props.schema));
 const errorCount = computed(() => props.validationNode?.cumulativeChildrenErrors ?? 0);
 
 const startEditingName = () => {
-  if (props.readOnly) return;
+  if (effectiveReadOnly.value) return;
   tempName.value = props.name;
   renameError.value = "";
   isEditingName.value = true;
@@ -139,12 +145,12 @@ const handleTypeChange = (newType: EditorFieldType) => {
 };
 
 const handleRequiredToggle = () => {
-  if (props.readOnly) return;
+  if (effectiveReadOnly.value) return;
   store.setPropertyRequired(props.path, props.name, !props.required);
 };
 
 const handleDelete = () => {
-  if (props.readOnly) return;
+  if (effectiveReadOnly.value) return;
   store.deleteProperty(props.path, props.name);
 };
 
@@ -155,7 +161,13 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
 
 <template>
   <div
-    :class="mergeThemeClass('jse-property-card', expanded ? theme.rowExpanded : undefined, theme.row)"
+    :class="
+      mergeThemeClass(
+        'jse-property-card',
+        expanded ? theme.rowExpanded : undefined,
+        mergeThemeClass(theme.row ?? '', uiClassNames),
+      )
+    "
     :style="{ marginLeft: depth > 0 ? '0.25rem' : '0' }"
     :data-jse-property="name"
   >
@@ -174,10 +186,10 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
 
       <div class="jse-property-main">
         <div class="jse-row-gap">
-          <div v-if="!readOnly && isEditingName" style="min-width: 10rem;">
+          <div v-if="!effectiveReadOnly && isEditingName" style="min-width: 10rem;">
             <KeyInputField
               :model-value="tempName"
-              :path="path"
+              :path="currentPath"
               mode="rename"
               :existing-keys="siblingKeys"
               :placeholder="t.fieldNamePlaceholder"
@@ -191,7 +203,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
             v-else
             type="button"
             class="jse-property-name"
-            :disabled="readOnly"
+            :disabled="effectiveReadOnly"
             data-jse-property-name
             @click="startEditingName"
           >
@@ -203,7 +215,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
           </JseBadge>
         </div>
 
-        <div v-if="!readOnly && isEditingDesc" style="margin-top: 0.2rem;">
+        <div v-if="!effectiveReadOnly && isEditingDesc" style="margin-top: 0.2rem;">
           <JseInput
             v-model="tempDesc"
             :placeholder="t.propertyDescriptionPlaceholder"
@@ -213,11 +225,11 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
           />
         </div>
         <button
-          v-else-if="description || !readOnly"
+          v-else-if="description || !effectiveReadOnly"
           type="button"
           class="jse-property-desc"
-          :disabled="readOnly"
-          @click="!readOnly && (isEditingDesc = true)"
+          :disabled="effectiveReadOnly"
+          @click="!effectiveReadOnly && (isEditingDesc = true)"
         >
           {{ description || t.propertyDescriptionButton }}
         </button>
@@ -228,14 +240,15 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
           {{ errorCount }}
         </JseBadge>
 
-        <TypeDropdown
-          :read-only="readOnly"
+        <TypeSelectField
+          :read-only="effectiveReadOnly"
+          :path="currentPath"
           :model-value="fieldType"
           @update:model-value="handleTypeChange"
         />
 
         <button
-          v-if="!readOnly"
+          v-if="!effectiveReadOnly"
           type="button"
           class="jse-btn jse-btn-ghost jse-btn-sm"
           :title="required ? t.propertyRequired : t.propertyOptional"
@@ -246,7 +259,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
         </button>
 
         <JseButton
-          v-if="!readOnly"
+          v-if="!effectiveReadOnly"
           type="button"
           variant="danger"
           size="icon"
@@ -261,7 +274,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
 
     <div v-if="expanded" class="jse-property-body">
       <TypeEditor
-        :read-only="readOnly"
+        :read-only="effectiveReadOnly"
         :schema="schema"
         :path="currentPath"
         :validation-node="validationNode"

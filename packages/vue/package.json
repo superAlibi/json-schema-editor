@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@jse/core": "workspace:*",
+    "@jse/ui-schema": "workspace:*",
     "lucide-vue-next": "^0.562.0"
   },
   "peerDependencies": {
