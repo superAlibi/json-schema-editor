@@ -19,12 +19,12 @@
   box-sizing: border-box;
 }
 
-.jse-fullscreen {
+.jse-root.jse-fullscreen {
   position: fixed;
   inset: 0;
   z-index: 50;
   border-radius: 0;
-  height: 100vh !important;
+  height: 100vh;
 }
 
 .jse-header {
@@ -170,7 +170,9 @@
   background: transparent;
   color: var(--jse-text-muted);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .jse-icon-btn:hover {
@@ -234,7 +236,10 @@
   background: var(--jse-surface);
   color: var(--jse-text);
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .jse-btn:hover:not(:disabled) {
@@ -285,7 +290,9 @@
   font-size: 0.825rem;
   padding: 0.38rem 0.6rem;
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .jse-input:focus,
@@ -368,7 +375,9 @@
   background: var(--jse-surface-hover);
   cursor: pointer;
   padding: 2px;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .jse-switch[aria-checked="true"] {
@@ -476,7 +485,9 @@
   color: var(--jse-text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .jse-type-card:hover {

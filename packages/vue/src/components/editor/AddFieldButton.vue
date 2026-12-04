@@ -1,0 +1,161 @@
+<script setup lang="ts">
+import { type EditorFieldType, type NewField, validateFieldName } from "@jse/core";
+import { HelpCircle, Plus } from "lucide-vue-next";
+import { computed, ref, useId } from "vue";
+import { useSchemaStore } from "../../composables/useSchemaStore.ts";
+import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
+import { useTranslation } from "../../composables/useTranslation.ts";
+import KeyInputField from "../fallbacks/KeyInputField.vue";
+import JseButton from "../primitives/JseButton.vue";
+import JseDialog from "../primitives/JseDialog.vue";
+import JseInput from "../primitives/JseInput.vue";
+import JseSwitch from "../primitives/JseSwitch.vue";
+import SchemaTypeSelector from "./SchemaTypeSelector.vue";
+
+const props = withDefaults(
+  defineProps<{
+    path: string[];
+    variant?: "primary" | "secondary";
+  }>(),
+  { variant: "primary" },
+);
+
+const store = useSchemaStore();
+const t = useTranslation();
+const theme = useThemeClasses();
+
+const dialogVisible = ref(false);
+const fieldName = ref("");
+const fieldType = ref<EditorFieldType>("string");
+const fieldDesc = ref("");
+const fieldRequired = ref(false);
+const errorMessage = ref("");
+
+const fieldNameId = useId();
+const fieldDescId = useId();
+const fieldRequiredId = useId();
+
+const existingKeys = computed(() => store.getExistingKeys(props.path));
+
+const openDialog = () => {
+  fieldName.value = "";
+  fieldType.value = "string";
+  fieldDesc.value = "";
+  fieldRequired.value = false;
+  errorMessage.value = "";
+  dialogVisible.value = true;
+};
+
+const closeDialog = () => {
+  dialogVisible.value = false;
+  errorMessage.value = "";
+};
+
+const handleKeyUpdate = (val: string) => {
+  fieldName.value = val;
+  if (errorMessage.value) errorMessage.value = "";
+};
+
+const handleSubmit = () => {
+  const trimmed = fieldName.value.trim();
+  if (!validateFieldName(trimmed)) {
+    errorMessage.value = t.value.fieldNameLabel;
+    return;
+  }
+  if (existingKeys.value.includes(trimmed)) {
+    errorMessage.value = t.value.fieldNameDuplicateError;
+    return;
+  }
+
+  const newField: NewField = {
+    name: trimmed,
+    type: fieldType.value,
+    description: fieldDesc.value.trim(),
+    required: fieldRequired.value,
+  };
+
+  const added = store.addProperty(props.path, newField);
+  if (!added) {
+    errorMessage.value = t.value.fieldNameDuplicateError;
+    return;
+  }
+  closeDialog();
+};
+</script>
+
+<template>
+  <JseButton
+    type="button"
+    :variant="variant === 'primary' ? 'primary' : 'secondary'"
+    size="sm"
+    :class="mergeThemeClass('', variant === 'primary' ? theme.buttonPrimary : theme.button)"
+    data-jse-add-field-trigger
+    @click="openDialog"
+  >
+    <Plus :size="14" aria-hidden="true" />
+    <span>{{ t.fieldAddNewButton }}</span>
+  </JseButton>
+
+  <JseDialog
+    :visible="dialogVisible"
+    :title="t.fieldAddNewLabel"
+    :description="t.fieldAddNewDescription"
+    @update:visible="(v) => (dialogVisible = v)"
+  >
+    <form class="jse-stack" @submit.prevent="handleSubmit">
+      <div class="jse-grid-2">
+        <div class="jse-field">
+          <label :for="fieldNameId" class="jse-label">
+            {{ t.fieldNameLabel }}
+            <span :title="t.fieldNameTooltip" style="display: inline-flex; vertical-align: middle;">
+              <HelpCircle :size="12" aria-hidden="true" />
+            </span>
+          </label>
+          <KeyInputField
+            :model-value="fieldName"
+            :path="path"
+            mode="create"
+            :existing-keys="existingKeys"
+            :placeholder="t.fieldNamePlaceholder"
+            :on-update="handleKeyUpdate"
+            :on-commit="handleSubmit"
+            :on-cancel="closeDialog"
+          />
+          <span v-if="errorMessage" class="jse-error">{{ errorMessage }}</span>
+        </div>
+
+        <div class="jse-field">
+          <label :for="fieldDescId" class="jse-label">{{ t.fieldDescription }}</label>
+          <JseInput
+            :id="fieldDescId"
+            v-model="fieldDesc"
+            :placeholder="t.fieldDescriptionPlaceholder"
+          />
+        </div>
+      </div>
+
+      <div class="jse-field">
+        <span class="jse-label">{{ t.fieldType }}</span>
+        <SchemaTypeSelector v-model="fieldType" />
+      </div>
+
+      <div class="jse-row-gap" style="justify-content: space-between; padding-top: 0.25rem;">
+        <div class="jse-row-gap">
+          <JseSwitch :id="fieldRequiredId" v-model="fieldRequired" />
+          <label :for="fieldRequiredId" class="jse-label" style="cursor: pointer;">
+            {{ t.fieldRequiredLabel }}
+          </label>
+        </div>
+      </div>
+
+      <div class="jse-dialog-footer">
+        <JseButton type="button" variant="secondary" @click="closeDialog">
+          {{ t.fieldAddNewCancel }}
+        </JseButton>
+        <JseButton type="submit" variant="primary" data-jse-add-field-confirm>
+          {{ t.fieldAddNewConfirm }}
+        </JseButton>
+      </div>
+    </form>
+  </JseDialog>
+</template>

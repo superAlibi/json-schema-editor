@@ -83,9 +83,16 @@ const handleKeydown = (event: KeyboardEvent) => {
         v-model="draft"
         :type="valueType === 'number' || valueType === 'integer' ? 'number' : 'text'"
         :placeholder="t.enumAllowedValuesAddPlaceholder"
+        data-jse-role="default-enum-text"
         @keydown="handleKeydown"
       />
-      <JseButton type="button" variant="secondary" size="sm" @click="handleAdd">
+      <JseButton
+        type="button"
+        variant="secondary"
+        size="sm"
+        data-jse-role="default-enum-add"
+        @click="handleAdd"
+      >
         {{ t.enumAllowedValuesAddLabel }}
       </JseButton>
     </div>

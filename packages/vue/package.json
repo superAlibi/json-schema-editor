@@ -4,7 +4,9 @@
   "type": "module",
   "license": "MIT",
   "description": "Vue 3 visual JSON Schema editor with dependency-free primitives, --jse-* theming, and injectable extension points",
-  "sideEffects": ["*.css"],
+  "sideEffects": [
+    "*.css"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -17,7 +19,9 @@
     "./tokens.css": "./dist/tokens.css",
     "./tailwind.css": "./dist/tailwind.css"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "vite build && cp src/styles/tokens.css dist/tokens.css && cp src/styles/tailwind-preset.css dist/tailwind.css",
     "typecheck": "vue-tsc --noEmit",

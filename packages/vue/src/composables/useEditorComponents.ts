@@ -13,15 +13,15 @@ import {
 } from "vue";
 
 export interface EditorComponents {
-  /** Custom component replacing property-key text input (falls back to DefaultKeyInput). */
-  keyInput?: Component<KeyInputContext>;
-  /** Custom component replacing manual enum value editor (falls back to DefaultEnumInput). */
-  enumInput?: Component<EnumInputContext>;
+  /** Custom component replacing property-key text input (receives `KeyInputContext`; falls back to `DefaultKeyInput`). */
+  keyInput?: Component;
+  /** Custom component replacing manual enum value editor (receives `EnumInputContext`; falls back to `DefaultEnumInput`). */
+  enumInput?: Component;
 }
 
 export interface ResolvedEditorRegistry {
-  keyInput?: Component<KeyInputContext>;
-  enumInput?: Component<EnumInputContext>;
+  keyInput?: Component;
+  enumInput?: Component;
   keyInputSlot?: Slot<KeyInputContext>;
   enumInputSlot?: Slot<EnumInputContext>;
   enableEnumType: boolean;

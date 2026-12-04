@@ -5,8 +5,8 @@ import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClas
 const props = withDefaults(
   defineProps<{
     type?: "button" | "submit" | "reset";
-    variant?: "primary" | "secondary" | "outline" | "ghost";
-    size?: "sm" | "md";
+    variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
+    size?: "sm" | "md" | "icon";
     disabled?: boolean;
     class?: string;
   }>(),
@@ -28,10 +28,12 @@ const classes = computed(() => {
         ? "jse-btn-secondary"
         : props.variant === "ghost"
           ? "jse-btn-ghost"
-          : "";
-  const sizeClass = props.size === "sm" ? "jse-btn-sm" : "";
-  const slotOverride =
-    props.variant === "primary" ? theme.value.buttonPrimary : theme.value.button;
+          : props.variant === "danger"
+            ? "jse-btn-danger"
+            : "";
+  const sizeClass =
+    props.size === "sm" ? "jse-btn-sm" : props.size === "icon" ? "jse-btn-icon" : "";
+  const slotOverride = props.variant === "primary" ? theme.value.buttonPrimary : theme.value.button;
 
   return mergeThemeClass(`jse-btn ${variantClass} ${sizeClass}`.trim(), slotOverride, props.class);
 });

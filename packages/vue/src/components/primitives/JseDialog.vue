@@ -7,6 +7,7 @@ const props = withDefaults(
   defineProps<{
     visible: boolean;
     title?: string;
+    description?: string;
     class?: string;
   }>(),
   { visible: false },
@@ -17,7 +18,9 @@ const emit = defineEmits<{
 }>();
 
 const theme = useThemeClasses();
-const dialogClasses = computed(() => mergeThemeClass("jse-dialog", theme.value.dialog, props.class));
+const dialogClasses = computed(() =>
+  mergeThemeClass("jse-dialog", theme.value.dialog, props.class),
+);
 
 const close = () => {
   emit("update:visible", false);
@@ -63,6 +66,9 @@ onBeforeUnmount(() => {
           <div style="flex: 1 1 auto;">
             <slot name="header">
               <h3 v-if="title" class="jse-header-title">{{ title }}</h3>
+              <p v-if="description" class="jse-muted" style="margin: 0.25rem 0 0;">
+                {{ description }}
+              </p>
             </slot>
           </div>
           <button type="button" class="jse-icon-btn" aria-label="Close" @click="close">

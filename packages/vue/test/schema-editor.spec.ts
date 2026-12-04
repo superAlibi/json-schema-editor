@@ -1,0 +1,123 @@
+import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { nextTick } from "vue";
+import { JsonSchemaEditor, SchemaVisualEditor } from "../src/index.ts";
+
+describe("JsonSchemaEditor & SchemaVisualEditor", () => {
+  it("renders existing properties and emits update:schema when toggling required or deleting", async () => {
+    const initial: ObjectJSONSchema = {
+      type: "object",
+      properties: {
+        username: { type: "string", description: "Login name" },
+        age: { type: "integer" },
+      },
+      required: ["username"],
+    };
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: { schema: initial },
+    });
+
+    expect(wrapper.find('[data-jse-property="username"]').exists()).toBe(true);
+    expect(wrapper.find('[data-jse-property="age"]').exists()).toBe(true);
+
+    // Toggle required on age
+    const ageCard = wrapper.find('[data-jse-property="age"]');
+    await ageCard.find("[data-jse-required-toggle]").trigger("click");
+    await nextTick();
+
+    const emitted = wrapper.emitted("update:schema");
+    expect(emitted).toBeTruthy();
+    const latest = emitted?.[emitted.length - 1]?.[0] as ObjectJSONSchema;
+    expect(latest.required).toEqual(["username", "age"]);
+
+    // Delete age
+    await wrapper.find('[data-jse-property="age"] [data-jse-delete-property]').trigger("click");
+    await nextTick();
+
+    const afterDelete = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(afterDelete.properties?.age).toBeUndefined();
+    expect(afterDelete.required).toEqual(["username"]);
+  });
+
+  it("supports adding a field via AddFieldButton dialog with default fallback", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: { type: "object", properties: {} },
+      },
+      attachTo: document.body,
+    });
+
+    await wrapper.find("[data-jse-add-field-trigger]").trigger("click");
+    await nextTick();
+
+    const keyInput = document.body.querySelector<HTMLInputElement>(
+      '[data-jse-role="default-key-input"]',
+    );
+    expect(keyInput).not.toBeNull();
+    if (keyInput) {
+      keyInput.value = "email";
+      keyInput.dispatchEvent(new Event("input"));
+    }
+    await nextTick();
+
+    const confirmBtn = document.body.querySelector<HTMLButtonElement>(
+      "[data-jse-add-field-confirm]",
+    );
+    expect(confirmBtn).not.toBeNull();
+    confirmBtn?.click();
+    await nextTick();
+
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(latest.properties?.email).toEqual({ type: "string" });
+
+    wrapper.unmount();
+  });
+
+  it("syncs edits from the built-in JSON source panel back to the visual editor", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: { type: "object", properties: {} },
+        showJsonEditor: true,
+      },
+    });
+
+    const textarea = wrapper.find("[data-jse-json-textarea]");
+    const nextSchema: JSONSchema = {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+      },
+      required: ["title"],
+    };
+
+    await textarea.setValue(JSON.stringify(nextSchema, null, 2));
+    await nextTick();
+
+    expect(wrapper.find('[data-jse-property="title"]').exists()).toBe(true);
+    const emitted = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(emitted.properties?.title).toEqual({ type: "string" });
+  });
+
+  it("allows SchemaVisualEditor to work standalone with :schema and @update:schema", async () => {
+    const wrapper = mount(SchemaVisualEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            active: { type: "boolean" },
+          },
+        },
+      },
+    });
+
+    expect(wrapper.find('[data-jse-property="active"]').exists()).toBe(true);
+    await wrapper.find('[data-jse-property="active"] [data-jse-required-toggle]').trigger("click");
+    await nextTick();
+
+    const emitted = wrapper.emitted("update:schema");
+    expect(emitted?.length).toBe(1);
+    expect((emitted?.[0]?.[0] as ObjectJSONSchema).required).toEqual(["active"]);
+  });
+});
