@@ -155,12 +155,12 @@ export function setRequiredDeep(
   return newRoot;
 }
 
-/** Build an ObjectJSONSchema for a newly added field (supporting oneOf mode & integer). */
+/** Build an ObjectJSONSchema for a newly added field (enum choice, combinators, integer…). */
 export function createFieldSchema(field: NewField): ObjectJSONSchema {
   const { type, description, validation, additionalProperties, oneOfOptions, oneOfValueType } =
     field;
 
-  if (type === "oneOf") {
+  if (type === "enum") {
     const valueType = oneOfValueType ?? "string";
     const options = oneOfOptions ?? [];
     const schema: ObjectJSONSchema = {
@@ -176,6 +176,23 @@ export function createFieldSchema(field: NewField): ObjectJSONSchema {
       }),
     };
     return schema;
+  }
+
+  if (type === "oneOf" || type === "anyOf" || type === "allOf") {
+    if (validation && typeof validation === "object") {
+      return {
+        ...validation,
+        ...(description ? { description } : {}),
+      };
+    }
+    const defaults =
+      type === "allOf"
+        ? { allOf: [{ type: "object" as const }] }
+        : { [type]: [{ type: "string" as const }, { type: "number" as const }] };
+    return {
+      ...defaults,
+      ...(description ? { description } : {}),
+    };
   }
 
   return {

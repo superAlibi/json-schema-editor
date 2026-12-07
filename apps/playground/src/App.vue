@@ -60,9 +60,31 @@ const dataSchema = ref<JSONSchema>({
         { const: "editor", title: "Editor" },
         { const: "viewer", title: "Viewer" },
       ],
-      description: "Dedicated oneOf-mode access role",
+      description: "Product enum (labeled oneOf const choices)",
     },
     active: { type: "boolean", default: true, description: "Whether account is active" },
+    paymentMethod: {
+      description: "True combinator oneOf (jsonjoy-style branches)",
+      oneOf: [
+        {
+          type: "object",
+          title: "Card",
+          properties: {
+            brand: { type: "string" },
+            last4: { type: "string", minLength: 4, maxLength: 4 },
+          },
+          required: ["brand", "last4"],
+        },
+        {
+          type: "object",
+          title: "Bank transfer",
+          properties: {
+            iban: { type: "string" },
+          },
+          required: ["iban"],
+        },
+      ],
+    },
   },
   required: ["userId", "country"],
 });

@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { JsonSchemaEditor } from "../src/index.ts";
 
-describe("oneOf mode & Integer support", () => {
-  it("exposes both integer and oneOf in TypeDropdown and switches cleanly", async () => {
+describe("enum choice, combinator oneOf & Integer support", () => {
+  it("exposes enum, oneOf, and integer; switches enum to labeled oneOf storage", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -22,30 +22,57 @@ describe("oneOf mode & Integer support", () => {
     await nextTick();
 
     expect(card.find('[data-jse-type-option="integer"]').exists()).toBe(true);
+    expect(card.find('[data-jse-type-option="enum"]').exists()).toBe(true);
     expect(card.find('[data-jse-type-option="oneOf"]').exists()).toBe(true);
+    expect(card.find('[data-jse-type-option="anyOf"]').exists()).toBe(true);
 
-    // Switch to integer first
     await card.find('[data-jse-type-option="integer"]').trigger("click");
     await nextTick();
     let latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect((latest.properties?.level as ObjectJSONSchema).type).toBe("integer");
 
-    // Switch to oneOf
     await card.find("[data-jse-type-trigger]").trigger("click");
     await nextTick();
-    await card.find('[data-jse-type-option="oneOf"]').trigger("click");
+    await card.find('[data-jse-type-option="enum"]').trigger("click");
     await nextTick();
 
     latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect(latest.properties?.level).toEqual({ type: "integer", oneOf: [] });
 
-    // Expanding shows OneOfEditor
     await card.find("[data-jse-expand-toggle]").trigger("click");
     await nextTick();
     expect(card.find('[data-jse-editor="oneof"]').exists()).toBe(true);
   });
 
-  it("hides oneOf option when enableOneOfType is false while keeping integer", async () => {
+  it("switches to combinator oneOf with default string|number branches", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            pay: { type: "string" },
+          },
+        },
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="pay"]');
+    await card.find("[data-jse-type-trigger]").trigger("click");
+    await nextTick();
+    await card.find('[data-jse-type-option="oneOf"]').trigger("click");
+    await nextTick();
+
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(latest.properties?.pay).toEqual({
+      oneOf: [{ type: "string" }, { type: "number" }],
+    });
+
+    await card.find("[data-jse-expand-toggle]").trigger("click");
+    await nextTick();
+    expect(card.find('[data-jse-editor="oneOf"]').exists()).toBe(true);
+  });
+
+  it("hides enum option when enableEnumType is false while keeping combinators", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -54,7 +81,7 @@ describe("oneOf mode & Integer support", () => {
             count: { type: "integer" },
           },
         },
-        enableOneOfType: false,
+        enableEnumType: false,
       },
     });
 
@@ -63,6 +90,7 @@ describe("oneOf mode & Integer support", () => {
     await nextTick();
 
     expect(card.find('[data-jse-type-option="integer"]').exists()).toBe(true);
-    expect(card.find('[data-jse-type-option="oneOf"]').exists()).toBe(false);
+    expect(card.find('[data-jse-type-option="enum"]').exists()).toBe(false);
+    expect(card.find('[data-jse-type-option="oneOf"]').exists()).toBe(true);
   });
 });

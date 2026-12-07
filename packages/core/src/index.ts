@@ -2,12 +2,21 @@ export { en, type Translation, zh } from "./i18n/index.ts";
 export { createSchemaFromJson, inferSchema } from "./inference/schemaInference.ts";
 export {
   buildOneOfSchema,
+  COMBINATOR_KEYS,
   convertFieldType,
+  DEFAULT_COMBINATOR_SCHEMAS,
   deriveEditorFieldType,
+  getCombinatorBranches,
   getOneOfValueType,
+  isAllOfSchema,
+  isAnyOfSchema,
+  isCombinatorKind,
+  isLabeledChoiceOneOf,
+  isOneOfSchema,
   normalizeOneOfOptions,
   optionLabel,
   readOneOfOptions,
+  setCombinatorBranches,
   valuesToOneOfOptions,
 } from "./schema/oneOf.ts";
 export {
@@ -28,6 +37,7 @@ export {
 export {
   asObjectSchema,
   baseSchema,
+  type CombinatorKind,
   type EditorFieldType,
   getSchemaDescription,
   isBooleanSchema,

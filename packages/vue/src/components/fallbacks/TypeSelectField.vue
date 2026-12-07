@@ -36,9 +36,12 @@ const typeOptions = computed<EditorFieldType[]>(() => {
     "object",
     "array",
     "null",
+    "oneOf",
+    "anyOf",
+    "allOf",
   ];
-  if (registry.value.enableOneOfType) {
-    base.splice(4, 0, "oneOf");
+  if (registry.value.enableEnumType) {
+    base.splice(4, 0, "enum");
   }
   return base;
 });

@@ -1,4 +1,5 @@
 import type {
+  CombinatorKind,
   EditorFieldType,
   JSONSchema,
   ObjectJSONSchema,
@@ -17,6 +18,14 @@ const NUMBER_CONSTRAINT_KEYS = [
   "multipleOf",
 ] as const;
 
+const COMBINATOR_KEYS: CombinatorKind[] = ["anyOf", "oneOf", "allOf"];
+
+export const DEFAULT_COMBINATOR_SCHEMAS: Record<CombinatorKind, ObjectJSONSchema> = {
+  anyOf: { anyOf: [{ type: "string" }, { type: "number" }] },
+  oneOf: { oneOf: [{ type: "string" }, { type: "number" }] },
+  allOf: { allOf: [{ type: "object" }] },
+};
+
 function hasCompetingTypeConstraints(schema: ObjectJSONSchema): boolean {
   for (const key of STRING_CONSTRAINT_KEYS) {
     if (schema[key] !== undefined) return true;
@@ -31,31 +40,64 @@ function isConstBranch(schema: JSONSchema): schema is ObjectJSONSchema {
   return isObjectSchema(schema) && Object.hasOwn(schema, "const");
 }
 
+/** True when every oneOf branch is a labeled/unlabeled const choice (product enum shape). */
+export function isLabeledChoiceOneOf(schema: JSONSchema): boolean {
+  if (!isObjectSchema(schema) || !Array.isArray(schema.oneOf)) return false;
+  // Empty oneOf is treated as product enum shell (created by convert/create for "enum").
+  if (schema.oneOf.length === 0) return true;
+  return schema.oneOf.every(isConstBranch);
+}
+
+export function isAnyOfSchema(schema: JSONSchema): boolean {
+  return isObjectSchema(schema) && Array.isArray(schema.anyOf);
+}
+
+export function isOneOfSchema(schema: JSONSchema): boolean {
+  return isObjectSchema(schema) && Array.isArray(schema.oneOf);
+}
+
+export function isAllOfSchema(schema: JSONSchema): boolean {
+  return isObjectSchema(schema) && Array.isArray(schema.allOf);
+}
+
+export function isCombinatorKind(type: EditorFieldType): type is CombinatorKind {
+  return type === "oneOf" || type === "anyOf" || type === "allOf";
+}
+
 /**
  * Determine the visual editor field type for a schema node.
- * When `enableOneOfType` is true, dedicated choice schemas map to `"oneOf"`:
- * - `oneOf` branches with `const` (optionally `title` / `description` labels)
- * - legacy `enum` arrays (read-compat only; editor writes never emit `enum`)
+ *
+ * Priority (jsonjoy-aligned for combinators):
+ * 1. anyOf → "anyOf"
+ * 2. allOf → "allOf"
+ * 3. oneOf of const branches (or legacy `enum`) → "enum" when `enableEnumType`
+ * 4. other oneOf → "oneOf" (true combinator)
+ * 5. otherwise `type`
  */
-export function deriveEditorFieldType(schema: JSONSchema, enableOneOfType = true): EditorFieldType {
+export function deriveEditorFieldType(schema: JSONSchema, enableEnumType = true): EditorFieldType {
   if (!isObjectSchema(schema)) return "object";
 
-  const rawType = Array.isArray(schema.type) ? schema.type[0] : schema.type;
-  const hasOneOfConsts =
-    Array.isArray(schema.oneOf) && schema.oneOf.length >= 0 && schema.oneOf.every(isConstBranch);
-  const hasLegacyEnum = Array.isArray(schema.enum);
-  const isChoiceShape = hasOneOfConsts || hasLegacyEnum;
+  if (isAnyOfSchema(schema)) return "anyOf";
+  if (isAllOfSchema(schema)) return "allOf";
 
-  if (enableOneOfType && isChoiceShape) {
+  const rawType = Array.isArray(schema.type) ? schema.type[0] : schema.type;
+  const hasLegacyEnum = Array.isArray(schema.enum);
+  const choiceOneOf = isLabeledChoiceOneOf(schema);
+
+  if (enableEnumType && (choiceOneOf || hasLegacyEnum)) {
     // Boolean restriction editors keep the boolean field editor.
     if (rawType === "boolean") return "boolean";
-    if (rawType === undefined) return "oneOf";
+    if (rawType === undefined) return "enum";
     if (
       (rawType === "string" || rawType === "number" || rawType === "integer") &&
       !hasCompetingTypeConstraints(schema)
     ) {
-      return "oneOf";
+      return "enum";
     }
+  }
+
+  if (isOneOfSchema(schema) && !choiceOneOf) {
+    return "oneOf";
   }
 
   return (rawType ?? "object") as SchemaType;
@@ -143,20 +185,33 @@ export function buildOneOfSchema(
   return next;
 }
 
+function stripCombinatorsAndType(
+  schema: ObjectJSONSchema,
+): Omit<ObjectJSONSchema, CombinatorKind | "type" | "enum"> {
+  const {
+    anyOf: _a,
+    oneOf: _o,
+    allOf: _al,
+    type: _t,
+    enum: _e,
+    ...rest
+  } = schema as ObjectJSONSchema & Record<CombinatorKind, JSONSchema[] | undefined>;
+  return rest;
+}
+
 /**
  * Convert an existing property schema when the user changes its type via TypeDropdown.
- * Dedicated choice mode always writes `oneOf` (never `enum`).
+ * - `"enum"` always writes labeled `oneOf` (never the `enum` keyword).
+ * - `"oneOf"|"anyOf"|"allOf"` write jsonjoy-style combinator defaults.
  */
 export function convertFieldType(
   currentSchema: JSONSchema | undefined,
   nextType: EditorFieldType,
 ): ObjectJSONSchema {
-  const description = isObjectSchema(currentSchema ?? false)
-    ? (currentSchema as ObjectJSONSchema).description
-    : undefined;
+  const prevObj = currentSchema && isObjectSchema(currentSchema) ? currentSchema : undefined;
+  const description = prevObj?.description;
 
-  if (nextType === "oneOf") {
-    const prevObj = currentSchema && isObjectSchema(currentSchema) ? currentSchema : undefined;
+  if (nextType === "enum") {
     const prevType = prevObj
       ? Array.isArray(prevObj.type)
         ? prevObj.type[0]
@@ -178,6 +233,14 @@ export function convertFieldType(
     });
   }
 
+  if (isCombinatorKind(nextType)) {
+    const base = DEFAULT_COMBINATOR_SCHEMAS[nextType];
+    return {
+      ...base,
+      ...(description ? { description } : {}),
+    };
+  }
+
   const next: ObjectJSONSchema = {
     type: nextType,
     ...(description ? { description } : {}),
@@ -188,6 +251,28 @@ export function convertFieldType(
   }
 
   return next;
+}
+
+/** Replace the branch list for a combinator schema, clearing sibling combinators and `type`. */
+export function setCombinatorBranches(
+  schema: JSONSchema,
+  combinator: CombinatorKind,
+  branches: JSONSchema[],
+): ObjectJSONSchema {
+  const base = isObjectSchema(schema) ? stripCombinatorsAndType(schema) : {};
+  return {
+    ...base,
+    [combinator]: branches,
+  };
+}
+
+export function getCombinatorBranches(
+  schema: JSONSchema,
+  combinator: CombinatorKind,
+): JSONSchema[] {
+  if (!isObjectSchema(schema)) return [];
+  const branches = schema[combinator];
+  return Array.isArray(branches) ? branches : [];
 }
 
 function coerceConst(raw: unknown, valueType: OneOfValueType): unknown | undefined {
@@ -248,3 +333,5 @@ export function valuesToOneOfOptions(values: unknown[]): OneOfOption[] {
     title: String(value),
   }));
 }
+
+export { COMBINATOR_KEYS };

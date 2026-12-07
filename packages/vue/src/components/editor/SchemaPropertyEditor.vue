@@ -75,7 +75,7 @@ const siblingKeys = computed(() =>
 );
 
 const fieldType = computed<EditorFieldType>(() =>
-  deriveEditorFieldType(props.schema, registry.value.enableOneOfType),
+  deriveEditorFieldType(props.schema, registry.value.enableEnumType),
 );
 
 const description = computed(() => getSchemaDescription(props.schema));

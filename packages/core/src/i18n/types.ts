@@ -19,7 +19,10 @@ export interface Translation {
   fieldTypeTooltipBoolean: string;
   fieldTypeTooltipObject: string;
   fieldTypeTooltipArray: string;
+  fieldTypeTooltipEnum: string;
   fieldTypeTooltipOneOf: string;
+  fieldTypeTooltipAnyOf: string;
+  fieldTypeTooltipAllOf: string;
   fieldAddNewButton: string;
   fieldAddNewBadge: string;
   fieldAddNewCancel: string;
@@ -39,8 +42,14 @@ export interface Translation {
   fieldTypeObjectDescription: string;
   fieldTypeArrayLabel: string;
   fieldTypeArrayDescription: string;
+  fieldTypeEnumLabel: string;
+  fieldTypeEnumDescription: string;
   fieldTypeOneOfLabel: string;
   fieldTypeOneOfDescription: string;
+  fieldTypeAnyOfLabel: string;
+  fieldTypeAnyOfDescription: string;
+  fieldTypeAllOfLabel: string;
+  fieldTypeAllOfDescription: string;
 
   propertyDescriptionPlaceholder: string;
   propertyDescriptionButton: string;
@@ -80,6 +89,21 @@ export interface Translation {
   oneOfAllowedValuesAddPlaceholder: string;
   oneOfAllowedValuesAddLabel: string;
   oneOfNoConstraint: string;
+  oneOfDescription: string;
+  oneOfAddOption: string;
+  oneOfRemoveOption: string;
+  oneOfOptionLabel: string;
+  oneOfNoOptions: string;
+  anyOfDescription: string;
+  anyOfAddOption: string;
+  anyOfRemoveOption: string;
+  anyOfOptionLabel: string;
+  anyOfNoOptions: string;
+  allOfDescription: string;
+  allOfAddSchema: string;
+  allOfRemoveSchema: string;
+  allOfSchemaLabel: string;
+  allOfNoSchemas: string;
   oneOfOptionTitleLabel: string;
   oneOfOptionTitlePlaceholder: string;
   oneOfOptionValuePlaceholder: string;
@@ -143,7 +167,10 @@ export interface Translation {
   schemaTypeObject: string;
   schemaTypeString: string;
   schemaTypeNull: string;
+  schemaTypeEnum: string;
   schemaTypeOneOf: string;
+  schemaTypeAnyOf: string;
+  schemaTypeAllOf: string;
 
   inferrerTitle: string;
   inferrerDescription: string;

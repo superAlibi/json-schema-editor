@@ -115,12 +115,18 @@ export const jsonSchemaType: z.ZodType<JSONSchema> = z.lazy(() =>
 
 export type SchemaType = (typeof simpleTypes)[number];
 
-/** Field type choices exposed by visual editor controls (includes dedicated "oneOf" mode). */
-export type EditorFieldType = SchemaType | "oneOf";
+/**
+ * Field type choices exposed by visual editor controls.
+ * - `"enum"`: product enumeration → labeled `oneOf` of `{ const, title?, description? }`
+ * - `"oneOf" | "anyOf" | "allOf"`: true JSON Schema combinators (jsonjoy-builder style)
+ */
+export type EditorFieldType = SchemaType | "enum" | "oneOf" | "anyOf" | "allOf";
+
+export type CombinatorKind = "oneOf" | "anyOf" | "allOf";
 
 export type OneOfValueType = "string" | "number" | "integer" | "boolean" | "mixed";
 
-/** Labeled const branch used by the dedicated oneOf editor path. */
+/** Labeled const branch used by the product enum (choice) editor path. */
 export interface OneOfOption {
   const: unknown;
   title?: string;
@@ -134,9 +140,9 @@ export interface NewField {
   required?: boolean;
   validation?: ObjectJSONSchema;
   additionalProperties?: boolean;
-  /** Initial oneOf options when creating a oneOf field (defaults to []). */
+  /** Initial labeled options when creating an enum (choice) field (defaults to []). */
   oneOfOptions?: OneOfOption[];
-  /** Underlying value type when creating a oneOf field (defaults to "string"). */
+  /** Underlying value type when creating an enum (choice) field (defaults to "string"). */
   oneOfValueType?: OneOfValueType;
 }
 

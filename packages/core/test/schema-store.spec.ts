@@ -37,13 +37,13 @@ describe("createSchemaStore", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("adds properties including oneOf and integer types and prevents duplicate keys", () => {
+  it("adds properties including enum (labeled oneOf) and integer types and prevents duplicate keys", () => {
     const store = createSchemaStore(initialSchema);
 
     expect(
       store.addProperty([], {
         name: "status",
-        type: "oneOf",
+        type: "enum",
         description: "Order status",
         required: true,
         oneOfOptions: [

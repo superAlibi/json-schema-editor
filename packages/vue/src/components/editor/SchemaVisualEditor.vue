@@ -37,12 +37,12 @@ const props = withDefaults(
     editorUiSchema?: EditorUiSchema<Component>;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
-    enableOneOfType?: boolean;
+    enableEnumType?: boolean;
   }>(),
   {
     schema: undefined,
     readOnly: false,
-    enableOneOfType: undefined,
+    enableEnumType: undefined,
   },
 );
 
@@ -70,7 +70,7 @@ if (
   props.registry !== undefined ||
   props.editorUiSchema !== undefined ||
   props.themePreset?.registry !== undefined ||
-  props.enableOneOfType !== undefined ||
+  props.enableEnumType !== undefined ||
   slots["key-input"] ||
   slots["oneof-input"]
 ) {
@@ -78,8 +78,8 @@ if (
     registry: () => props.registry,
     themeRegistry: () => mergedPreset.value.registry,
     editorUiSchema: () => props.editorUiSchema,
-    enableOneOfType:
-      props.enableOneOfType !== undefined ? () => Boolean(props.enableOneOfType) : undefined,
+    enableEnumType:
+      props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
     keyInputSlot: () => slots["key-input"],
     oneOfInputSlot: () => slots["oneof-input"],
   });

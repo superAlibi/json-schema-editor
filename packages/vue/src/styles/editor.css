@@ -574,3 +574,17 @@
   background: var(--jse-surface-hover);
   color: var(--jse-text-muted);
 }
+
+.jse-type-enum {
+  background: color-mix(in oklab, var(--jse-accent) 18%, transparent);
+  color: var(--jse-accent);
+}
+
+.jse-type-anyof {
+  background: color-mix(in oklab, #db2777 16%, transparent);
+  color: #db2777;
+}
+.jse-type-allof {
+  background: color-mix(in oklab, #0d9488 16%, transparent);
+  color: #0d9488;
+}

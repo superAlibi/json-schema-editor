@@ -9,6 +9,7 @@ import { computed } from "vue";
 import { useEditorComponents } from "../../composables/useEditorComponents.ts";
 import ArrayEditor from "./types/ArrayEditor.vue";
 import BooleanEditor from "./types/BooleanEditor.vue";
+import CombinatorEditor from "./types/CombinatorEditor.vue";
 import NumberEditor from "./types/NumberEditor.vue";
 import ObjectEditor from "./types/ObjectEditor.vue";
 import OneOfEditor from "./types/OneOfEditor.vue";
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const registry = useEditorComponents();
 
 const resolvedType = computed(() =>
-  deriveEditorFieldType(props.schema, registry.value.enableOneOfType),
+  deriveEditorFieldType(props.schema, registry.value.enableEnumType),
 );
 
 const customFieldComponent = computed(() => registry.value.fields[resolvedType.value]);
@@ -40,8 +41,8 @@ const customFieldComponent = computed(() => registry.value.fields[resolvedType.v
 
 <template>
   <component
-    v-if="customFieldComponent"
     :is="customFieldComponent"
+    v-if="customFieldComponent"
     :read-only="readOnly"
     :schema="schema"
     :path="path"
@@ -49,8 +50,20 @@ const customFieldComponent = computed(() => registry.value.fields[resolvedType.v
     :depth="depth"
     @change="emit('change', $event)"
   />
+  <!-- Product enum: labeled oneOf { const, title, description } -->
   <OneOfEditor
-    v-else-if="resolvedType === 'oneOf'"
+    v-else-if="resolvedType === 'enum'"
+    :read-only="readOnly"
+    :schema="schema"
+    :path="path"
+    :validation-node="validationNode"
+    :depth="depth"
+    @change="emit('change', $event)"
+  />
+  <!-- True combinators (jsonjoy-builder style) -->
+  <CombinatorEditor
+    v-else-if="resolvedType === 'oneOf' || resolvedType === 'anyOf' || resolvedType === 'allOf'"
+    :combinator="resolvedType"
     :read-only="readOnly"
     :schema="schema"
     :path="path"

@@ -23,8 +23,14 @@ export function getTypeLabel(t: Translation, type: EditorFieldType): string {
       return t.schemaTypeArray;
     case "null":
       return t.schemaTypeNull;
+    case "enum":
+      return t.schemaTypeEnum;
     case "oneOf":
       return t.schemaTypeOneOf;
+    case "anyOf":
+      return t.schemaTypeAnyOf;
+    case "allOf":
+      return t.schemaTypeAllOf;
   }
 }
 
@@ -44,7 +50,13 @@ export function getTypeBadgeClass(type: EditorFieldType): string {
       return "jse-type-array";
     case "null":
       return "jse-type-null";
+    case "enum":
+      return "jse-type-enum";
     case "oneOf":
       return "jse-type-oneof";
+    case "anyOf":
+      return "jse-type-anyof";
+    case "allOf":
+      return "jse-type-allof";
   }
 }

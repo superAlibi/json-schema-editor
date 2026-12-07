@@ -78,6 +78,7 @@ export { default as TypeEditor } from "./components/editor/TypeEditor.vue";
 // Type-Specific Editors
 export { default as ArrayEditor } from "./components/editor/types/ArrayEditor.vue";
 export { default as BooleanEditor } from "./components/editor/types/BooleanEditor.vue";
+export { default as CombinatorEditor } from "./components/editor/types/CombinatorEditor.vue";
 export { default as NumberEditor } from "./components/editor/types/NumberEditor.vue";
 export { default as ObjectEditor } from "./components/editor/types/ObjectEditor.vue";
 export { default as OneOfEditor } from "./components/editor/types/OneOfEditor.vue";

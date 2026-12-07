@@ -55,13 +55,31 @@ const typeOptions = computed<TypeOption[]>(() => {
     },
   ];
 
-  if (registry.value.enableOneOfType) {
+  if (registry.value.enableEnumType) {
     options.splice(4, 0, {
+      id: "enum",
+      label: t.value.fieldTypeEnumLabel,
+      description: t.value.fieldTypeEnumDescription,
+    });
+  }
+
+  options.push(
+    {
       id: "oneOf",
       label: t.value.fieldTypeOneOfLabel,
       description: t.value.fieldTypeOneOfDescription,
-    });
-  }
+    },
+    {
+      id: "anyOf",
+      label: t.value.fieldTypeAnyOfLabel,
+      description: t.value.fieldTypeAnyOfDescription,
+    },
+    {
+      id: "allOf",
+      label: t.value.fieldTypeAllOfLabel,
+      description: t.value.fieldTypeAllOfDescription,
+    },
+  );
 
   return options;
 });

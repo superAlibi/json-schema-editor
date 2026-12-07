@@ -33,14 +33,14 @@ const props = withDefaults(
     editorUiSchema?: EditorUiSchema<Component>;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
-    enableOneOfType?: boolean;
+    enableEnumType?: boolean;
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
-    enableOneOfType: true,
+    enableEnumType: true,
   },
 );
 
@@ -68,7 +68,7 @@ provideEditorComponents(() => props.components, {
   registry: () => props.registry,
   themeRegistry: () => mergedPreset.value.registry,
   editorUiSchema: () => props.editorUiSchema,
-  enableOneOfType: () => props.enableOneOfType,
+  enableEnumType: () => props.enableEnumType,
   keyInputSlot: () => slots["key-input"],
   oneOfInputSlot: () => slots["oneof-input"],
 });

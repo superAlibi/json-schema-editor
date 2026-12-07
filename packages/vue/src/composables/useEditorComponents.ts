@@ -40,7 +40,7 @@ export interface ResolvedEditorRegistry {
   editorUiSchema?: EditorUiSchema<Component>;
   keyInputSlot?: Slot<KeyInputContext>;
   oneOfInputSlot?: Slot<OneOfInputContext>;
-  enableOneOfType: boolean;
+  enableEnumType: boolean;
 }
 
 export interface ProvideEditorRegistryOptions {
@@ -49,7 +49,7 @@ export interface ProvideEditorRegistryOptions {
   editorUiSchema?: MaybeRefOrGetter<EditorUiSchema<Component> | undefined>;
   keyInputSlot?: () => Slot<KeyInputContext> | undefined;
   oneOfInputSlot?: () => Slot<OneOfInputContext> | undefined;
-  enableOneOfType?: MaybeRefOrGetter<boolean>;
+  enableEnumType?: MaybeRefOrGetter<boolean>;
 }
 
 export const EditorComponentsKey: InjectionKey<ComputedRef<ResolvedEditorRegistry>> =
@@ -127,10 +127,10 @@ export function provideEditorComponents(
       editorUiSchema: localUiSchema ?? parentVal?.editorUiSchema,
       keyInputSlot: localKeySlot ?? parentVal?.keyInputSlot,
       oneOfInputSlot: localOneOfSlot ?? parentVal?.oneOfInputSlot,
-      enableOneOfType:
-        options?.enableOneOfType !== undefined
-          ? toValue(options.enableOneOfType)
-          : (parentVal?.enableOneOfType ?? true),
+      enableEnumType:
+        options?.enableEnumType !== undefined
+          ? toValue(options.enableEnumType)
+          : (parentVal?.enableEnumType ?? true),
     };
   });
 
@@ -142,7 +142,7 @@ const defaultRegistry = computed<ResolvedEditorRegistry>(() => ({
   widgets: {},
   templates: {},
   fields: {},
-  enableOneOfType: true,
+  enableEnumType: true,
 }));
 
 export function useEditorComponents(): ComputedRef<ResolvedEditorRegistry> {

@@ -101,7 +101,10 @@ export interface EditorFields<TComponent = unknown> {
   number?: TComponent;
   integer?: TComponent;
   boolean?: TComponent;
+  enum?: TComponent;
   oneOf?: TComponent;
+  anyOf?: TComponent;
+  allOf?: TComponent;
   object?: TComponent;
   array?: TComponent;
   [fieldName: string]: TComponent | undefined;
