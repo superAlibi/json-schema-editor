@@ -1,6 +1,8 @@
 # `@jse/themes` (Reserved)
 
-This directory is reserved for composable theme packs built on top of `@jse/ui-schema`'s `EditorThemePreset<TComponent>` contract (inspired by `@rjsf/antd`, `@rjsf/mui`, and `@rjsf/shadcn`).
+This directory is reserved for additional composable theme packs built on top of `@jse/ui-schema`'s `EditorThemePreset<TComponent>` contract (inspired by `@rjsf/antd`, `@rjsf/mui`, and `@rjsf/shadcn`).
+
+**Shipped first theme pack:** [`@jse/vue-shadcn`](../vue-shadcn) — shadcn-styled `keyInput` + `titleInput` widgets for verifying the custom-input extension path.
 
 ## Creating a Theme Pack
 
@@ -23,10 +25,17 @@ export const enterpriseTheme: EditorThemePreset<Component> = {
   },
   registry: {
     widgets: {
-      // Optional custom keyInput / oneOfInput / typeSelector widgets
+      // Optional custom keyInput / titleInput / oneOfInput / typeSelector widgets
     },
   },
 };
 ```
 
 Pass the theme pack directly via `<JsonSchemaEditor :theme-preset="enterpriseTheme" />`, or compose multiple presets with `mergeThemePresets(baseTheme, overrides)`.
+
+For the shadcn verification pack:
+
+```ts
+import { shadcnEditorTheme } from "@jse/vue-shadcn";
+import "@jse/vue-shadcn/styles.css";
+```

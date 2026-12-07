@@ -157,20 +157,31 @@ export function setRequiredDeep(
 
 /** Build an ObjectJSONSchema for a newly added field (enum choice, combinators, integer…). */
 export function createFieldSchema(field: NewField): ObjectJSONSchema {
-  const { type, description, validation, additionalProperties, oneOfOptions, oneOfValueType } =
-    field;
+  const {
+    type,
+    title,
+    description,
+    validation,
+    additionalProperties,
+    oneOfOptions,
+    oneOfValueType,
+  } = field;
+  const meta = {
+    ...(title ? { title } : {}),
+    ...(description ? { description } : {}),
+  };
 
   if (type === "enum") {
     const valueType = oneOfValueType ?? "string";
     const options = oneOfOptions ?? [];
     const schema: ObjectJSONSchema = {
       ...(valueType === "mixed" ? {} : { type: valueType }),
-      ...(description ? { description } : {}),
+      ...meta,
       ...(validation ?? {}),
       oneOf: options.map((option) => {
         const branch: ObjectJSONSchema = { const: option.const };
-        const title = option.title ?? String(option.const);
-        if (title !== "") branch.title = title;
+        const optionTitle = option.title ?? String(option.const);
+        if (optionTitle !== "") branch.title = optionTitle;
         if (option.description) branch.description = option.description;
         return branch;
       }),
@@ -182,7 +193,7 @@ export function createFieldSchema(field: NewField): ObjectJSONSchema {
     if (validation && typeof validation === "object") {
       return {
         ...validation,
-        ...(description ? { description } : {}),
+        ...meta,
       };
     }
     const defaults =
@@ -191,13 +202,13 @@ export function createFieldSchema(field: NewField): ObjectJSONSchema {
         : { [type]: [{ type: "string" as const }, { type: "number" as const }] };
     return {
       ...defaults,
-      ...(description ? { description } : {}),
+      ...meta,
     };
   }
 
   return {
     type,
-    ...(description ? { description } : {}),
+    ...meta,
     ...(validation ?? {}),
     ...(type === "array" && !validation?.items ? { items: { type: "string" } } : {}),
     ...(additionalProperties === false ? { additionalProperties } : {}),

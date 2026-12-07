@@ -71,6 +71,13 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
     );
 
     expect(merged.widgets?.keyInput).toBe(OverrideKey);
+
+    const themePreserved = mergeEditorRegistries(
+      { widgets: { keyInput: BaseKey, titleInput: ThemeOneOf } },
+      { widgets: { keyInput: undefined, titleInput: undefined } },
+    );
+    expect(themePreserved.widgets?.keyInput).toBe(BaseKey);
+    expect(themePreserved.widgets?.titleInput).toBe(ThemeOneOf);
     expect(merged.widgets?.oneOfInput).toBe(ThemeOneOf);
 
     const theme = mergeThemePresets(

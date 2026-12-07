@@ -8,6 +8,7 @@ import {
   type KeyInputContext,
   mergeThemePresets,
   type OneOfInputContext,
+  type TitleInputContext,
 } from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, ref, type Slot, useSlots, watch } from "vue";
@@ -50,6 +51,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   "key-input"?: Slot<KeyInputContext>;
+  "title-input"?: Slot<TitleInputContext>;
   "oneof-input"?: Slot<OneOfInputContext>;
 }>();
 
@@ -70,6 +72,7 @@ provideEditorComponents(() => props.components, {
   editorUiSchema: () => props.editorUiSchema,
   enableEnumType: () => props.enableEnumType,
   keyInputSlot: () => slots["key-input"],
+  titleInputSlot: () => slots["title-input"],
   oneOfInputSlot: () => slots["oneof-input"],
 });
 

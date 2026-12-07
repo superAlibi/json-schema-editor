@@ -32,6 +32,9 @@ importers:
       '@jse/vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@jse/vue-shadcn':
+        specifier: workspace:*
+        version: link:../../packages/vue-shadcn
       vue:
         specifier: ^3.5.24
         version: 3.5.47(typescript@5.9.3)
@@ -110,6 +113,40 @@ importers:
       lucide-vue-next:
         specifier: ^0.562.0
         version: 0.562.0(vue@3.5.47(typescript@6.0.3))
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.4
+        version: 6.1.1(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))(vue@3.5.47(typescript@6.0.3))
+      '@vue/test-utils':
+        specifier: ^2.4.6
+        version: 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@6.0.3))
+      happy-dom:
+        specifier: ^20.8.3
+        version: 20.14.6
+      vite:
+        specifier: ^6.4.1
+        version: 6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)
+      vite-plugin-dts:
+        specifier: ^4.5.4
+        version: 4.5.4(@types/node@22.20.7)(rollup@4.69.3)(typescript@6.0.3)(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))
+      vue:
+        specifier: ^3.5.13
+        version: 3.5.47(typescript@6.0.3)
+      vue-tsc:
+        specifier: ^2.2.8
+        version: 2.2.12(typescript@6.0.3)
+
+  packages/vue-shadcn:
+    dependencies:
+      '@jse/core':
+        specifier: workspace:*
+        version: link:../core
+      '@jse/ui-schema':
+        specifier: workspace:*
+        version: link:../ui-schema
+      '@jse/vue':
+        specifier: workspace:*
+        version: link:../vue
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.0.4

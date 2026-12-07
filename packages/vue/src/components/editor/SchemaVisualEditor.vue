@@ -8,6 +8,7 @@ import {
   type KeyInputContext,
   mergeThemePresets,
   type OneOfInputContext,
+  type TitleInputContext,
 } from "@jse/ui-schema";
 import { type Component, computed, onBeforeUnmount, type Slot, useSlots, watch } from "vue";
 import {
@@ -52,6 +53,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   "key-input"?: Slot<KeyInputContext>;
+  "title-input"?: Slot<TitleInputContext>;
   "oneof-input"?: Slot<OneOfInputContext>;
 }>();
 
@@ -72,6 +74,7 @@ if (
   props.themePreset?.registry !== undefined ||
   props.enableEnumType !== undefined ||
   slots["key-input"] ||
+  slots["title-input"] ||
   slots["oneof-input"]
 ) {
   provideEditorComponents(() => props.components, {
@@ -81,6 +84,7 @@ if (
     enableEnumType:
       props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
     keyInputSlot: () => slots["key-input"],
+    titleInputSlot: () => slots["title-input"],
     oneOfInputSlot: () => slots["oneof-input"],
   });
 }

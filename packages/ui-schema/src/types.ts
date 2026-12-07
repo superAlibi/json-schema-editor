@@ -21,6 +21,19 @@ export interface KeyInputContext {
   onCancel?: () => void;
 }
 
+/** Framework-agnostic context passed to schema.title input widgets. */
+export interface TitleInputContext {
+  modelValue: string;
+  path: string[];
+  mode: "create" | "edit";
+  disabled?: boolean;
+  placeholder?: string;
+  uiOptions?: Record<string, unknown>;
+  onUpdate: (nextTitle: string) => void;
+  onCommit?: () => void;
+  onCancel?: () => void;
+}
+
 /** Framework-agnostic context passed to oneOf choice / dictionary importer widgets. */
 export interface OneOfInputContext {
   options: OneOfOption[];
@@ -65,6 +78,7 @@ export interface EditorThemeClasses {
 /** RJSF-inspired path-level UI directives for the schema editor. */
 export interface EditorUiSchemaNode<TComponent = unknown> {
   "ui:keyWidget"?: string | TComponent;
+  "ui:titleWidget"?: string | TComponent;
   "ui:oneOfWidget"?: string | TComponent;
   "ui:typeWidget"?: string | TComponent;
   "ui:readonly"?: boolean;
@@ -85,6 +99,7 @@ export type EditorUiSchema<TComponent = unknown> = EditorUiSchemaNode<TComponent
 
 export interface EditorWidgets<TComponent = unknown> {
   keyInput?: TComponent;
+  titleInput?: TComponent;
   oneOfInput?: TComponent;
   typeSelector?: TComponent;
   [widgetName: string]: TComponent | undefined;
@@ -135,7 +150,7 @@ export type ComponentKind = "widget" | "field" | "template";
 export interface ComponentDefinition<TComponent = unknown> {
   name: string;
   kind: ComponentKind;
-  /** Target extension slot (e.g. `"keyInput"`, `"oneOfInput"`, `"typeSelector"`). */
+  /** Target extension slot (e.g. `"keyInput"`, `"titleInput"`, `"oneOfInput"`, `"typeSelector"`). */
   slot?: string;
   title?: string;
   description?: string;

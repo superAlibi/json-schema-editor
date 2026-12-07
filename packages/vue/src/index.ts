@@ -45,6 +45,7 @@ export type {
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,
   PropsSchemaExtractor,
+  TitleInputContext,
   TypeSelectorContext,
   UiSchemaEntry,
   UiSchemaStore,
@@ -86,8 +87,10 @@ export { default as StringEditor } from "./components/editor/types/StringEditor.
 export { default as DefaultKeyInput } from "./components/fallbacks/DefaultKeyInput.vue";
 // Default Fallback & Slot-Aware Field Components
 export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.vue";
+export { default as DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.vue";
 export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
 export { default as OneOfInputField } from "./components/fallbacks/OneOfInputField.vue";
+export { default as TitleInputField } from "./components/fallbacks/TitleInputField.vue";
 export { default as TypeSelectField } from "./components/fallbacks/TypeSelectField.vue";
 // Feature Dialogs
 export { default as JsonValidator } from "./components/features/JsonValidator.vue";
@@ -115,6 +118,7 @@ export {
   resolveKeyWidget,
   resolveOneOfWidget,
   resolvePathUiSchema,
+  resolveTitleWidget,
   resolveTypeWidget,
   toRawComponent,
   useEditorComponents,

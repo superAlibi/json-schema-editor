@@ -32,6 +32,7 @@ export type {
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,
   PropsSchemaExtractor,
+  TitleInputContext,
   TypeSelectorContext,
   UiSchemaEntry,
   UiSchemaValidationIssue,

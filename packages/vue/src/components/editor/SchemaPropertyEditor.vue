@@ -4,7 +4,7 @@ import {
   convertFieldType,
   deriveEditorFieldType,
   type EditorFieldType,
-  getSchemaDescription,
+  getSchemaTitle,
   type JSONSchema,
   type ObjectJSONSchema,
   type ValidationTreeNode,
@@ -17,10 +17,10 @@ import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import KeyInputField from "../fallbacks/KeyInputField.vue";
+import TitleInputField from "../fallbacks/TitleInputField.vue";
 import TypeSelectField from "../fallbacks/TypeSelectField.vue";
 import JseBadge from "../primitives/JseBadge.vue";
 import JseButton from "../primitives/JseButton.vue";
-import JseInput from "../primitives/JseInput.vue";
 import TypeEditor from "./TypeEditor.vue";
 
 const props = withDefaults(
@@ -43,9 +43,9 @@ const theme = useThemeClasses();
 
 const expanded = ref(false);
 const isEditingName = ref(false);
-const isEditingDesc = ref(false);
+const isEditingTitle = ref(false);
 const tempName = ref(props.name);
-const tempDesc = ref(getSchemaDescription(props.schema));
+const tempTitle = ref(getSchemaTitle(props.schema));
 const renameError = ref("");
 
 watch(
@@ -56,9 +56,9 @@ watch(
 );
 
 watch(
-  () => getSchemaDescription(props.schema),
+  () => getSchemaTitle(props.schema),
   (val) => {
-    tempDesc.value = val;
+    tempTitle.value = val;
   },
 );
 
@@ -78,7 +78,7 @@ const fieldType = computed<EditorFieldType>(() =>
   deriveEditorFieldType(props.schema, registry.value.enableEnumType),
 );
 
-const description = computed(() => getSchemaDescription(props.schema));
+const title = computed(() => getSchemaTitle(props.schema));
 
 const errorCount = computed(() => props.validationNode?.cumulativeChildrenErrors ?? 0);
 
@@ -87,6 +87,12 @@ const startEditingName = () => {
   tempName.value = props.name;
   renameError.value = "";
   isEditingName.value = true;
+};
+
+const startEditingTitle = () => {
+  if (effectiveReadOnly.value) return;
+  tempTitle.value = getSchemaTitle(props.schema);
+  isEditingTitle.value = true;
 };
 
 const handleRenameUpdate = (val: string) => {
@@ -126,17 +132,26 @@ const commitRename = () => {
   isEditingName.value = false;
 };
 
-const handleDescSubmit = () => {
-  const trimmed = tempDesc.value.trim();
+const handleTitleUpdate = (val: string) => {
+  tempTitle.value = val;
+};
+
+const cancelTitleEdit = () => {
+  tempTitle.value = getSchemaTitle(props.schema);
+  isEditingTitle.value = false;
+};
+
+const handleTitleSubmit = () => {
+  const trimmed = tempTitle.value.trim();
   const base = asObjectSchema(props.schema);
   const next: ObjectJSONSchema = { ...base };
   if (trimmed) {
-    next.description = trimmed;
+    next.title = trimmed;
   } else {
-    delete next.description;
+    delete next.title;
   }
   store.updateProperty(props.path, props.name, next);
-  isEditingDesc.value = false;
+  isEditingTitle.value = false;
 };
 
 const handleTypeChange = (newType: EditorFieldType) => {
@@ -155,7 +170,15 @@ const handleDelete = () => {
 };
 
 const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
-  store.updateProperty(props.path, props.name, updatedSchema);
+  // Preserve title from the property row (jsonschema-builder-vue pattern for description).
+  const currentTitle = getSchemaTitle(props.schema);
+  const next: ObjectJSONSchema = { ...updatedSchema };
+  if (currentTitle) {
+    next.title = currentTitle;
+  } else {
+    delete next.title;
+  }
+  store.updateProperty(props.path, props.name, next);
 };
 </script>
 
@@ -185,8 +208,8 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
       </button>
 
       <div class="jse-property-main">
-        <div class="jse-row-gap">
-          <div v-if="!effectiveReadOnly && isEditingName" style="min-width: 10rem;">
+        <div class="jse-property-identity">
+          <div v-if="!effectiveReadOnly && isEditingName" class="jse-property-key-edit">
             <KeyInputField
               :model-value="tempName"
               :path="currentPath"
@@ -210,29 +233,41 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
             {{ name }}
           </button>
 
+          <div v-if="!effectiveReadOnly && isEditingTitle" class="jse-property-title-edit">
+            <TitleInputField
+              :model-value="tempTitle"
+              :path="currentPath"
+              mode="edit"
+              :placeholder="t.propertyTitlePlaceholder"
+              :on-update="handleTitleUpdate"
+              :on-commit="handleTitleSubmit"
+              :on-cancel="cancelTitleEdit"
+            />
+          </div>
+          <button
+            v-else-if="title"
+            type="button"
+            class="jse-property-title"
+            :disabled="effectiveReadOnly"
+            data-jse-property-title
+            @click="startEditingTitle"
+          >
+            {{ title }}
+          </button>
+          <button
+            v-else-if="!effectiveReadOnly"
+            type="button"
+            class="jse-property-title jse-property-title-empty"
+            data-jse-property-title
+            @click="startEditingTitle"
+          >
+            {{ t.propertyTitleButton }}
+          </button>
+
           <JseBadge v-if="required" variant="danger">
             {{ t.propertyRequired }}
           </JseBadge>
         </div>
-
-        <div v-if="!effectiveReadOnly && isEditingDesc" style="margin-top: 0.2rem;">
-          <JseInput
-            v-model="tempDesc"
-            :placeholder="t.propertyDescriptionPlaceholder"
-            @blur="handleDescSubmit"
-            @keydown.enter.prevent="handleDescSubmit"
-            @keydown.esc.prevent="isEditingDesc = false"
-          />
-        </div>
-        <button
-          v-else-if="description || !effectiveReadOnly"
-          type="button"
-          class="jse-property-desc"
-          :disabled="effectiveReadOnly"
-          @click="!effectiveReadOnly && (isEditingDesc = true)"
-        >
-          {{ description || t.propertyDescriptionButton }}
-        </button>
       </div>
 
       <div class="jse-property-actions">

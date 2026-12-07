@@ -8,6 +8,9 @@ export const en: Translation = {
   fieldDelete: "Delete field",
   fieldDescription: "Description",
   fieldDescriptionTooltip: "Add context about what this field represents",
+  fieldTitle: "Title",
+  fieldTitlePlaceholder: "e.g. Full name, Age, Status",
+  fieldTitleTooltip: "Human-readable label stored as schema.title",
   fieldNameLabel: "Field Name",
   fieldNamePlaceholder: "e.g. firstName, age, status",
   fieldNameTooltip: "Property key name in the JSON object",
@@ -55,6 +58,8 @@ export const en: Translation = {
 
   propertyDescriptionPlaceholder: "Add description...",
   propertyDescriptionButton: "Add description...",
+  propertyTitlePlaceholder: "Add title...",
+  propertyTitleButton: "Add title...",
   propertyRequired: "Required",
   propertyOptional: "Optional",
   propertyDelete: "Delete field",

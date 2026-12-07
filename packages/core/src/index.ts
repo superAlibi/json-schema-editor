@@ -40,6 +40,7 @@ export {
   type CombinatorKind,
   type EditorFieldType,
   getSchemaDescription,
+  getSchemaTitle,
   isBooleanSchema,
   isObjectSchema,
   type JSONSchema,

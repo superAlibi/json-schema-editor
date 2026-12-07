@@ -136,6 +136,8 @@ export interface OneOfOption {
 export interface NewField {
   name: string;
   type: EditorFieldType;
+  /** Human-readable schema title (form label). */
+  title?: string;
   description?: string;
   required?: boolean;
   validation?: ObjectJSONSchema;
@@ -168,6 +170,10 @@ export function asObjectSchema(schema: JSONSchema): ObjectJSONSchema {
 
 export function getSchemaDescription(schema: JSONSchema): string {
   return isObjectSchema(schema) ? schema.description || "" : "";
+}
+
+export function getSchemaTitle(schema: JSONSchema): string {
+  return isObjectSchema(schema) ? schema.title || "" : "";
 }
 
 export function withObjectSchema<T>(

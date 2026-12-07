@@ -16,6 +16,8 @@ import {
   SchemaInferencer,
   UiSchemaEditor,
 } from "@jse/vue";
+import { createShadcnEditorTheme } from "@jse/vue-shadcn";
+import "@jse/vue-shadcn/styles.css";
 import { type Component, computed, ref } from "vue";
 import DictKeySelect from "./components/DictKeySelect.vue";
 import DictOneOfImporter from "./components/DictOneOfImporter.vue";
@@ -23,7 +25,7 @@ import LiveFormPreview from "./components/LiveFormPreview.vue";
 import PillTypeSelector from "./components/PillTypeSelector.vue";
 
 type TabId = "schema" | "ui-loop" | "preview";
-type ThemeKey = "light" | "dark" | "indigo" | "emerald";
+type ThemeKey = "light" | "dark" | "indigo" | "emerald" | "shadcn";
 
 const activeTab = ref<TabId>("schema");
 const locale = ref<"zh" | "en">("zh");
@@ -284,6 +286,11 @@ const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
       header: "bg-emerald-50/80",
     },
   },
+  shadcn: createShadcnEditorTheme({
+    classes: {
+      root: "jse-shadcn rounded-xl shadow-sm",
+    },
+  }),
 };
 
 const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
@@ -315,6 +322,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             <option value="dark">Theme: Dark</option>
             <option value="indigo">Theme: Indigo Tailwind</option>
             <option value="emerald">Theme: Emerald Tailwind</option>
+            <option value="shadcn">Theme: shadcn key/title inputs</option>
           </select>
 
           <button

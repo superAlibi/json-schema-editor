@@ -1,0 +1,74 @@
+/* shadcn/ui-inspired tokens + Input surface for @jse/vue-shadcn widgets */
+.jse-shadcn {
+  --jse-shadcn-background: hsl(0 0% 100%);
+  --jse-shadcn-foreground: hsl(222.2 84% 4.9%);
+  --jse-shadcn-muted: hsl(210 40% 96.1%);
+  --jse-shadcn-muted-foreground: hsl(215.4 16.3% 46.9%);
+  --jse-shadcn-border: hsl(214.3 31.8% 91.4%);
+  --jse-shadcn-input: hsl(214.3 31.8% 91.4%);
+  --jse-shadcn-ring: hsl(222.2 84% 4.9%);
+  --jse-shadcn-radius: 0.5rem;
+  --jse-shadcn-primary: hsl(222.2 47.4% 11.2%);
+  --jse-shadcn-primary-foreground: hsl(210 40% 98%);
+}
+
+.jse-shadcn[data-theme="dark"],
+.jse-shadcn.dark {
+  --jse-shadcn-background: hsl(222.2 84% 4.9%);
+  --jse-shadcn-foreground: hsl(210 40% 98%);
+  --jse-shadcn-muted: hsl(217.2 32.6% 17.5%);
+  --jse-shadcn-muted-foreground: hsl(215 20.2% 65.1%);
+  --jse-shadcn-border: hsl(217.2 32.6% 17.5%);
+  --jse-shadcn-input: hsl(217.2 32.6% 17.5%);
+  --jse-shadcn-ring: hsl(212.7 26.8% 83.9%);
+  --jse-shadcn-primary: hsl(210 40% 98%);
+  --jse-shadcn-primary-foreground: hsl(222.2 47.4% 11.2%);
+}
+
+.jse-shadcn-input {
+  display: flex;
+  height: 2.25rem;
+  width: 100%;
+  border-radius: calc(var(--jse-shadcn-radius) - 2px);
+  border: 1px solid var(--jse-shadcn-input);
+  background: transparent;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--jse-shadcn-foreground);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.jse-shadcn-input::placeholder {
+  color: var(--jse-shadcn-muted-foreground);
+}
+
+.jse-shadcn-input:focus-visible {
+  outline: none;
+  border-color: var(--jse-shadcn-ring);
+  box-shadow:
+    0 0 0 2px var(--jse-shadcn-background),
+    0 0 0 4px color-mix(in srgb, var(--jse-shadcn-ring) 35%, transparent);
+}
+
+.jse-shadcn-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.jse-shadcn-input[data-invalid="true"] {
+  border-color: hsl(0 84.2% 60.2%);
+}
+
+.jse-shadcn-input[data-size="sm"] {
+  height: 2rem;
+  font-size: 0.75rem;
+}
+
+.jse-shadcn-input[data-variant="title"] {
+  font-style: italic;
+  color: var(--jse-shadcn-muted-foreground);
+}

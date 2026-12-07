@@ -10,6 +10,7 @@ import type {
 
 const UI_DIRECTIVE_KEYS = new Set<string>([
   "ui:keyWidget",
+  "ui:titleWidget",
   "ui:oneOfWidget",
   "ui:typeWidget",
   "ui:readonly",
@@ -37,6 +38,7 @@ function extractNodeDirectives<TComponent>(
   if (!node || !isRecord(node)) return {};
   const result: EditorUiSchemaNode<TComponent> = {};
   if (node["ui:keyWidget"] !== undefined) result["ui:keyWidget"] = node["ui:keyWidget"];
+  if (node["ui:titleWidget"] !== undefined) result["ui:titleWidget"] = node["ui:titleWidget"];
   if (node["ui:oneOfWidget"] !== undefined) result["ui:oneOfWidget"] = node["ui:oneOfWidget"];
   if (node["ui:typeWidget"] !== undefined) result["ui:typeWidget"] = node["ui:typeWidget"];
   if (node["ui:readonly"] !== undefined) result["ui:readonly"] = node["ui:readonly"];
@@ -102,6 +104,9 @@ export function resolveUiSchemaAtPath<TComponent = unknown>(
   const inheritedRootDefaults: EditorUiSchemaNode<TComponent> = {};
   if (rootDirectives["ui:keyWidget"] !== undefined) {
     inheritedRootDefaults["ui:keyWidget"] = rootDirectives["ui:keyWidget"];
+  }
+  if (rootDirectives["ui:titleWidget"] !== undefined) {
+    inheritedRootDefaults["ui:titleWidget"] = rootDirectives["ui:titleWidget"];
   }
   if (rootDirectives["ui:oneOfWidget"] !== undefined) {
     inheritedRootDefaults["ui:oneOfWidget"] = rootDirectives["ui:oneOfWidget"];
@@ -175,6 +180,19 @@ export function resolveWidgetRef<TComponent = unknown>(
   return defaultSlotName ? registry?.widgets?.[defaultSlotName] : undefined;
 }
 
+/** Merge defined entries only (skips `undefined` so later empty shorthand slots don't wipe earlier widgets). */
+function assignDefined<T>(
+  target: Record<string, T | undefined>,
+  source: Record<string, T | undefined> | undefined,
+): void {
+  if (!source) return;
+  for (const [key, value] of Object.entries(source)) {
+    if (value !== undefined) {
+      target[key] = value;
+    }
+  }
+}
+
 /** Merge multiple RJSF-style editor registries (later registries take precedence). */
 export function mergeEditorRegistries<TComponent = unknown>(
   ...registries: Array<EditorRegistry<TComponent> | undefined>
@@ -185,9 +203,9 @@ export function mergeEditorRegistries<TComponent = unknown>(
 
   for (const reg of registries) {
     if (!reg) continue;
-    if (reg.widgets) Object.assign(widgets, reg.widgets);
-    if (reg.templates) Object.assign(templates, reg.templates);
-    if (reg.fields) Object.assign(fields, reg.fields);
+    assignDefined(widgets, reg.widgets);
+    assignDefined(templates, reg.templates);
+    assignDefined(fields, reg.fields);
   }
 
   return { widgets, templates, fields };

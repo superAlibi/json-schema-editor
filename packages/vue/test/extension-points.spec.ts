@@ -40,6 +40,37 @@ const CustomKeyPicker = defineComponent({
   },
 });
 
+const CustomTitlePicker = defineComponent({
+  name: "CustomTitlePicker",
+  props: [
+    "modelValue",
+    "path",
+    "mode",
+    "disabled",
+    "placeholder",
+    "onUpdate",
+    "onCommit",
+    "onCancel",
+  ],
+  setup(props) {
+    return () =>
+      h("div", { "data-custom-title-picker": props.mode }, [
+        h(
+          "button",
+          {
+            type: "button",
+            "data-pick-title": "Display Name",
+            onClick: () => {
+              props.onUpdate("Display Name");
+              props.onCommit?.();
+            },
+          },
+          "Pick title",
+        ),
+      ]);
+  },
+});
+
 const CustomBatchOneOfImporter = defineComponent({
   name: "CustomBatchOneOfImporter",
   props: ["options", "valueType", "path", "schema", "readOnly", "onUpdate"],
@@ -66,14 +97,18 @@ const CustomBatchOneOfImporter = defineComponent({
   },
 });
 
-describe("Extension points (keyInput & oneOfInput)", () => {
-  it("falls back to default key and oneOf inputs when no custom components are supplied", async () => {
+describe("Extension points (keyInput, titleInput & oneOfInput)", () => {
+  it("falls back to default key, title, and oneOf inputs when no custom components are supplied", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
           type: "object",
           properties: {
-            status: { type: "string", oneOf: [{ const: "draft", title: "Draft" }] },
+            status: {
+              type: "string",
+              title: "Status",
+              oneOf: [{ const: "draft", title: "Draft" }],
+            },
           },
         },
       },
@@ -83,6 +118,11 @@ describe("Extension points (keyInput & oneOfInput)", () => {
     await wrapper.find('[data-jse-property="status"] [data-jse-property-name]').trigger("click");
     await nextTick();
     expect(wrapper.find('[data-jse-role="default-key-input"]').exists()).toBe(true);
+
+    // Click title to enter inline edit -> should render DefaultTitleInput
+    await wrapper.find('[data-jse-property="status"] [data-jse-property-title]').trigger("click");
+    await nextTick();
+    expect(wrapper.find('[data-jse-role="default-title-input"]').exists()).toBe(true);
 
     // Expand oneOf property -> should render DefaultOneOfInput
     await wrapper.find('[data-jse-property="status"] [data-jse-expand-toggle]').trigger("click");
@@ -190,6 +230,32 @@ describe("Extension points (keyInput & oneOfInput)", () => {
     expect(reactiveWarnings).toHaveLength(0);
 
     warnSpy.mockRestore();
+  });
+
+  it("injects custom titleInput and updates schema.title", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            nickname: { type: "string" },
+          },
+        },
+        components: {
+          titleInput: CustomTitlePicker,
+        },
+      },
+    });
+
+    await wrapper.find('[data-jse-property="nickname"] [data-jse-property-title]').trigger("click");
+    await nextTick();
+    expect(wrapper.find('[data-custom-title-picker="edit"]').exists()).toBe(true);
+
+    await wrapper.find('[data-pick-title="Display Name"]').trigger("click");
+    await nextTick();
+
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect((latest.properties?.nickname as ObjectJSONSchema).title).toBe("Display Name");
   });
 
   it("prefers scoped slots #key-input and #oneof-input over default fallbacks", async () => {

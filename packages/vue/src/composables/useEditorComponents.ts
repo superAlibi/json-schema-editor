@@ -7,6 +7,7 @@ import {
   type OneOfInputContext,
   resolveUiSchemaAtPath,
   resolveWidgetRef,
+  type TitleInputContext,
 } from "@jse/ui-schema";
 import {
   type Component,
@@ -24,6 +25,8 @@ import {
 export interface EditorComponents {
   /** Custom widget replacing property-key text input (receives `KeyInputContext`; falls back to `DefaultKeyInput`). */
   keyInput?: Component;
+  /** Custom widget replacing schema.title text input (receives `TitleInputContext`; falls back to `DefaultTitleInput`). */
+  titleInput?: Component;
   /** Custom widget replacing manual oneOf choice editor (receives `OneOfInputContext`; falls back to `DefaultOneOfInput`). */
   oneOfInput?: Component;
   /** Custom widget replacing field type selector (receives `TypeSelectorContext`; falls back to `TypeDropdown`). */
@@ -35,10 +38,12 @@ export interface ResolvedEditorRegistry {
   templates: Record<string, Component | undefined>;
   fields: Record<string, Component | undefined>;
   keyInput?: Component;
+  titleInput?: Component;
   oneOfInput?: Component;
   typeSelector?: Component;
   editorUiSchema?: EditorUiSchema<Component>;
   keyInputSlot?: Slot<KeyInputContext>;
+  titleInputSlot?: Slot<TitleInputContext>;
   oneOfInputSlot?: Slot<OneOfInputContext>;
   enableEnumType: boolean;
 }
@@ -48,6 +53,7 @@ export interface ProvideEditorRegistryOptions {
   themeRegistry?: MaybeRefOrGetter<EditorRegistry<Component> | undefined>;
   editorUiSchema?: MaybeRefOrGetter<EditorUiSchema<Component> | undefined>;
   keyInputSlot?: () => Slot<KeyInputContext> | undefined;
+  titleInputSlot?: () => Slot<TitleInputContext> | undefined;
   oneOfInputSlot?: () => Slot<OneOfInputContext> | undefined;
   enableEnumType?: MaybeRefOrGetter<boolean>;
 }
@@ -104,6 +110,7 @@ export function provideEditorComponents(
       {
         widgets: {
           keyInput: localComponents.keyInput,
+          titleInput: localComponents.titleInput,
           oneOfInput: localComponents.oneOfInput,
           typeSelector: localComponents.typeSelector,
         },
@@ -115,6 +122,7 @@ export function provideEditorComponents(
     const fields = markRawRecord(merged.fields);
 
     const localKeySlot = options?.keyInputSlot?.();
+    const localTitleSlot = options?.titleInputSlot?.();
     const localOneOfSlot = options?.oneOfInputSlot?.();
 
     return {
@@ -122,10 +130,12 @@ export function provideEditorComponents(
       templates,
       fields,
       keyInput: widgets.keyInput,
+      titleInput: widgets.titleInput,
       oneOfInput: widgets.oneOfInput,
       typeSelector: widgets.typeSelector,
       editorUiSchema: localUiSchema ?? parentVal?.editorUiSchema,
       keyInputSlot: localKeySlot ?? parentVal?.keyInputSlot,
+      titleInputSlot: localTitleSlot ?? parentVal?.titleInputSlot,
       oneOfInputSlot: localOneOfSlot ?? parentVal?.oneOfInputSlot,
       enableEnumType:
         options?.enableEnumType !== undefined
@@ -163,6 +173,15 @@ export function resolveKeyWidget(
   const uiNode = resolveUiSchemaAtPath<Component>(registry.editorUiSchema, path);
   const fromUi = resolveWidgetRef<Component>(uiNode["ui:keyWidget"], registry, "keyInput");
   return toRawComponent(fromUi ?? registry.widgets.keyInput);
+}
+
+export function resolveTitleWidget(
+  registry: ResolvedEditorRegistry,
+  path: string[],
+): Component | undefined {
+  const uiNode = resolveUiSchemaAtPath<Component>(registry.editorUiSchema, path);
+  const fromUi = resolveWidgetRef<Component>(uiNode["ui:titleWidget"], registry, "titleInput");
+  return toRawComponent(fromUi ?? registry.widgets.titleInput);
 }
 
 export function resolveOneOfWidget(

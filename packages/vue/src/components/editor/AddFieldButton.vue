@@ -6,9 +6,9 @@ import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import KeyInputField from "../fallbacks/KeyInputField.vue";
+import TitleInputField from "../fallbacks/TitleInputField.vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseDialog from "../primitives/JseDialog.vue";
-import JseInput from "../primitives/JseInput.vue";
 import JseSwitch from "../primitives/JseSwitch.vue";
 import SchemaTypeSelector from "./SchemaTypeSelector.vue";
 
@@ -27,12 +27,12 @@ const theme = useThemeClasses();
 const dialogVisible = ref(false);
 const fieldName = ref("");
 const fieldType = ref<EditorFieldType>("string");
-const fieldDesc = ref("");
+const fieldTitle = ref("");
 const fieldRequired = ref(false);
 const errorMessage = ref("");
 
 const fieldNameId = useId();
-const fieldDescId = useId();
+const fieldTitleId = useId();
 const fieldRequiredId = useId();
 
 const existingKeys = computed(() => store.getExistingKeys(props.path));
@@ -40,7 +40,7 @@ const existingKeys = computed(() => store.getExistingKeys(props.path));
 const openDialog = () => {
   fieldName.value = "";
   fieldType.value = "string";
-  fieldDesc.value = "";
+  fieldTitle.value = "";
   fieldRequired.value = false;
   errorMessage.value = "";
   dialogVisible.value = true;
@@ -54,6 +54,10 @@ const closeDialog = () => {
 const handleKeyUpdate = (val: string) => {
   fieldName.value = val;
   if (errorMessage.value) errorMessage.value = "";
+};
+
+const handleTitleUpdate = (val: string) => {
+  fieldTitle.value = val;
 };
 
 const handleSubmit = () => {
@@ -70,7 +74,7 @@ const handleSubmit = () => {
   const newField: NewField = {
     name: trimmed,
     type: fieldType.value,
-    description: fieldDesc.value.trim(),
+    title: fieldTitle.value.trim() || undefined,
     required: fieldRequired.value,
   };
 
@@ -125,11 +129,20 @@ const handleSubmit = () => {
         </div>
 
         <div class="jse-field">
-          <label :for="fieldDescId" class="jse-label">{{ t.fieldDescription }}</label>
-          <JseInput
-            :id="fieldDescId"
-            v-model="fieldDesc"
-            :placeholder="t.fieldDescriptionPlaceholder"
+          <label :for="fieldTitleId" class="jse-label">
+            {{ t.fieldTitle }}
+            <span :title="t.fieldTitleTooltip" style="display: inline-flex; vertical-align: middle;">
+              <HelpCircle :size="12" aria-hidden="true" />
+            </span>
+          </label>
+          <TitleInputField
+            :model-value="fieldTitle"
+            :path="path"
+            mode="create"
+            :placeholder="t.fieldTitlePlaceholder"
+            :on-update="handleTitleUpdate"
+            :on-commit="handleSubmit"
+            :on-cancel="closeDialog"
           />
         </div>
       </div>

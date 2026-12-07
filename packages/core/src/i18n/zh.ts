@@ -8,6 +8,9 @@ export const zh: Translation = {
   fieldDelete: "删除字段",
   fieldDescription: "描述",
   fieldDescriptionTooltip: "添加关于这个字段代表的上下文",
+  fieldTitle: "标题",
+  fieldTitlePlaceholder: "例如：姓名、年龄、状态",
+  fieldTitleTooltip: "人类可读标签，写入 schema.title",
   fieldNameLabel: "字段名称",
   fieldNamePlaceholder: "例如：firstName, age, status",
   fieldNameTooltip: "JSON 对象中的属性名（Key）",
@@ -55,6 +58,8 @@ export const zh: Translation = {
 
   propertyDescriptionPlaceholder: "添加描述...",
   propertyDescriptionButton: "添加描述...",
+  propertyTitlePlaceholder: "添加标题...",
+  propertyTitleButton: "添加标题...",
   propertyRequired: "必填",
   propertyOptional: "可选",
   propertyDelete: "删除字段",

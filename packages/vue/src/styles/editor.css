@@ -154,6 +154,100 @@
   flex-shrink: 0;
 }
 
+.jse-property-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.jse-property-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+}
+
+.jse-property-key-edit,
+.jse-property-title-edit {
+  min-width: 7.5rem;
+  max-width: 100%;
+}
+
+.jse-property-name {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--jse-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.15rem 0.4rem;
+  margin: 0 -0.15rem;
+  border-radius: var(--jse-radius-sm, 0.25rem);
+  cursor: text;
+  text-align: left;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jse-property-name:hover:not(:disabled),
+.jse-property-title:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--jse-surface-muted) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--jse-border) 60%, transparent);
+}
+
+.jse-property-name:disabled,
+.jse-property-title:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.jse-property-title {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--jse-text-muted, #64748b);
+  font: inherit;
+  font-size: 0.75rem;
+  font-style: italic;
+  padding: 0.15rem 0.4rem;
+  margin: 0 -0.15rem;
+  border-radius: var(--jse-radius-sm, 0.25rem);
+  cursor: text;
+  text-align: left;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jse-property-title-empty {
+  opacity: 0;
+  color: color-mix(in srgb, var(--jse-text-muted, #64748b) 70%, transparent);
+}
+
+.jse-property-card:hover .jse-property-title-empty,
+.jse-property-card:focus-within .jse-property-title-empty {
+  opacity: 1;
+}
+
+.jse-property-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.jse-title-input {
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
 .jse-property-body {
   padding: 0.75rem 1rem 1rem;
   border-top: 1px solid var(--jse-border);

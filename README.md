@@ -12,7 +12,8 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/themes` | Reserved for future UI-library theme packs (`EditorThemePreset`). |
-| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo showcasing custom `keyInput`, custom batch `oneOfInput`, Tailwind custom themes, the `propsSchema` → `UiSchema` closed loop, and an RJSF-style live form preview. |
+| [`@jse/vue-shadcn`](./packages/vue-shadcn) | Custom shadcn/ui-styled `keyInput` + `titleInput` theme pack used to verify the extension points outside the default `@jse/vue` primitives. |
+| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo showcasing default vs shadcn key/title inputs, custom `keyInput`, custom batch `oneOfInput`, Tailwind themes, the `propsSchema` → `UiSchema` closed loop, and live form preview. |
 
 ## Quick Start (Vue 3)
 
@@ -47,13 +48,14 @@ const schema = ref<JSONSchema>({
 
 ### 1. Shorthand Extension Props (`:components`)
 
-Replace key input, oneOf importer, or type selector globally; omitted slots automatically fall back to built-in defaults (`DefaultKeyInput`, `DefaultOneOfInput`, `TypeDropdown`). Injected components are automatically wrapped with `markRaw()`.
+Replace key input, title input, oneOf importer, or type selector globally; omitted slots automatically fall back to built-in defaults (`DefaultKeyInput`, `DefaultTitleInput`, `DefaultOneOfInput`, `TypeDropdown`). Injected components are automatically wrapped with `markRaw()`.
 
 ```vue
 <JsonSchemaEditor
   :schema="schema"
   :components="{
     keyInput: MyCatalogKeyInput,
+    titleInput: MyTitleInput,
     oneOfInput: MyDictOneOfImporter,
     typeSelector: MyTypeSelector,
   }"
@@ -61,7 +63,7 @@ Replace key input, oneOf importer, or type selector globally; omitted slots auto
 />
 ```
 
-Scoped slots `#key-input` and `#oneof-input` are also supported and take highest precedence.
+Scoped slots `#key-input`, `#title-input`, and `#oneof-input` are also supported and take highest precedence. For a ready-made shadcn-styled pack, use `@jse/vue-shadcn`'s `shadcnEditorTheme`.
 
 ### 2. Independent UI Definition (`:registry` + `:editor-ui-schema`)
 

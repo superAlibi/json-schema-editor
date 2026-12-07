@@ -98,6 +98,10 @@ const keyWidgets = computed(() => {
   void props.registryVersion;
   return props.componentRegistry.listBySlot("keyInput");
 });
+const titleWidgets = computed(() => {
+  void props.registryVersion;
+  return props.componentRegistry.listBySlot("titleInput");
+});
 const oneOfWidgets = computed(() => {
   void props.registryVersion;
   return props.componentRegistry.listBySlot("oneOfInput");
@@ -110,6 +114,7 @@ const typeWidgets = computed(() => {
 const activeWidgetName = computed<string | undefined>(() => {
   const d = rawDirectives.value;
   if (typeof d["ui:keyWidget"] === "string") return d["ui:keyWidget"];
+  if (typeof d["ui:titleWidget"] === "string") return d["ui:titleWidget"];
   if (typeof d["ui:oneOfWidget"] === "string") return d["ui:oneOfWidget"];
   if (typeof d["ui:typeWidget"] === "string") return d["ui:typeWidget"];
   return undefined;
@@ -207,6 +212,18 @@ const clearPathConfig = () => {
               ...keyWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
             ]"
             @update:model-value="updateDirective('ui:keyWidget', $event || undefined)"
+          />
+        </div>
+
+        <div class="jse-field">
+          <label class="jse-label">ui:titleWidget</label>
+          <JseSelect
+            :model-value="typeof rawDirectives['ui:titleWidget'] === 'string' ? rawDirectives['ui:titleWidget'] : ''"
+            :options="[
+              { label: '(default)', value: '' },
+              ...titleWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
+            ]"
+            @update:model-value="updateDirective('ui:titleWidget', $event || undefined)"
           />
         </div>
 

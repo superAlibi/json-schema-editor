@@ -6,6 +6,9 @@ export interface Translation {
   fieldDelete: string;
   fieldDescription: string;
   fieldDescriptionTooltip: string;
+  fieldTitle: string;
+  fieldTitlePlaceholder: string;
+  fieldTitleTooltip: string;
   fieldNameLabel: string;
   fieldNamePlaceholder: string;
   fieldNameTooltip: string;
@@ -53,6 +56,8 @@ export interface Translation {
 
   propertyDescriptionPlaceholder: string;
   propertyDescriptionButton: string;
+  propertyTitlePlaceholder: string;
+  propertyTitleButton: string;
   propertyRequired: string;
   propertyOptional: string;
   propertyDelete: string;
