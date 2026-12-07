@@ -8,7 +8,6 @@ import {
 } from "@jse/core";
 import { computed, useId } from "vue";
 import { useTranslation } from "../../../composables/useTranslation.ts";
-import EnumInputField from "../../fallbacks/EnumInputField.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 
 type NumberProperty =
@@ -16,8 +15,7 @@ type NumberProperty =
   | "maximum"
   | "exclusiveMinimum"
   | "exclusiveMaximum"
-  | "multipleOf"
-  | "enum";
+  | "multipleOf";
 
 const props = withDefaults(
   defineProps<{
@@ -53,9 +51,6 @@ const exclusiveMaximum = computed(() =>
 const multipleOf = computed(() =>
   withObjectSchema(props.schema, (s) => s.multipleOf ?? null, null),
 );
-const enumValues = computed(() =>
-  withObjectSchema(props.schema, (s) => (Array.isArray(s.enum) ? s.enum : []), []),
-);
 
 const handleValidationChange = (property: NumberProperty, value: unknown) => {
   const baseSchema: Record<string, unknown> = isBooleanSchema(props.schema)
@@ -74,14 +69,6 @@ const handleValidationChange = (property: NumberProperty, value: unknown) => {
   } as ObjectJSONSchema);
 };
 
-const handleBatchEnumUpdate = (newValues: unknown[] | undefined) => {
-  if (!newValues || newValues.length === 0) {
-    handleValidationChange("enum", undefined);
-    return;
-  }
-  handleValidationChange("enum", newValues);
-};
-
 const minMaxError = computed(
   () => props.validationNode?.validation.errors?.find((err) => err.path[0] === "minMax")?.message,
 );
@@ -95,9 +82,6 @@ const redundantMaxError = computed(
     props.validationNode?.validation.errors?.find((err) => err.path[0] === "redundantMaximum")
       ?.message,
 );
-const enumError = computed(
-  () => props.validationNode?.validation.errors?.find((err) => err.path[0] === "enum")?.message,
-);
 const multipleOfError = computed(
   () =>
     props.validationNode?.validation.errors?.find((err) => err.path[0] === "multipleOf")?.message,
@@ -109,8 +93,7 @@ const hasConstraint = computed(
     maximum.value !== null ||
     exclusiveMinimum.value !== null ||
     exclusiveMaximum.value !== null ||
-    multipleOf.value !== null ||
-    enumValues.value.length > 0,
+    multipleOf.value !== null,
 );
 </script>
 
@@ -120,8 +103,8 @@ const hasConstraint = computed(
       {{ t.numberNoConstraint }}
     </p>
 
-    <div v-if="minMaxError || redundantMinError || redundantMaxError || enumError" class="jse-error">
-      {{ [minMaxError, redundantMinError, redundantMaxError, enumError].filter(Boolean).join(" ") }}
+    <div v-if="minMaxError || redundantMinError || redundantMaxError" class="jse-error">
+      {{ [minMaxError, redundantMinError, redundantMaxError].filter(Boolean).join(" ") }}
     </div>
 
     <div v-if="!readOnly || minimum !== null || maximum !== null" class="jse-grid-2">
@@ -196,16 +179,5 @@ const hasConstraint = computed(
       <span v-if="multipleOfError" class="jse-error">{{ multipleOfError }}</span>
     </div>
 
-    <div v-if="!readOnly || enumValues.length > 0" class="jse-field jse-section-divider">
-      <span class="jse-label">{{ t.numberAllowedValuesEnumLabel }}</span>
-      <EnumInputField
-        :values="enumValues"
-        :value-type="integer ? 'integer' : 'number'"
-        :path="path"
-        :schema="schema"
-        :read-only="readOnly"
-        :on-update="handleBatchEnumUpdate"
-      />
-    </div>
   </div>
 </template>

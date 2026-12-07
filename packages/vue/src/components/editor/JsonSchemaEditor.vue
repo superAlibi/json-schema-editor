@@ -5,9 +5,9 @@ import {
   type EditorThemeClasses,
   type EditorThemePreset,
   type EditorUiSchema,
-  type EnumInputContext,
   type KeyInputContext,
   mergeThemePresets,
+  type OneOfInputContext,
 } from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, ref, type Slot, useSlots, watch } from "vue";
@@ -33,14 +33,14 @@ const props = withDefaults(
     editorUiSchema?: EditorUiSchema<Component>;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
-    enableEnumType?: boolean;
+    enableOneOfType?: boolean;
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
-    enableEnumType: true,
+    enableOneOfType: true,
   },
 );
 
@@ -50,7 +50,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   "key-input"?: Slot<KeyInputContext>;
-  "enum-input"?: Slot<EnumInputContext>;
+  "oneof-input"?: Slot<OneOfInputContext>;
 }>();
 
 const slots = useSlots();
@@ -68,9 +68,9 @@ provideEditorComponents(() => props.components, {
   registry: () => props.registry,
   themeRegistry: () => mergedPreset.value.registry,
   editorUiSchema: () => props.editorUiSchema,
-  enableEnumType: () => props.enableEnumType,
+  enableOneOfType: () => props.enableOneOfType,
   keyInputSlot: () => slots["key-input"],
-  enumInputSlot: () => slots["enum-input"],
+  oneOfInputSlot: () => slots["oneof-input"],
 });
 
 const theme = provideThemeClasses(() => mergedPreset.value.classes);

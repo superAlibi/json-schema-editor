@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { JsonSchemaEditor } from "../src/index.ts";
 
-describe("Enum mode & Integer support", () => {
-  it("exposes both integer and enum in TypeDropdown and switches cleanly", async () => {
+describe("oneOf mode & Integer support", () => {
+  it("exposes both integer and oneOf in TypeDropdown and switches cleanly", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -22,7 +22,7 @@ describe("Enum mode & Integer support", () => {
     await nextTick();
 
     expect(card.find('[data-jse-type-option="integer"]').exists()).toBe(true);
-    expect(card.find('[data-jse-type-option="enum"]').exists()).toBe(true);
+    expect(card.find('[data-jse-type-option="oneOf"]').exists()).toBe(true);
 
     // Switch to integer first
     await card.find('[data-jse-type-option="integer"]').trigger("click");
@@ -30,22 +30,22 @@ describe("Enum mode & Integer support", () => {
     let latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect((latest.properties?.level as ObjectJSONSchema).type).toBe("integer");
 
-    // Switch to enum
+    // Switch to oneOf
     await card.find("[data-jse-type-trigger]").trigger("click");
     await nextTick();
-    await card.find('[data-jse-type-option="enum"]').trigger("click");
+    await card.find('[data-jse-type-option="oneOf"]').trigger("click");
     await nextTick();
 
     latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
-    expect(latest.properties?.level).toEqual({ type: "integer", enum: [] });
+    expect(latest.properties?.level).toEqual({ type: "integer", oneOf: [] });
 
-    // Expanding shows EnumEditor
+    // Expanding shows OneOfEditor
     await card.find("[data-jse-expand-toggle]").trigger("click");
     await nextTick();
-    expect(card.find('[data-jse-editor="enum"]').exists()).toBe(true);
+    expect(card.find('[data-jse-editor="oneof"]').exists()).toBe(true);
   });
 
-  it("hides enum option when enableEnumType is false while keeping integer", async () => {
+  it("hides oneOf option when enableOneOfType is false while keeping integer", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -54,7 +54,7 @@ describe("Enum mode & Integer support", () => {
             count: { type: "integer" },
           },
         },
-        enableEnumType: false,
+        enableOneOfType: false,
       },
     });
 
@@ -63,6 +63,6 @@ describe("Enum mode & Integer support", () => {
     await nextTick();
 
     expect(card.find('[data-jse-type-option="integer"]').exists()).toBe(true);
-    expect(card.find('[data-jse-type-option="enum"]').exists()).toBe(false);
+    expect(card.find('[data-jse-type-option="oneOf"]').exists()).toBe(false);
   });
 });

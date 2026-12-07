@@ -79,24 +79,41 @@ const validation = computed(() => validateJson(serializedJson.value, props.schem
           <label class="jse-label">
             {{ field.schema.title ?? field.name }}
             <span v-if="field.required" style="color: var(--jse-danger);">*</span>
-            <span class="jse-muted ml-1">({{ field.schema.type ?? "enum" }})</span>
+            <span class="jse-muted ml-1">({{ field.schema.type ?? "oneOf" }})</span>
           </label>
 
           <select
-            v-if="Array.isArray(field.schema.enum) && field.schema.enum.length > 0"
+            v-if="Array.isArray(field.schema.oneOf) && field.schema.oneOf.length > 0"
             class="jse-select"
             :value="formData[field.name] !== undefined ? String(formData[field.name]) : ''"
             @change="
               (e) => {
                 const raw = (e.target as HTMLSelectElement).value;
-                const matched = field.schema.enum?.find((v) => String(v) === raw);
-                setFieldValue(field.name, raw === '' ? undefined : (matched ?? raw));
+                const matched = field.schema.oneOf?.find((branch) => {
+                  if (typeof branch !== 'object' || branch === null || !('const' in branch)) return false;
+                  return String((branch as { const: unknown }).const) === raw;
+                });
+                const value =
+                  matched && typeof matched === 'object' && matched !== null && 'const' in matched
+                    ? (matched as { const: unknown }).const
+                    : raw;
+                setFieldValue(field.name, raw === '' ? undefined : value);
               }
             "
           >
             <option value="">(select value)</option>
-            <option v-for="val in field.schema.enum" :key="String(val)" :value="String(val)">
-              {{ String(val) }}
+            <option
+              v-for="(branch, idx) in field.schema.oneOf"
+              :key="idx"
+              :value="typeof branch === 'object' && branch !== null && 'const' in branch ? String((branch as any).const) : String(branch)"
+            >
+              {{
+                typeof branch === 'object' && branch !== null && (branch as any).title
+                  ? String((branch as any).title)
+                  : typeof branch === 'object' && branch !== null && 'const' in branch
+                    ? String((branch as any).const)
+                    : String(branch)
+              }}
             </option>
           </select>
 
@@ -161,7 +178,7 @@ const validation = computed(() => validateJson(serializedJson.value, props.schem
         <span class="jse-title">Live Output &amp; @jse/core Validation</span>
         <span
           class="jse-badge"
-          :class="validation.valid ? 'jse-badge-string' : 'jse-badge-enum'"
+          :class="validation.valid ? 'jse-badge-string' : 'jse-badge-oneof'"
         >
           {{ validation.valid ? "Valid JSON" : `${validation.errors?.length ?? 0} error(s)` }}
         </span>

@@ -52,7 +52,7 @@ const itemsSchema = computed<JSONSchema>(
 );
 
 const itemType = computed<EditorFieldType>(() =>
-  deriveEditorFieldType(itemsSchema.value, registry.value.enableEnumType),
+  deriveEditorFieldType(itemsSchema.value, registry.value.enableOneOfType),
 );
 
 const emitArrayPatch = (patch: Partial<ObjectJSONSchema>) => {

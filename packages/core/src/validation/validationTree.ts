@@ -52,6 +52,7 @@ const getJsonNumberType = (t: Translation) =>
       exclusiveMinimum: baseSchema.shape.exclusiveMinimum,
       exclusiveMaximum: baseSchema.shape.exclusiveMaximum,
       enum: baseSchema.shape.enum,
+      oneOf: z.array(z.unknown()).optional(),
     })
     .refine(
       ({ minimum, exclusiveMinimum, maximum, exclusiveMaximum }) =>
@@ -79,9 +80,18 @@ const getJsonNumberType = (t: Translation) =>
       },
     )
     .refine(
-      ({ enum: enumValues, minimum, maximum, exclusiveMinimum, exclusiveMaximum }) => {
-        if (!enumValues || enumValues.length === 0) return true;
-        return enumValues.every((val) => {
+      ({ enum: legacyEnumValues, oneOf, minimum, maximum, exclusiveMinimum, exclusiveMaximum }) => {
+        const values: unknown[] = [];
+        if (Array.isArray(legacyEnumValues)) values.push(...legacyEnumValues);
+        if (Array.isArray(oneOf)) {
+          for (const branch of oneOf) {
+            if (typeof branch === "object" && branch !== null && "const" in branch) {
+              values.push((branch as { const: unknown }).const);
+            }
+          }
+        }
+        if (values.length === 0) return true;
+        return values.every((val) => {
           if (typeof val !== "number") return false;
           if (minimum !== undefined && val < minimum) return false;
           if (maximum !== undefined && val > maximum) return false;
@@ -91,8 +101,8 @@ const getJsonNumberType = (t: Translation) =>
         });
       },
       {
-        message: t.numberValidationErrorEnumOutOfRange,
-        path: ["enum"],
+        message: t.numberValidationErrorOneOfOutOfRange,
+        path: ["oneOf"],
       },
     );
 

@@ -23,8 +23,8 @@ describe("PropsSchema decompiler, degradation rules, and explicit-wins merge", (
         },
         {
           name: "mode",
-          kind: "enum",
-          enumValues: ["compact", "full", "inline"],
+          kind: "oneOf",
+          oneOfValues: ["compact", "full", "inline"],
           required: true,
         },
         {
@@ -66,7 +66,11 @@ describe("PropsSchema decompiler, degradation rules, and explicit-wins merge", (
     });
     expect(schema.properties?.mode).toEqual({
       type: "string",
-      enum: ["compact", "full", "inline"],
+      oneOf: [
+        { const: "compact", title: "compact" },
+        { const: "full", title: "full" },
+        { const: "inline", title: "inline" },
+      ],
     });
     expect(schema.properties?.tags).toEqual({
       type: "array",
@@ -101,7 +105,13 @@ describe("PropsSchema decompiler, degradation rules, and explicit-wins merge", (
       type: "object" as const,
       properties: {
         prefix: { type: "string" as const, minLength: 2, pattern: "^[a-z_]+$" },
-        catalogGroup: { type: "string" as const, enum: ["user", "geo"] },
+        catalogGroup: {
+          type: "string" as const,
+          oneOf: [
+            { const: "user", title: "user" },
+            { const: "geo", title: "geo" },
+          ],
+        },
       },
       required: ["catalogGroup"],
     };
@@ -115,7 +125,10 @@ describe("PropsSchema decompiler, degradation rules, and explicit-wins merge", (
     });
     expect(merged.properties?.catalogGroup).toEqual({
       type: "string",
-      enum: ["user", "geo"],
+      oneOf: [
+        { const: "user", title: "user" },
+        { const: "geo", title: "geo" },
+      ],
     });
     expect(merged.properties?.autoOnlyFlag).toEqual({ type: "boolean" });
     expect(merged.required).toEqual(["catalogGroup"]);

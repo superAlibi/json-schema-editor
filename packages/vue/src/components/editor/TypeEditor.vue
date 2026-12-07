@@ -9,9 +9,9 @@ import { computed } from "vue";
 import { useEditorComponents } from "../../composables/useEditorComponents.ts";
 import ArrayEditor from "./types/ArrayEditor.vue";
 import BooleanEditor from "./types/BooleanEditor.vue";
-import EnumEditor from "./types/EnumEditor.vue";
 import NumberEditor from "./types/NumberEditor.vue";
 import ObjectEditor from "./types/ObjectEditor.vue";
+import OneOfEditor from "./types/OneOfEditor.vue";
 import StringEditor from "./types/StringEditor.vue";
 
 const props = withDefaults(
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 const registry = useEditorComponents();
 
 const resolvedType = computed(() =>
-  deriveEditorFieldType(props.schema, registry.value.enableEnumType),
+  deriveEditorFieldType(props.schema, registry.value.enableOneOfType),
 );
 
 const customFieldComponent = computed(() => registry.value.fields[resolvedType.value]);
@@ -49,8 +49,8 @@ const customFieldComponent = computed(() => registry.value.fields[resolvedType.v
     :depth="depth"
     @change="emit('change', $event)"
   />
-  <EnumEditor
-    v-else-if="resolvedType === 'enum'"
+  <OneOfEditor
+    v-else-if="resolvedType === 'oneOf'"
     :read-only="readOnly"
     :schema="schema"
     :path="path"

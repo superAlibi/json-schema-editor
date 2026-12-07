@@ -8,12 +8,11 @@ import {
 } from "@jse/core";
 import { computed, useId } from "vue";
 import { useTranslation } from "../../../composables/useTranslation.ts";
-import EnumInputField from "../../fallbacks/EnumInputField.vue";
 import JseInput from "../../primitives/JseInput.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 import JseSelect from "../../primitives/JseSelect.vue";
 
-type StringProperty = "enum" | "minLength" | "maxLength" | "pattern" | "format";
+type StringProperty = "minLength" | "maxLength" | "pattern" | "format";
 
 const props = withDefaults(
   defineProps<{
@@ -40,9 +39,6 @@ const minLength = computed(() => withObjectSchema(props.schema, (s) => s.minLeng
 const maxLength = computed(() => withObjectSchema(props.schema, (s) => s.maxLength ?? null, null));
 const pattern = computed(() => withObjectSchema(props.schema, (s) => s.pattern ?? "", ""));
 const format = computed(() => withObjectSchema(props.schema, (s) => s.format || "none", "none"));
-const enumValues = computed(() =>
-  withObjectSchema(props.schema, (s) => (Array.isArray(s.enum) ? s.enum : []), []),
-);
 
 const handleValidationChange = (property: StringProperty, value: unknown) => {
   const baseSchema: Record<string, unknown> = isBooleanSchema(props.schema)
@@ -59,14 +55,6 @@ const handleValidationChange = (property: StringProperty, value: unknown) => {
     ...baseSchema,
     type: "string",
   } as ObjectJSONSchema);
-};
-
-const handleBatchEnumUpdate = (newValues: unknown[] | undefined) => {
-  if (!newValues || newValues.length === 0) {
-    handleValidationChange("enum", undefined);
-    return;
-  }
-  handleValidationChange("enum", newValues);
 };
 
 const minMaxError = computed(
@@ -99,8 +87,7 @@ const hasAnyConstraint = computed(
     minLength.value !== null ||
     maxLength.value !== null ||
     pattern.value !== "" ||
-    format.value !== "none" ||
-    enumValues.value.length > 0,
+    format.value !== "none",
 );
 </script>
 
@@ -166,16 +153,5 @@ const hasAnyConstraint = computed(
       />
     </div>
 
-    <div v-if="!readOnly || enumValues.length > 0" class="jse-field jse-section-divider">
-      <span class="jse-label">{{ t.stringAllowedValuesEnumLabel }}</span>
-      <EnumInputField
-        :values="enumValues"
-        value-type="string"
-        :path="path"
-        :schema="schema"
-        :read-only="readOnly"
-        :on-update="handleBatchEnumUpdate"
-      />
-    </div>
   </div>
 </template>

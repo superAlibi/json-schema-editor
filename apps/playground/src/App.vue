@@ -17,8 +17,8 @@ import {
   UiSchemaEditor,
 } from "@jse/vue";
 import { type Component, computed, ref } from "vue";
-import DictEnumImporter from "./components/DictEnumImporter.vue";
 import DictKeySelect from "./components/DictKeySelect.vue";
+import DictOneOfImporter from "./components/DictOneOfImporter.vue";
 import LiveFormPreview from "./components/LiveFormPreview.vue";
 import PillTypeSelector from "./components/PillTypeSelector.vue";
 
@@ -30,7 +30,7 @@ const locale = ref<"zh" | "en">("zh");
 const themeKey = ref<ThemeKey>("light");
 
 const enableCustomKey = ref(true);
-const enableCustomEnum = ref(true);
+const enableCustomOneOf = ref(true);
 const enableCustomType = ref(false);
 const showInferencer = ref(false);
 const showValidator = ref(false);
@@ -46,12 +46,21 @@ const dataSchema = ref<JSONSchema>({
     age: { type: "integer", minimum: 0, maximum: 150, description: "User age in years" },
     country: {
       type: "string",
-      enum: ["CN", "US", "JP", "GB"],
+      oneOf: [
+        { const: "CN", title: "China" },
+        { const: "US", title: "United States" },
+        { const: "JP", title: "Japan" },
+        { const: "GB", title: "United Kingdom" },
+      ],
       description: "ISO-3166 country code",
     },
     role: {
-      enum: ["admin", "editor", "viewer"],
-      description: "Dedicated enum-mode access role",
+      oneOf: [
+        { const: "admin", title: "Administrator" },
+        { const: "editor", title: "Editor" },
+        { const: "viewer", title: "Viewer" },
+      ],
+      description: "Dedicated oneOf-mode access role",
     },
     active: { type: "boolean", default: true, description: "Whether account is active" },
   },
@@ -70,7 +79,11 @@ const dictKeyPropsSchema = ref<ObjectJSONSchema>({
     },
     catalogGroup: {
       type: "string",
-      enum: ["user", "commerce", "geo"],
+      oneOf: [
+        { const: "user", title: "User" },
+        { const: "commerce", title: "Commerce" },
+        { const: "geo", title: "Geo" },
+      ],
       description: "Business dictionary group",
     },
     allowCustom: {
@@ -83,13 +96,17 @@ const dictKeyPropsSchema = ref<ObjectJSONSchema>({
   additionalProperties: false,
 });
 
-const dictEnumPropsSchema: ObjectJSONSchema = {
+const dictOneOfPropsSchema: ObjectJSONSchema = {
   type: "object",
-  title: "DictEnumImporterOptions",
+  title: "DictOneOfImporterOptions",
   properties: {
     preset: {
       type: "string",
-      enum: ["countries", "roles", "httpStatus"],
+      oneOf: [
+        { const: "countries", title: "Countries" },
+        { const: "roles", title: "Roles" },
+        { const: "httpStatus", title: "HTTP Status" },
+      ],
       description: "Highlighted preset dictionary button",
     },
   },
@@ -118,14 +135,14 @@ const componentRegistry = createComponentRegistry<Component>({
       component: DictKeySelect,
     }),
     defineComponentDefinition<Component>({
-      name: "dictEnum",
+      name: "dictOneOf",
       kind: "widget",
-      slot: "enumInput",
-      title: "Dict Enum Importer",
-      description: "Imports enum dictionaries in a single atomic commit.",
-      propsSchema: dictEnumPropsSchema,
+      slot: "oneOfInput",
+      title: "Dict OneOf Importer",
+      description: "Imports labeled oneOf dictionaries in a single atomic commit.",
+      propsSchema: dictOneOfPropsSchema,
       defaultOptions: { preset: "countries" },
-      component: DictEnumImporter,
+      component: DictOneOfImporter,
     }),
     defineComponentDefinition<Component>({
       name: "pillType",
@@ -164,11 +181,11 @@ const uiSchema = ref<EditorUiSchema<Component>>({
   "ui:keyWidget": "dictKey",
   "ui:options": { catalogGroup: "user", allowCustom: true },
   country: {
-    "ui:enumWidget": "dictEnum",
+    "ui:oneOfWidget": "dictOneOf",
     "ui:options": { preset: "countries" },
   },
   role: {
-    "ui:enumWidget": "dictEnum",
+    "ui:oneOfWidget": "dictOneOf",
     "ui:options": { preset: "roles" },
   },
 });
@@ -178,11 +195,11 @@ const effectiveUiSchema = computed<EditorUiSchema<Component>>(() => {
   if (!enableCustomKey.value) {
     delete raw["ui:keyWidget"];
   }
-  if (!enableCustomEnum.value) {
+  if (!enableCustomOneOf.value) {
     for (const key of Object.keys(raw)) {
       const child = raw[key];
       if (child && typeof child === "object" && !Array.isArray(child)) {
-        delete (child as EditorUiSchema<Component>)["ui:enumWidget"];
+        delete (child as EditorUiSchema<Component>)["ui:oneOfWidget"];
       }
     }
   }
@@ -356,8 +373,8 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             <span>Custom <code>keyInput</code></span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
-            <input v-model="enableCustomEnum" type="checkbox" />
-            <span>Custom <code>enumInput</code> (25-item batch)</span>
+            <input v-model="enableCustomOneOf" type="checkbox" />
+            <span>Custom <code>oneOfInput</code> (25-item batch)</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
             <input v-model="enableCustomType" type="checkbox" />

@@ -3,7 +3,7 @@ import { createComponentRegistry, defineComponentDefinition } from "../src/index
 
 describe("Component-as-Function Meta-Registry & propsSchema validation", () => {
   const DictKeyWidget = { name: "DictKeyWidget" };
-  const DictEnumWidget = { name: "DictEnumWidget" };
+  const DictOneOfWidget = { name: "DictOneOfWidget" };
 
   it("validates ui:options against component propsSchema and supports live propsSchema updates", () => {
     const registry = createComponentRegistry({
@@ -17,7 +17,14 @@ describe("Component-as-Function Meta-Registry & propsSchema validation", () => {
             type: "object",
             properties: {
               prefix: { type: "string", minLength: 1 },
-              catalogGroup: { type: "string", enum: ["user", "commerce", "geo"] },
+              catalogGroup: {
+                type: "string",
+                oneOf: [
+                  { const: "user", title: "user" },
+                  { const: "commerce", title: "commerce" },
+                  { const: "geo", title: "geo" },
+                ],
+              },
               allowCustom: { type: "boolean", default: true },
             },
             required: ["catalogGroup"],
@@ -27,18 +34,25 @@ describe("Component-as-Function Meta-Registry & propsSchema validation", () => {
           component: DictKeyWidget,
         }),
         defineComponentDefinition({
-          name: "dictEnum",
+          name: "dictOneOf",
           kind: "widget",
-          slot: "enumInput",
-          title: "Dictionary Enum Importer",
+          slot: "oneOfInput",
+          title: "Dictionary OneOf Importer",
           propsSchema: {
             type: "object",
             properties: {
-              preset: { type: "string", enum: ["countries", "roles", "statuses"] },
+              preset: {
+                type: "string",
+                oneOf: [
+                  { const: "countries", title: "countries" },
+                  { const: "roles", title: "roles" },
+                  { const: "statuses", title: "statuses" },
+                ],
+              },
             },
             additionalProperties: false,
           },
-          component: DictEnumWidget,
+          component: DictOneOfWidget,
         }),
       ],
     });
@@ -51,7 +65,7 @@ describe("Component-as-Function Meta-Registry & propsSchema validation", () => {
       registry.validateOptions("dictKey", { prefix: "user_", catalogGroup: "user" }).valid,
     ).toBe(true);
 
-    // Missing required field or invalid enum fails
+    // Missing required field or invalid oneOf fails
     const invalid = registry.validateOptions("dictKey", { catalogGroup: "invalid-group" });
     expect(invalid.valid).toBe(false);
 
@@ -60,20 +74,27 @@ describe("Component-as-Function Meta-Registry & propsSchema validation", () => {
       "ui:keyWidget": "dictKey",
       "ui:options": { catalogGroup: "geo" },
       country: {
-        "ui:enumWidget": "dictEnum",
+        "ui:oneOfWidget": "dictOneOf",
         "ui:options": { preset: "non-existent" },
       },
     });
     expect(issues).toHaveLength(1);
     expect(issues[0].path).toEqual(["country"]);
-    expect(issues[0].widgetName).toBe("dictEnum");
+    expect(issues[0].widgetName).toBe("dictOneOf");
 
     // Closed-loop meta-edit: tighten propsSchema dynamically and re-validate
     const updated = registry.updatePropsSchema("dictKey", {
       type: "object",
       properties: {
         prefix: { type: "string", pattern: "^[a-z]+_$" },
-        catalogGroup: { type: "string", enum: ["user", "commerce", "geo"] },
+        catalogGroup: {
+          type: "string",
+          oneOf: [
+            { const: "user", title: "user" },
+            { const: "commerce", title: "commerce" },
+            { const: "geo", title: "geo" },
+          ],
+        },
         allowCustom: { type: "boolean" },
       },
       required: ["prefix", "catalogGroup"],

@@ -125,7 +125,13 @@ describe("RJSF UI layer, UiSchemaEditor, and Vue PropsSchema Extractors", () => 
             type: "object",
             properties: {
               prefix: { type: "string", minLength: 2, description: "Key prefix" },
-              catalogGroup: { type: "string", enum: ["user", "geo"] },
+              catalogGroup: {
+                type: "string",
+                oneOf: [
+                  { const: "user", title: "user" },
+                  { const: "geo", title: "geo" },
+                ],
+              },
               allowCustom: { type: "boolean" },
             },
             required: ["catalogGroup"],
@@ -157,7 +163,7 @@ describe("RJSF UI layer, UiSchemaEditor, and Vue PropsSchema Extractors", () => 
     // Missing required catalogGroup + minLength violation should display Invalid ui:options
     expect(wrapper.text()).toContain("Invalid ui:options");
 
-    // Select a valid catalogGroup enum value and update prefix
+    // Select a valid catalogGroup oneOf value and update prefix
     const selects = wrapper.findAll("select");
     // Find the catalogGroup select containing "geo"
     const catalogSelect = selects.find((sel) => sel.html().includes("geo"));
@@ -232,7 +238,11 @@ describe("RJSF UI layer, UiSchemaEditor, and Vue PropsSchema Extractors", () => 
     expect(extracted.schema.properties?.catalogGroup).toEqual({
       type: "string",
       description: "Dictionary namespace",
-      enum: ["user", "commerce", "geo"],
+      oneOf: [
+        { const: "user", title: "user" },
+        { const: "commerce", title: "commerce" },
+        { const: "geo", title: "geo" },
+      ],
     });
     expect(extracted.schema.properties?.prefix).toEqual({
       type: "string",

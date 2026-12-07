@@ -48,7 +48,7 @@ A core design rule of this repository is that **editing a JSON Schema** and **de
 
 | Layer | Package | Responsibility | Artifact |
 | --- | --- | --- | --- |
-| **Data Schema Layer** | `@jse/core` | Describes data structure, types (`string`, `number`, `integer`, `boolean`, `enum`, `object`, `array`, `null`), and constraints (`required`, `minLength`, `enum`, etc.). | Standard JSON Schema (`JSONSchema`) |
+| **Data Schema Layer** | `@jse/core` | Describes data structure, types (`string`, `number`, `integer`, `boolean`, `oneOf`, `object`, `array`, `null`), and constraints (`required`, `minLength`, labeled `oneOf` choices, etc.). | Standard JSON Schema (`JSONSchema`) |
 | **UI Definition Layer** | `@jse/ui-schema` | Describes which UI component renders a given path, component options (`ui:options`), read-only overrides (`ui:readonly`), and styling (`ui:classNames`). | `EditorUiSchema` |
 | **View & Theme Layer** | `@jse/vue` (and future `@jse/react` / `@jse/solid` / `@jse/theme-*`) | Binds the headless stores & registries to concrete UI components and CSS tokens. | Framework components + CSS |
 
@@ -74,7 +74,7 @@ Because `InputProps` (in our case, the configuration parameters passed via `ui:o
 export interface ComponentDefinition<TComponent = unknown> {
   name: string;
   kind: "widget" | "field" | "template";
-  slot?: "keyInput" | "enumInput" | "typeSelector" | string;
+  slot?: "keyInput" | "oneOfInput" | "typeSelector" | string;
   title?: string;
   description?: string;
   /** JSON Schema describing the `ui:options` accepted by this component. */
@@ -140,7 +140,7 @@ StrictArgTypes
   │     Maps SBType -> Control widget:
   │       string -> text (or color/date via regex matchers)
   │       number -> number | boolean -> boolean
-  │       enum -> radio (<= 5 values) or select (> 5 values)
+  │       oneOf/literal -> radio (<= 5 values) or select (> 5 values)
   │       array / object -> raw JSON 'object' editor
   │       function / symbol -> null (control disabled)
 ```
@@ -170,7 +170,7 @@ All versions, licenses, and exports below were verified directly against each pa
 - **Conclusion (Tier 2)**: **OPTIONAL / COMPLEMENTARY (Recommended as a dev-only workspace tool when scaling multi-framework packages, NOT required as a runtime dependency)**.
 - **Rationale**: Storybook is well suited as an isolated dev/documentation sandbox for `@jse/vue` (and future `@jse/react` / `@jse/solid`) primitives and widgets. Its `argTypes` auto-inference + Controls panel lets maintainers quickly visually inspect props and states.
 - **Can Storybook Controls directly validate our `propsSchema`?** **Partially, with important gaps**:
-  - Controls verifies basic prop types (`string`, `number`, `boolean`, simple `enum` unions) interactively.
+  - Controls verifies basic prop types (`string`, `number`, `boolean`, simple literal/`oneOf` unions) interactively.
   - However, `StrictArgTypes` is a **Storybook-specific UI metadata format, NOT JSON Schema**: it does not enforce JSON Schema validation keywords (`minLength`, `pattern`, `minimum`, `additionalProperties: false`, nested object `required`), and complex `object`/`array` props degrade to raw JSON textareas in Controls.
 - **Risks**: Maintaining Storybook configs across Vue + React + Solid adds devDependency weight and Vite/Storybook version coupling; therefore `vitest` + `apps/playground` remain our authoritative verification loop for `propsSchema` validation.
 
@@ -188,7 +188,7 @@ All versions, licenses, maintenance states, and output formats below were verifi
 
 | Framework / Scope | Tool | Verified Version | License | Maintenance Activity | Output Format | TypeScript Support | Conversion Cost to Our `propsSchema` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Vue** | **`vue-component-meta`** (`vuejs/language-tools`) | `3.3.14` | **MIT** | **Very active** (Official Vue tooling) | Custom `ComponentMeta` / `PropertyMeta` tree (`schema.kind`: `enum`/`literal`/`array`/`object`/`event`) | **Full** (Volar + TS Language Service; `<script setup lang="ts">`, cross-file imports, TS enums) | Low–Medium (needs thin mapper `vueComponentMetaToPropsSchema` -> JSON Schema; implemented in `@jse/vue`) |
+| **Vue** | **`vue-component-meta`** (`vuejs/language-tools`) | `3.3.14` | **MIT** | **Very active** (Official Vue tooling) | Custom `ComponentMeta` / `PropertyMeta` tree (`schema.kind`: `enum`(upstream)/`literal`/`array`/`object`/`event`) | **Full** (Volar + TS Language Service; `<script setup lang="ts">`, cross-file imports, TS enums) | Low–Medium (needs thin mapper `vueComponentMetaToPropsSchema` -> JSON Schema; implemented in `@jse/vue`) |
 | **Vue** | **`vue-docgen-api`** (`vue-styleguidist`) | `4.79.2` | **MIT** | Active (maintenance) | Custom `ComponentDoc` JSON | Partial (`@vue/compiler-sfc` + `@babel/parser`; weak on cross-file TS types/generics) | Medium (needs adapter + manual fixes for cross-file types) |
 | **React** | **`react-docgen`** (`reactjs/react-docgen`) | `8.0.4` | **MIT** | **Active** | Custom `Documentation` JSON | Partial (Babel AST; fast, but incomplete on cross-file TS interfaces & utility types) | Medium (custom AST -> JSON Schema mapper) |
 | **React** | **`react-docgen-typescript`** (`styleguidist`) | `2.4.0` | **MIT** | Slower cadence (peer `ts >= 4.3`) | Custom `ComponentDoc` JSON | **Strong** (TS Compiler API; resolves cross-file interfaces & unions, slower) | Medium (custom `PropItem` -> JSON Schema mapper; deprecated in Storybook 11+ builder path) |
@@ -222,7 +222,7 @@ Static and runtime component props frequently include TypeScript/framework const
 | Source Component Prop Type | Emitted JSON Schema | Diagnostic Code | Handling Policy |
 | --- | --- | --- | --- |
 | `string`, `number`, `integer`, `boolean` | `{ type: "..." }` (+ `default`, `description`) | *(none)* | Direct mapping; optional when `defaultValue` exists. |
-| Literal union / TS `enum` (e.g. `"a" \| "b"`) | `{ type: "string", enum: ["a", "b"] }` | *(none)* | Preserves enum values (mirrors `vue-component-meta` `kind: "literal"`). |
+| Literal union / TS enum (e.g. `"a" \| "b"`) | `{ type: "string", oneOf: [{ const: "a", title: "a" }, { const: "b", title: "b" }] }` | *(none)* | Preserves literal values as labeled oneOf branches (mirrors `vue-component-meta` `kind: "literal"`). |
 | Typed array / nested interface | `{ type: "array", items: ... }` / `{ type: "object", properties: ... }` | *(none)* | Recursive conversion. |
 | Callbacks / functions (`(v: string) => void`) | **Omitted** | `skipped-function` | Functions are runtime behavior, not serializable `ui:options` JSON (mirrors Storybook `inferControls` returning `null`). |
 | Slots / VNodes / Renderables (`VNode`, `ReactNode`) | **Omitted** | `skipped-slot` | Structural render props are managed by registry/templates, not JSON options. |
@@ -230,7 +230,7 @@ Static and runtime component props frequently include TypeScript/framework const
 | Mixed unions (e.g. `string \| number`) | `{ oneOf: [{ type: "string" }, { type: "number" }] }` | `union-degraded` | Emits `oneOf` for JSON-compatible branches; drops function branches. |
 | Complex generics / intersections (`Record<K, Promise<T>>`) | `{ description: "Unmapped type: ..." }` (unconstrained) | `generic-erased` / `opaque-type` | Safe fallback; author can refine via explicit `propsSchema`. |
 
-**Precedence Rule (`mergePropsSchemas(extracted, explicit)`)**: Explicit hand-authored `propsSchema` **always overrides** extracted metadata property-by-property, allowing teams to bootstrap quickly with docgen while retaining full control over validation rules (`pattern`, `minLength`, `minimum`, `enum`).
+**Precedence Rule (`mergePropsSchemas(extracted, explicit)`)**: Explicit hand-authored `propsSchema` **always overrides** extracted metadata property-by-property, allowing teams to bootstrap quickly with docgen while retaining full control over validation rules (`pattern`, `minLength`, `minimum`, `oneOf`).
 
 ### 4.6 Decompilation & Adapter Interfaces in `@jse/ui-schema`
 
@@ -247,18 +247,18 @@ Static and runtime component props frequently include TypeScript/framework const
 1. **Layered Monorepo Separation**: Mirrors RJSF's split between `@rjsf/utils` + `@rjsf/validator-*` + `@rjsf/core` + theme packs (`@rjsf/antd`, `@rjsf/mui`, `@rjsf/shadcn`).
    - `@jse/core` includes a pluggable `SchemaValidator` interface (defaulting to `createAjvValidator()`), so alternative validators (e.g. Cloudflare Workers validator or Zod-only) can be swapped in cleanly.
 2. **Unified Registry (`widgets` / `templates` / `fields`)**:
-   - `widgets`: leaf controls (`keyInput`, `enumInput`, `typeSelector`, plus arbitrary named widgets referenced by `editorUiSchema`).
-   - `fields`: type-level constraint editors (`string`, `number`, `integer`, `boolean`, `enum`, `object`, `array`).
+   - `widgets`: leaf controls (`keyInput`, `oneOfInput`, `typeSelector`, plus arbitrary named widgets referenced by `editorUiSchema`).
+   - `fields`: type-level constraint editors (`string`, `number`, `integer`, `boolean`, `oneOf`, `object`, `array`).
    - `templates`: structural layouts (`propertyRow`, `fieldList`).
 3. **Path-Scoped `editorUiSchema` with Cascading Resolution**:
-   - Supports `ui:keyWidget`, `ui:enumWidget`, `ui:typeWidget`, `ui:readonly`, `ui:placeholder`, `ui:classNames`, `ui:options`, and `ui:globalOptions`, plus `"*"` wildcard branches.
+   - Supports `ui:keyWidget`, `ui:oneOfWidget`, `ui:typeWidget`, `ui:readonly`, `ui:placeholder`, `ui:classNames`, `ui:options`, and `ui:globalOptions`, plus `"*"` wildcard branches.
    - Resolution order for any widget slot:
-     1. Scoped slot (`#key-input`, `#enum-input`) — Vue convenience
-     2. Path-level `editorUiSchema` (`ui:keyWidget` / `ui:enumWidget` / `ui:typeWidget` — string name in `registry.widgets` or direct component)
-     3. Shorthand `:components` prop (`{ keyInput, enumInput, typeSelector }`)
+     1. Scoped slot (`#key-input`, `#oneof-input`) — Vue convenience
+     2. Path-level `editorUiSchema` (`ui:keyWidget` / `ui:oneOfWidget` / `ui:typeWidget` — string name in `registry.widgets` or direct component)
+     3. Shorthand `:components` prop (`{ keyInput, oneOfInput, typeSelector }`)
      4. Global `:registry` (`widgets`)
      5. Theme preset (`themePreset.registry.widgets`)
-     6. Built-in dependency-free fallback (`DefaultKeyInput`, `DefaultEnumInput`, `TypeDropdown`)
+     6. Built-in dependency-free fallback (`DefaultKeyInput`, `DefaultOneOfInput`, `TypeDropdown`)
 4. **Composable Theme Packs (`EditorThemePreset`)**:
    - Bundles CSS `--jse-*` tokens, Tailwind slot classes (`EditorThemeClasses`), and optional `registry` overrides in one portable object.
 
@@ -267,7 +267,7 @@ Static and runtime component props frequently include TypeScript/framework const
 | Aspect | `react-jsonschema-form` (RJSF) | This Monorepo (`@jse/*`) |
 | --- | --- | --- |
 | **Primary Goal** | Render a data-entry **form** from a JSON Schema and output **JSON data**. | Visually **author/edit the JSON Schema itself** and output **JSON Schema**. |
-| **Role of `uiSchema`** | Controls how each *data field* renders in the end-user form. | Controls how each *schema node's editor controls* (key picker, enum importer, type selector) render in the schema builder. |
+| **Role of `uiSchema`** | Controls how each *data field* renders in the end-user form. | Controls how each *schema node's editor controls* (key picker, oneOf importer, type selector) render in the schema builder. |
 | **Live Form Preview Trade-Off** | N/A (RJSF *is* the form renderer). | In `apps/playground`, we include a lightweight, zero-dependency `LiveFormPreview.vue` component that renders a form from the edited schema and validates the resulting JSON data with `@jse/core`'s `validateJson`. We intentionally avoid pulling in `@rjsf/core` + React runtime into the Vue playground to keep dependencies minimal; production apps needing full Draft-07/2020-12 form rendering (`oneOf`, `dependencies`, `$ref`) can pair the schema produced by `@jse/*` directly with RJSF or JSON Forms. |
 
 ---
@@ -275,8 +275,8 @@ Static and runtime component props frequently include TypeScript/framework const
 ## 6. Critical Vue / Store Invariants Preserved
 
 1. **Automatic `markRaw()` for Injected Components**: Every component supplied via `:components`, `:registry`, `:theme-preset`, or inline inside `:editor-ui-schema` is automatically wrapped with `markRaw()` inside `provideEditorComponents()`, preventing Vue reactive proxy overhead and console warnings.
-2. **Atomic Batch Enum Updates**: Both `DefaultEnumInput` and custom `enumInput` widgets invoke `onUpdate(newValues)` with the complete array, executing a **single** `store.updateProperty(...)` commit. This prevents hitting the store's anti-loop rate limiter (`maxCommitsPerBatch = 10`) when importing 20–500+ dictionary values.
-3. **Enum Mode + Integer Retention**: `EditorFieldType = SchemaType | "enum"` exposes both `integer` and dedicated `enum` in `TypeDropdown` and `SchemaTypeSelector` (toggleable via `enableEnumType`), while keeping `enum: []` in dedicated enum mode when cleared.
+2. **Atomic Batch OneOf Updates**: Both `DefaultOneOfInput` and custom `oneOfInput` widgets invoke `onUpdate(newValues)` with the complete array, executing a **single** `store.updateProperty(...)` commit. This prevents hitting the store's anti-loop rate limiter (`maxCommitsPerBatch = 10`) when importing 20–500+ dictionary values.
+3. **OneOf Mode + Integer Retention**: `EditorFieldType = SchemaType | "oneOf"` exposes both `integer` and dedicated `oneOf` in `TypeDropdown` and `SchemaTypeSelector` (toggleable via `enableOneOfType`), while keeping `oneOf: []` in dedicated oneOf mode when cleared.
 4. **No PrimeVue / No Monaco Required**: `@jse/vue` ships dependency-free accessible primitives (`JseButton`, `JseInput`, `JseNumberInput`, `JseSelect`, `JseSwitch`, `JseBadge`, `JseChip`, `JseDialog`) styled via `--jse-*` tokens, plus a built-in editable JSON source panel.
 
 ---

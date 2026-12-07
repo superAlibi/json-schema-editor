@@ -115,10 +115,17 @@ export const jsonSchemaType: z.ZodType<JSONSchema> = z.lazy(() =>
 
 export type SchemaType = (typeof simpleTypes)[number];
 
-/** Field type choices exposed by visual editor controls (includes dedicated "enum" mode). */
-export type EditorFieldType = SchemaType | "enum";
+/** Field type choices exposed by visual editor controls (includes dedicated "oneOf" mode). */
+export type EditorFieldType = SchemaType | "oneOf";
 
-export type EnumValueType = "string" | "number" | "integer" | "boolean" | "mixed";
+export type OneOfValueType = "string" | "number" | "integer" | "boolean" | "mixed";
+
+/** Labeled const branch used by the dedicated oneOf editor path. */
+export interface OneOfOption {
+  const: unknown;
+  title?: string;
+  description?: string;
+}
 
 export interface NewField {
   name: string;
@@ -127,10 +134,10 @@ export interface NewField {
   required?: boolean;
   validation?: ObjectJSONSchema;
   additionalProperties?: boolean;
-  /** Initial enum values when creating an enum field (defaults to []). */
-  enumValues?: unknown[];
-  /** Underlying value type when creating an enum field (defaults to "string"). */
-  enumValueType?: EnumValueType;
+  /** Initial oneOf options when creating a oneOf field (defaults to []). */
+  oneOfOptions?: OneOfOption[];
+  /** Underlying value type when creating a oneOf field (defaults to "string"). */
+  oneOfValueType?: OneOfValueType;
 }
 
 export interface SchemaPropertyItem {

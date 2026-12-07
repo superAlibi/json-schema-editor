@@ -12,7 +12,7 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/themes` | Reserved for future UI-library theme packs (`EditorThemePreset`). |
-| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo showcasing custom `keyInput`, custom batch `enumInput`, Tailwind custom themes, the `propsSchema` → `UiSchema` closed loop, and an RJSF-style live form preview. |
+| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo showcasing custom `keyInput`, custom batch `oneOfInput`, Tailwind custom themes, the `propsSchema` → `UiSchema` closed loop, and an RJSF-style live form preview. |
 
 ## Quick Start (Vue 3)
 
@@ -47,21 +47,21 @@ const schema = ref<JSONSchema>({
 
 ### 1. Shorthand Extension Props (`:components`)
 
-Replace key input, enum importer, or type selector globally; omitted slots automatically fall back to built-in defaults (`DefaultKeyInput`, `DefaultEnumInput`, `TypeDropdown`). Injected components are automatically wrapped with `markRaw()`.
+Replace key input, oneOf importer, or type selector globally; omitted slots automatically fall back to built-in defaults (`DefaultKeyInput`, `DefaultOneOfInput`, `TypeDropdown`). Injected components are automatically wrapped with `markRaw()`.
 
 ```vue
 <JsonSchemaEditor
   :schema="schema"
   :components="{
     keyInput: MyCatalogKeyInput,
-    enumInput: MyDictEnumImporter,
+    oneOfInput: MyDictOneOfImporter,
     typeSelector: MyTypeSelector,
   }"
   @update:schema="schema = $event"
 />
 ```
 
-Scoped slots `#key-input` and `#enum-input` are also supported and take highest precedence.
+Scoped slots `#key-input` and `#oneof-input` are also supported and take highest precedence.
 
 ### 2. Independent UI Definition (`:registry` + `:editor-ui-schema`)
 
@@ -90,7 +90,7 @@ const editorUiSchema = {
   "ui:keyWidget": "catalogKey",
   "ui:options": { prefix: "biz_", allowCustom: true },
   country: {
-    "ui:enumWidget": "dictImporter",
+    "ui:oneOfWidget": "dictOneOfImporter",
     "ui:options": { dictId: "countries" },
   },
 };

@@ -172,6 +172,7 @@ export function createVueRuntimePropsExtractor(
 export type VueComponentMetaSchema =
   | string
   | {
+      /** Upstream vue-component-meta literal-union kind (mapped to product oneOf). */
       kind: "enum";
       type: string;
       schema?: VueComponentMetaSchema[];
@@ -246,8 +247,8 @@ function metaSchemaToDescriptor(
 
     case "literal":
       return {
-        kind: "enum",
-        enumValues: [parseJsonLiteral(schema.schema ?? schema.type)],
+        kind: "oneOf",
+        oneOfValues: [parseJsonLiteral(schema.schema ?? schema.type)],
         rawType: schema.type,
       };
 
@@ -280,11 +281,11 @@ function metaSchemaToDescriptor(
       }
 
       if (literals.length > 0 && members.length === 0) {
-        return { kind: "enum", enumValues: literals, rawType: schema.type };
+        return { kind: "oneOf", oneOfValues: literals, rawType: schema.type };
       }
 
       if (literals.length > 0) {
-        members.push({ kind: "enum", enumValues: literals, rawType: schema.type });
+        members.push({ kind: "oneOf", oneOfValues: literals, rawType: schema.type });
       }
 
       return {

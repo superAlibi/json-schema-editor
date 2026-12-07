@@ -2,9 +2,9 @@ import {
   type EditorRegistry,
   type EditorUiSchema,
   type EditorUiSchemaNode,
-  type EnumInputContext,
   type KeyInputContext,
   mergeEditorRegistries,
+  type OneOfInputContext,
   resolveUiSchemaAtPath,
   resolveWidgetRef,
 } from "@jse/ui-schema";
@@ -24,8 +24,8 @@ import {
 export interface EditorComponents {
   /** Custom widget replacing property-key text input (receives `KeyInputContext`; falls back to `DefaultKeyInput`). */
   keyInput?: Component;
-  /** Custom widget replacing manual enum value editor (receives `EnumInputContext`; falls back to `DefaultEnumInput`). */
-  enumInput?: Component;
+  /** Custom widget replacing manual oneOf choice editor (receives `OneOfInputContext`; falls back to `DefaultOneOfInput`). */
+  oneOfInput?: Component;
   /** Custom widget replacing field type selector (receives `TypeSelectorContext`; falls back to `TypeDropdown`). */
   typeSelector?: Component;
 }
@@ -35,12 +35,12 @@ export interface ResolvedEditorRegistry {
   templates: Record<string, Component | undefined>;
   fields: Record<string, Component | undefined>;
   keyInput?: Component;
-  enumInput?: Component;
+  oneOfInput?: Component;
   typeSelector?: Component;
   editorUiSchema?: EditorUiSchema<Component>;
   keyInputSlot?: Slot<KeyInputContext>;
-  enumInputSlot?: Slot<EnumInputContext>;
-  enableEnumType: boolean;
+  oneOfInputSlot?: Slot<OneOfInputContext>;
+  enableOneOfType: boolean;
 }
 
 export interface ProvideEditorRegistryOptions {
@@ -48,8 +48,8 @@ export interface ProvideEditorRegistryOptions {
   themeRegistry?: MaybeRefOrGetter<EditorRegistry<Component> | undefined>;
   editorUiSchema?: MaybeRefOrGetter<EditorUiSchema<Component> | undefined>;
   keyInputSlot?: () => Slot<KeyInputContext> | undefined;
-  enumInputSlot?: () => Slot<EnumInputContext> | undefined;
-  enableEnumType?: MaybeRefOrGetter<boolean>;
+  oneOfInputSlot?: () => Slot<OneOfInputContext> | undefined;
+  enableOneOfType?: MaybeRefOrGetter<boolean>;
 }
 
 export const EditorComponentsKey: InjectionKey<ComputedRef<ResolvedEditorRegistry>> =
@@ -104,7 +104,7 @@ export function provideEditorComponents(
       {
         widgets: {
           keyInput: localComponents.keyInput,
-          enumInput: localComponents.enumInput,
+          oneOfInput: localComponents.oneOfInput,
           typeSelector: localComponents.typeSelector,
         },
       },
@@ -115,22 +115,22 @@ export function provideEditorComponents(
     const fields = markRawRecord(merged.fields);
 
     const localKeySlot = options?.keyInputSlot?.();
-    const localEnumSlot = options?.enumInputSlot?.();
+    const localOneOfSlot = options?.oneOfInputSlot?.();
 
     return {
       widgets,
       templates,
       fields,
       keyInput: widgets.keyInput,
-      enumInput: widgets.enumInput,
+      oneOfInput: widgets.oneOfInput,
       typeSelector: widgets.typeSelector,
       editorUiSchema: localUiSchema ?? parentVal?.editorUiSchema,
       keyInputSlot: localKeySlot ?? parentVal?.keyInputSlot,
-      enumInputSlot: localEnumSlot ?? parentVal?.enumInputSlot,
-      enableEnumType:
-        options?.enableEnumType !== undefined
-          ? toValue(options.enableEnumType)
-          : (parentVal?.enableEnumType ?? true),
+      oneOfInputSlot: localOneOfSlot ?? parentVal?.oneOfInputSlot,
+      enableOneOfType:
+        options?.enableOneOfType !== undefined
+          ? toValue(options.enableOneOfType)
+          : (parentVal?.enableOneOfType ?? true),
     };
   });
 
@@ -142,7 +142,7 @@ const defaultRegistry = computed<ResolvedEditorRegistry>(() => ({
   widgets: {},
   templates: {},
   fields: {},
-  enableEnumType: true,
+  enableOneOfType: true,
 }));
 
 export function useEditorComponents(): ComputedRef<ResolvedEditorRegistry> {
@@ -165,13 +165,13 @@ export function resolveKeyWidget(
   return toRawComponent(fromUi ?? registry.widgets.keyInput);
 }
 
-export function resolveEnumWidget(
+export function resolveOneOfWidget(
   registry: ResolvedEditorRegistry,
   path: string[],
 ): Component | undefined {
   const uiNode = resolveUiSchemaAtPath<Component>(registry.editorUiSchema, path);
-  const fromUi = resolveWidgetRef<Component>(uiNode["ui:enumWidget"], registry, "enumInput");
-  return toRawComponent(fromUi ?? registry.widgets.enumInput);
+  const fromUi = resolveWidgetRef<Component>(uiNode["ui:oneOfWidget"], registry, "oneOfInput");
+  return toRawComponent(fromUi ?? registry.widgets.oneOfInput);
 }
 
 export function resolveTypeWidget(

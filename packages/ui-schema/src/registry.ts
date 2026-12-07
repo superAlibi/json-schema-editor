@@ -154,7 +154,7 @@ export function createComponentRegistry<TComponent = unknown>(
       for (const entry of entries) {
         const refs = [
           entry.directives["ui:keyWidget"],
-          entry.directives["ui:enumWidget"],
+          entry.directives["ui:oneOfWidget"],
           entry.directives["ui:typeWidget"],
         ];
 

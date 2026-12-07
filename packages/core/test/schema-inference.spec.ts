@@ -21,7 +21,7 @@ describe("schemaInference", () => {
     expect((schema.properties?.tags as ObjectJSONSchema).type).toBe("array");
   });
 
-  it("detects enums in larger arrays of objects", () => {
+  it("detects oneOf choices in larger arrays of objects", () => {
     const schema = createSchemaFromJson({
       events: Array.from({ length: 18 }, (_, i) => ({
         id: i,
@@ -32,7 +32,11 @@ describe("schemaInference", () => {
     const items = (schema.properties?.events as ObjectJSONSchema).items as ObjectJSONSchema;
     const status = items.properties?.status as ObjectJSONSchema;
     expect(status.type).toBe("string");
-    expect(status.enum).toEqual(["COMPLETE", "PENDING", "PROCESSING"]);
+    expect(status.oneOf).toEqual([
+      { const: "COMPLETE", title: "COMPLETE" },
+      { const: "PENDING", title: "PENDING" },
+      { const: "PROCESSING", title: "PROCESSING" },
+    ]);
   });
 
   it("wraps primitive root values in an object schema", () => {

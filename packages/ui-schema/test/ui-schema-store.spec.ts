@@ -19,13 +19,13 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
         "ui:options": { wildcardApplied: true },
       },
       country: {
-        "ui:enumWidget": "dictImporter",
+        "ui:oneOfWidget": "dictImporter",
         "ui:options": { source: "country-dict", dictId: "iso-countries" },
         "ui:classNames": "bg-indigo-50",
       },
       profile: {
         role: {
-          "ui:enumWidget": "rolePicker",
+          "ui:oneOfWidget": "rolePicker",
           "ui:readonly": true,
         },
       },
@@ -33,7 +33,7 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
 
     const countryNode = resolveUiSchemaAtPath(uiSchema, ["country"]);
     expect(countryNode["ui:keyWidget"]).toBe("catalogKey");
-    expect(countryNode["ui:enumWidget"]).toBe("dictImporter");
+    expect(countryNode["ui:oneOfWidget"]).toBe("dictImporter");
     expect(countryNode["ui:options"]).toEqual({
       dense: true,
       source: "country-dict",
@@ -43,7 +43,7 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
     expect(countryNode["ui:classNames"]).toBe("border-slate-200 bg-indigo-50");
 
     const roleNode = resolveUiSchemaAtPath(uiSchema, ["profile", "role"]);
-    expect(roleNode["ui:enumWidget"]).toBe("rolePicker");
+    expect(roleNode["ui:oneOfWidget"]).toBe("rolePicker");
     expect(roleNode["ui:readonly"]).toBe(true);
     expect(roleNode["ui:keyWidget"]).toBe("catalogKey");
   });
@@ -63,36 +63,36 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
   it("merges registries and theme presets in precedence order", () => {
     const BaseKey = { name: "BaseKey" };
     const OverrideKey = { name: "OverrideKey" };
-    const ThemeEnum = { name: "ThemeEnum" };
+    const ThemeOneOf = { name: "ThemeOneOf" };
 
     const merged = mergeEditorRegistries(
-      { widgets: { keyInput: BaseKey, enumInput: ThemeEnum } },
+      { widgets: { keyInput: BaseKey, oneOfInput: ThemeOneOf } },
       { widgets: { keyInput: OverrideKey } },
     );
 
     expect(merged.widgets?.keyInput).toBe(OverrideKey);
-    expect(merged.widgets?.enumInput).toBe(ThemeEnum);
+    expect(merged.widgets?.oneOfInput).toBe(ThemeOneOf);
 
     const theme = mergeThemePresets(
       {
         name: "indigo",
         tokens: { "--jse-accent": "#4f46e5" },
         classes: { root: "rounded-xl", header: "bg-indigo-50" },
-        registry: { widgets: { enumInput: ThemeEnum } },
+        registry: { widgets: { oneOfInput: ThemeOneOf } },
       },
       { classes: { header: "bg-indigo-100" } },
     );
 
     expect(theme.tokens?.["--jse-accent"]).toBe("#4f46e5");
     expect(theme.classes).toEqual({ root: "rounded-xl", header: "bg-indigo-100" });
-    expect(theme.registry?.widgets?.enumInput).toBe(ThemeEnum);
+    expect(theme.registry?.widgets?.oneOfInput).toBe(ThemeOneOf);
   });
 
   it("decomposes and recompiles nested EditorUiSchema without loss", () => {
     const original = {
       "ui:keyWidget": "dictKey",
       country: {
-        "ui:enumWidget": "dictEnum",
+        "ui:oneOfWidget": "dictOneOf",
         "ui:options": { dictId: "iso-3166", maxItems: 50 },
       },
       nested: {
@@ -113,7 +113,7 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
 
   it("manages UI definitions independently via createUiSchemaStore", () => {
     const store = createUiSchemaStore({
-      country: { "ui:enumWidget": "dictEnum" },
+      country: { "ui:oneOfWidget": "dictOneOf" },
     });
     const listener = vi.fn();
     const unsub = store.subscribe(listener);
@@ -121,7 +121,7 @@ describe("EditorUiSchema path resolution, decompile/compile, and independent sto
     store.patchAtPath(["country"], { "ui:options": { dictId: "iso-countries" } });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(store.getAtPath(["country"])).toEqual({
-      "ui:enumWidget": "dictEnum",
+      "ui:oneOfWidget": "dictOneOf",
       "ui:options": { dictId: "iso-countries" },
     });
 

@@ -19,7 +19,7 @@ export interface Translation {
   fieldTypeTooltipBoolean: string;
   fieldTypeTooltipObject: string;
   fieldTypeTooltipArray: string;
-  fieldTypeTooltipEnum: string;
+  fieldTypeTooltipOneOf: string;
   fieldAddNewButton: string;
   fieldAddNewBadge: string;
   fieldAddNewCancel: string;
@@ -39,8 +39,8 @@ export interface Translation {
   fieldTypeObjectDescription: string;
   fieldTypeArrayLabel: string;
   fieldTypeArrayDescription: string;
-  fieldTypeEnumLabel: string;
-  fieldTypeEnumDescription: string;
+  fieldTypeOneOfLabel: string;
+  fieldTypeOneOfDescription: string;
 
   propertyDescriptionPlaceholder: string;
   propertyDescriptionButton: string;
@@ -70,16 +70,19 @@ export interface Translation {
   booleanAllowTrueLabel: string;
   booleanNeitherWarning: string;
 
-  enumValueTypeLabel: string;
-  enumValueTypeString: string;
-  enumValueTypeNumber: string;
-  enumValueTypeInteger: string;
-  enumValueTypeMixed: string;
-  enumAllowedValuesLabel: string;
-  enumAllowedValuesNone: string;
-  enumAllowedValuesAddPlaceholder: string;
-  enumAllowedValuesAddLabel: string;
-  enumNoConstraint: string;
+  oneOfValueTypeLabel: string;
+  oneOfValueTypeString: string;
+  oneOfValueTypeNumber: string;
+  oneOfValueTypeInteger: string;
+  oneOfValueTypeMixed: string;
+  oneOfAllowedValuesLabel: string;
+  oneOfAllowedValuesNone: string;
+  oneOfAllowedValuesAddPlaceholder: string;
+  oneOfAllowedValuesAddLabel: string;
+  oneOfNoConstraint: string;
+  oneOfOptionTitleLabel: string;
+  oneOfOptionTitlePlaceholder: string;
+  oneOfOptionValuePlaceholder: string;
 
   numberNoConstraint: string;
   numberMinimumLabel: string;
@@ -92,14 +95,14 @@ export interface Translation {
   numberExclusiveMaximumPlaceholder: string;
   numberMultipleOfLabel: string;
   numberMultipleOfPlaceholder: string;
-  numberAllowedValuesEnumLabel: string;
-  numberAllowedValuesEnumNone: string;
-  numberAllowedValuesEnumAddLabel: string;
-  numberAllowedValuesEnumAddPlaceholder: string;
+  numberAllowedValuesOneOfLabel: string;
+  numberAllowedValuesOneOfNone: string;
+  numberAllowedValuesOneOfAddLabel: string;
+  numberAllowedValuesOneOfAddPlaceholder: string;
   numberValidationErrorMinMax: string;
   numberValidationErrorBothExclusiveAndInclusiveMin: string;
   numberValidationErrorBothExclusiveAndInclusiveMax: string;
-  numberValidationErrorEnumOutOfRange: string;
+  numberValidationErrorOneOfOutOfRange: string;
 
   objectPropertiesNone: string;
   objectValidationErrorMinMax: string;
@@ -126,10 +129,10 @@ export interface Translation {
   stringFormatHostname: string;
   stringFormatIpv4: string;
   stringFormatIpv6: string;
-  stringAllowedValuesEnumLabel: string;
-  stringAllowedValuesEnumNone: string;
-  stringAllowedValuesEnumAddPlaceholder: string;
-  stringAllowedValuesEnumAddLabel: string;
+  stringAllowedValuesOneOfLabel: string;
+  stringAllowedValuesOneOfNone: string;
+  stringAllowedValuesOneOfAddPlaceholder: string;
+  stringAllowedValuesOneOfAddLabel: string;
   stringFormatSelectPlaceholder: string;
   stringValidationErrorLengthRange: string;
 
@@ -140,7 +143,7 @@ export interface Translation {
   schemaTypeObject: string;
   schemaTypeString: string;
   schemaTypeNull: string;
-  schemaTypeEnum: string;
+  schemaTypeOneOf: string;
 
   inferrerTitle: string;
   inferrerDescription: string;

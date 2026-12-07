@@ -3,15 +3,16 @@ import {
   convertFieldType,
   deleteDeep,
   deriveEditorFieldType,
-  getEnumValueType,
   getExistingKeysAtPath,
+  getOneOfValueType,
   getSubSchema,
   navigateToPath,
-  normalizeEnumValues,
+  normalizeOneOfOptions,
   type ObjectJSONSchema,
   renameDeepSafe,
   setDeep,
   setRequiredDeep,
+  valuesToOneOfOptions,
 } from "../src/index.ts";
 
 describe("schema tree operations", () => {
@@ -70,28 +71,45 @@ describe("schema tree operations", () => {
   });
 });
 
-describe("enum mode helpers", () => {
-  it("derives enum mode when enum is present without competing constraints", () => {
-    expect(deriveEditorFieldType({ type: "string", enum: ["a", "b"] })).toBe("enum");
-    expect(deriveEditorFieldType({ enum: ["a", 1] })).toBe("enum");
-    expect(deriveEditorFieldType({ type: "integer", enum: [1, 2] })).toBe("enum");
+describe("oneOf mode helpers", () => {
+  it("derives oneOf mode for const branches and legacy enum (read-compat)", () => {
+    expect(
+      deriveEditorFieldType({
+        type: "string",
+        oneOf: [
+          { const: "a", title: "A" },
+          { const: "b", title: "B" },
+        ],
+      }),
+    ).toBe("oneOf");
+    expect(deriveEditorFieldType({ enum: ["a", 1] })).toBe("oneOf");
+    expect(deriveEditorFieldType({ type: "integer", enum: [1, 2] })).toBe("oneOf");
     expect(deriveEditorFieldType({ type: "string", enum: ["a"], minLength: 1 })).toBe("string");
     expect(deriveEditorFieldType({ type: "string", enum: ["a"] }, false)).toBe("string");
   });
 
-  it("converts between enum and standard types cleanly", () => {
-    const toEnum = convertFieldType({ type: "integer", description: "Code" }, "enum");
-    expect(toEnum).toEqual({ type: "integer", description: "Code", enum: [] });
+  it("converts between oneOf and standard types cleanly", () => {
+    const toOneOf = convertFieldType({ type: "integer", description: "Code" }, "oneOf");
+    expect(toOneOf).toEqual({ type: "integer", description: "Code", oneOf: [] });
 
-    const backToString = convertFieldType(toEnum, "string");
+    const backToString = convertFieldType(toOneOf, "string");
     expect(backToString).toEqual({ type: "string", description: "Code" });
+    expect(backToString.oneOf).toBeUndefined();
     expect(backToString.enum).toBeUndefined();
   });
 
-  it("normalizes enum values by valueType and deduplicates", () => {
-    expect(getEnumValueType({ enum: ["a", 1] })).toBe("mixed");
-    expect(getEnumValueType({ type: "integer", enum: [1] })).toBe("integer");
-    expect(normalizeEnumValues(["1", "2.9", "2.9", "bad"], "integer")).toEqual([1, 2]);
-    expect(normalizeEnumValues(["a", "b", "a"], "string")).toEqual(["a", "b"]);
+  it("normalizes oneOf options by valueType and deduplicates", () => {
+    expect(getOneOfValueType({ enum: ["a", 1] })).toBe("mixed");
+    expect(getOneOfValueType({ type: "integer", enum: [1] })).toBe("integer");
+    expect(
+      normalizeOneOfOptions(valuesToOneOfOptions(["1", "2.9", "2.9", "bad"]), "integer"),
+    ).toEqual([
+      { const: 1, title: "1" },
+      { const: 2, title: "2" },
+    ]);
+    expect(normalizeOneOfOptions(valuesToOneOfOptions(["a", "b", "a"]), "string")).toEqual([
+      { const: "a", title: "a" },
+      { const: "b", title: "b" },
+    ]);
   });
 });

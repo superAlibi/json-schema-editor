@@ -65,14 +65,14 @@ function descriptorToPropertySchema(
     case "boolean":
       return { ...base, type: "boolean" };
 
-    case "enum": {
-      const values = descriptor.enumValues ?? [];
+    case "oneOf": {
+      const values = descriptor.oneOfValues ?? [];
       if (values.length === 0) {
         diagnostics.push({
           propName,
           code: "opaque-type",
           rawType: descriptor.rawType,
-          message: `Enum prop "${propName}" had no statically resolvable literal values; degraded to string.`,
+          message: `oneOf prop "${propName}" had no statically resolvable literal values; degraded to string.`,
         });
         return { ...base, type: "string" };
       }
@@ -81,7 +81,10 @@ function descriptorToPropertySchema(
       return {
         ...base,
         ...(allStrings ? { type: "string" } : allNumbers ? { type: "number" } : {}),
-        enum: [...values],
+        oneOf: values.map((value) => ({
+          const: value,
+          title: String(value),
+        })),
       };
     }
 
@@ -134,10 +137,16 @@ function descriptorToPropertySchema(
         return { ...base, ...members[0] };
       }
 
-      const allEnums = members.every((m) => Array.isArray(m.enum));
-      if (allEnums) {
-        const mergedEnum = members.flatMap((m) => m.enum ?? []);
-        return { ...base, enum: mergedEnum };
+      const allConstOneOf = members.every(
+        (m) =>
+          Array.isArray(m.oneOf) &&
+          m.oneOf.every(
+            (branch) => typeof branch === "object" && branch !== null && "const" in branch,
+          ),
+      );
+      if (allConstOneOf) {
+        const merged = members.flatMap((m) => (m.oneOf as ObjectJSONSchema[]) ?? []);
+        return { ...base, oneOf: merged };
       }
 
       diagnostics.push({

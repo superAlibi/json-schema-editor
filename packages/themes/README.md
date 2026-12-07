@@ -23,7 +23,7 @@ export const enterpriseTheme: EditorThemePreset<Component> = {
   },
   registry: {
     widgets: {
-      // Optional custom keyInput / enumInput / typeSelector widgets
+      // Optional custom keyInput / oneOfInput / typeSelector widgets
     },
   },
 };

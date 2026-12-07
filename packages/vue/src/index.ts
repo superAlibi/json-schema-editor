@@ -3,10 +3,10 @@ import "./styles/editor.css";
 // Re-export key @jse/core types & helpers for convenience
 export type {
   EditorFieldType,
-  EnumValueType,
   JSONSchema,
   NewField,
   ObjectJSONSchema,
+  OneOfValueType,
   SchemaType,
   SchemaValidator,
   Translation,
@@ -40,8 +40,8 @@ export type {
   EditorUiSchema,
   EditorUiSchemaNode,
   EditorWidgets,
-  EnumInputContext,
   KeyInputContext,
+  OneOfInputContext,
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,
   PropsSchemaExtractor,
@@ -78,15 +78,15 @@ export { default as TypeEditor } from "./components/editor/TypeEditor.vue";
 // Type-Specific Editors
 export { default as ArrayEditor } from "./components/editor/types/ArrayEditor.vue";
 export { default as BooleanEditor } from "./components/editor/types/BooleanEditor.vue";
-export { default as EnumEditor } from "./components/editor/types/EnumEditor.vue";
 export { default as NumberEditor } from "./components/editor/types/NumberEditor.vue";
 export { default as ObjectEditor } from "./components/editor/types/ObjectEditor.vue";
+export { default as OneOfEditor } from "./components/editor/types/OneOfEditor.vue";
 export { default as StringEditor } from "./components/editor/types/StringEditor.vue";
-// Default Fallback & Slot-Aware Field Components
-export { default as DefaultEnumInput } from "./components/fallbacks/DefaultEnumInput.vue";
 export { default as DefaultKeyInput } from "./components/fallbacks/DefaultKeyInput.vue";
-export { default as EnumInputField } from "./components/fallbacks/EnumInputField.vue";
+// Default Fallback & Slot-Aware Field Components
+export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.vue";
 export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
+export { default as OneOfInputField } from "./components/fallbacks/OneOfInputField.vue";
 export { default as TypeSelectField } from "./components/fallbacks/TypeSelectField.vue";
 // Feature Dialogs
 export { default as JsonValidator } from "./components/features/JsonValidator.vue";
@@ -111,8 +111,8 @@ export type {
 export {
   EditorComponentsKey,
   provideEditorComponents,
-  resolveEnumWidget,
   resolveKeyWidget,
+  resolveOneOfWidget,
   resolvePathUiSchema,
   resolveTypeWidget,
   toRawComponent,

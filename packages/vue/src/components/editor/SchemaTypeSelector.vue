@@ -55,11 +55,11 @@ const typeOptions = computed<TypeOption[]>(() => {
     },
   ];
 
-  if (registry.value.enableEnumType) {
+  if (registry.value.enableOneOfType) {
     options.splice(4, 0, {
-      id: "enum",
-      label: t.value.fieldTypeEnumLabel,
-      description: t.value.fieldTypeEnumDescription,
+      id: "oneOf",
+      label: t.value.fieldTypeOneOfLabel,
+      description: t.value.fieldTypeOneOfDescription,
     });
   }
 

@@ -1,8 +1,9 @@
 import type {
   EditorFieldType,
-  EnumValueType,
   JSONSchema,
   ObjectJSONSchema,
+  OneOfOption,
+  OneOfValueType,
   ValidationResult,
 } from "@jse/core";
 
@@ -20,19 +21,19 @@ export interface KeyInputContext {
   onCancel?: () => void;
 }
 
-/** Framework-agnostic context passed to enum input / dictionary importer widgets. */
-export interface EnumInputContext {
-  values: unknown[];
-  valueType: EnumValueType;
+/** Framework-agnostic context passed to oneOf choice / dictionary importer widgets. */
+export interface OneOfInputContext {
+  options: OneOfOption[];
+  valueType: OneOfValueType;
   path: string[];
   schema: JSONSchema;
   readOnly?: boolean;
   uiOptions?: Record<string, unknown>;
   /**
-   * Replace the entire `enum` array in a single atomic store commit.
-   * Pass `undefined` to clear the `enum` keyword (constraint mode) or `[]` in dedicated enum mode.
+   * Replace the entire labeled `oneOf` branch list in a single atomic store commit.
+   * Pass `undefined` to clear choices, or `[]` in dedicated oneOf mode.
    */
-  onUpdate: (newValues: unknown[] | undefined) => void;
+  onUpdate: (nextOptions: OneOfOption[] | undefined) => void;
 }
 
 /** Framework-agnostic context passed to field type selector widgets. */
@@ -64,7 +65,7 @@ export interface EditorThemeClasses {
 /** RJSF-inspired path-level UI directives for the schema editor. */
 export interface EditorUiSchemaNode<TComponent = unknown> {
   "ui:keyWidget"?: string | TComponent;
-  "ui:enumWidget"?: string | TComponent;
+  "ui:oneOfWidget"?: string | TComponent;
   "ui:typeWidget"?: string | TComponent;
   "ui:readonly"?: boolean;
   "ui:placeholder"?: string;
@@ -84,7 +85,7 @@ export type EditorUiSchema<TComponent = unknown> = EditorUiSchemaNode<TComponent
 
 export interface EditorWidgets<TComponent = unknown> {
   keyInput?: TComponent;
-  enumInput?: TComponent;
+  oneOfInput?: TComponent;
   typeSelector?: TComponent;
   [widgetName: string]: TComponent | undefined;
 }
@@ -100,7 +101,7 @@ export interface EditorFields<TComponent = unknown> {
   number?: TComponent;
   integer?: TComponent;
   boolean?: TComponent;
-  enum?: TComponent;
+  oneOf?: TComponent;
   object?: TComponent;
   array?: TComponent;
   [fieldName: string]: TComponent | undefined;
@@ -131,7 +132,7 @@ export type ComponentKind = "widget" | "field" | "template";
 export interface ComponentDefinition<TComponent = unknown> {
   name: string;
   kind: ComponentKind;
-  /** Target extension slot (e.g. `"keyInput"`, `"enumInput"`, `"typeSelector"`). */
+  /** Target extension slot (e.g. `"keyInput"`, `"oneOfInput"`, `"typeSelector"`). */
   slot?: string;
   title?: string;
   description?: string;
@@ -194,15 +195,15 @@ export interface DocgenPropDescriptor {
     | "number"
     | "integer"
     | "boolean"
-    | "enum"
+    | "oneOf"
     | "array"
     | "object"
     | "union"
     | "function"
     | "slot"
     | "unknown";
-  /** Concrete literal values when `kind === "enum"`. */
-  enumValues?: unknown[];
+  /** Concrete literal values when `kind === "oneOf"`. */
+  oneOfValues?: unknown[];
   /** Element descriptor when `kind === "array"`. */
   items?: Omit<DocgenPropDescriptor, "name">;
   /** Member descriptors when `kind === "union"`. */

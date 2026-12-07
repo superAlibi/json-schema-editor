@@ -10,7 +10,7 @@ import type {
 
 const UI_DIRECTIVE_KEYS = new Set<string>([
   "ui:keyWidget",
-  "ui:enumWidget",
+  "ui:oneOfWidget",
   "ui:typeWidget",
   "ui:readonly",
   "ui:placeholder",
@@ -37,7 +37,7 @@ function extractNodeDirectives<TComponent>(
   if (!node || !isRecord(node)) return {};
   const result: EditorUiSchemaNode<TComponent> = {};
   if (node["ui:keyWidget"] !== undefined) result["ui:keyWidget"] = node["ui:keyWidget"];
-  if (node["ui:enumWidget"] !== undefined) result["ui:enumWidget"] = node["ui:enumWidget"];
+  if (node["ui:oneOfWidget"] !== undefined) result["ui:oneOfWidget"] = node["ui:oneOfWidget"];
   if (node["ui:typeWidget"] !== undefined) result["ui:typeWidget"] = node["ui:typeWidget"];
   if (node["ui:readonly"] !== undefined) result["ui:readonly"] = node["ui:readonly"];
   if (node["ui:placeholder"] !== undefined) result["ui:placeholder"] = node["ui:placeholder"];
@@ -103,8 +103,8 @@ export function resolveUiSchemaAtPath<TComponent = unknown>(
   if (rootDirectives["ui:keyWidget"] !== undefined) {
     inheritedRootDefaults["ui:keyWidget"] = rootDirectives["ui:keyWidget"];
   }
-  if (rootDirectives["ui:enumWidget"] !== undefined) {
-    inheritedRootDefaults["ui:enumWidget"] = rootDirectives["ui:enumWidget"];
+  if (rootDirectives["ui:oneOfWidget"] !== undefined) {
+    inheritedRootDefaults["ui:oneOfWidget"] = rootDirectives["ui:oneOfWidget"];
   }
   if (rootDirectives["ui:typeWidget"] !== undefined) {
     inheritedRootDefaults["ui:typeWidget"] = rootDirectives["ui:typeWidget"];

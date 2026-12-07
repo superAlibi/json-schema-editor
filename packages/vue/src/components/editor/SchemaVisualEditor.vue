@@ -5,9 +5,9 @@ import {
   type EditorThemeClasses,
   type EditorThemePreset,
   type EditorUiSchema,
-  type EnumInputContext,
   type KeyInputContext,
   mergeThemePresets,
+  type OneOfInputContext,
 } from "@jse/ui-schema";
 import { type Component, computed, onBeforeUnmount, type Slot, useSlots, watch } from "vue";
 import {
@@ -37,12 +37,12 @@ const props = withDefaults(
     editorUiSchema?: EditorUiSchema<Component>;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
-    enableEnumType?: boolean;
+    enableOneOfType?: boolean;
   }>(),
   {
     schema: undefined,
     readOnly: false,
-    enableEnumType: undefined,
+    enableOneOfType: undefined,
   },
 );
 
@@ -52,7 +52,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   "key-input"?: Slot<KeyInputContext>;
-  "enum-input"?: Slot<EnumInputContext>;
+  "oneof-input"?: Slot<OneOfInputContext>;
 }>();
 
 const slots = useSlots();
@@ -70,18 +70,18 @@ if (
   props.registry !== undefined ||
   props.editorUiSchema !== undefined ||
   props.themePreset?.registry !== undefined ||
-  props.enableEnumType !== undefined ||
+  props.enableOneOfType !== undefined ||
   slots["key-input"] ||
-  slots["enum-input"]
+  slots["oneof-input"]
 ) {
   provideEditorComponents(() => props.components, {
     registry: () => props.registry,
     themeRegistry: () => mergedPreset.value.registry,
     editorUiSchema: () => props.editorUiSchema,
-    enableEnumType:
-      props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
+    enableOneOfType:
+      props.enableOneOfType !== undefined ? () => Boolean(props.enableOneOfType) : undefined,
     keyInputSlot: () => slots["key-input"],
-    enumInputSlot: () => slots["enum-input"],
+    oneOfInputSlot: () => slots["oneof-input"],
   });
 }
 

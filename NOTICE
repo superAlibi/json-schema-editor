@@ -16,6 +16,6 @@ Substantial architectural changes in this repository include:
 - Splitting framework-agnostic schema logic into `@jse/core`
 - Replacing PrimeVue UI primitives with dependency-free accessible primitives
 - Introducing `--jse-*` semantic CSS variables and Tailwind CSS v4 presets
-- Adding injectable extension points (`keyInput` and `enumInput`) with safe
+- Adding injectable extension points (`keyInput` and `oneOfInput`) with safe
   fallbacks, `markRaw` protection, and atomic batch enum updates
 - Adding dedicated `enum` mode and exposing `integer` in type selection UI

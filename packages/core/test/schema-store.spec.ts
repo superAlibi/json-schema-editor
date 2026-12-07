@@ -37,16 +37,19 @@ describe("createSchemaStore", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("adds properties including enum and integer types and prevents duplicate keys", () => {
+  it("adds properties including oneOf and integer types and prevents duplicate keys", () => {
     const store = createSchemaStore(initialSchema);
 
     expect(
       store.addProperty([], {
         name: "status",
-        type: "enum",
+        type: "oneOf",
         description: "Order status",
         required: true,
-        enumValues: ["open", "closed"],
+        oneOfOptions: [
+          { const: "open", title: "Open" },
+          { const: "closed", title: "Closed" },
+        ],
       }),
     ).toBe(true);
 
@@ -54,7 +57,10 @@ describe("createSchemaStore", () => {
     expect(snapshot.properties?.status).toEqual({
       type: "string",
       description: "Order status",
-      enum: ["open", "closed"],
+      oneOf: [
+        { const: "open", title: "Open" },
+        { const: "closed", title: "Closed" },
+      ],
     });
     expect(snapshot.required).toContain("status");
 
@@ -114,12 +120,15 @@ describe("createSchemaStore", () => {
     const listener = vi.fn();
     const store = createSchemaStore({ type: "object", properties: {} }, listener);
 
-    // Single atomic update with 30 enum values uses only 1 commit
-    const manyValues = Array.from({ length: 30 }, (_, i) => `item_${i + 1}`);
-    store.updateProperty([], "bigEnum", { type: "string", enum: manyValues });
+    // Single atomic update with 30 oneOf options uses only 1 commit
+    const manyOptions = Array.from({ length: 30 }, (_, i) => ({
+      const: `item_${i + 1}`,
+      title: `Item ${i + 1}`,
+    }));
+    store.updateProperty([], "bigOneOf", { type: "string", oneOf: manyOptions });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(
-      ((store.getSnapshot() as ObjectJSONSchema).properties?.bigEnum as ObjectJSONSchema).enum,
+      ((store.getSnapshot() as ObjectJSONSchema).properties?.bigOneOf as ObjectJSONSchema).oneOf,
     ).toHaveLength(30);
 
     // Loop exceeding 10 commits in one macrotask gets dropped

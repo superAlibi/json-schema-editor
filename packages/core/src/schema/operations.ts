@@ -155,18 +155,27 @@ export function setRequiredDeep(
   return newRoot;
 }
 
-/** Build an ObjectJSONSchema for a newly added field (supporting enum mode & integer). */
+/** Build an ObjectJSONSchema for a newly added field (supporting oneOf mode & integer). */
 export function createFieldSchema(field: NewField): ObjectJSONSchema {
-  const { type, description, validation, additionalProperties, enumValues, enumValueType } = field;
+  const { type, description, validation, additionalProperties, oneOfOptions, oneOfValueType } =
+    field;
 
-  if (type === "enum") {
-    const baseType = enumValueType && enumValueType !== "mixed" ? enumValueType : "string";
-    return {
-      ...(enumValueType === "mixed" ? {} : { type: baseType }),
+  if (type === "oneOf") {
+    const valueType = oneOfValueType ?? "string";
+    const options = oneOfOptions ?? [];
+    const schema: ObjectJSONSchema = {
+      ...(valueType === "mixed" ? {} : { type: valueType }),
       ...(description ? { description } : {}),
       ...(validation ?? {}),
-      enum: enumValues ? [...enumValues] : [],
+      oneOf: options.map((option) => {
+        const branch: ObjectJSONSchema = { const: option.const };
+        const title = option.title ?? String(option.const);
+        if (title !== "") branch.title = title;
+        if (option.description) branch.description = option.description;
+        return branch;
+      }),
     };
+    return schema;
   }
 
   return {

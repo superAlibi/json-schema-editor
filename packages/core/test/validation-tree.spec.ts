@@ -11,7 +11,7 @@ describe("validationTree", () => {
     expect(bad.errors?.[0]?.path[0]).toBe("length");
   });
 
-  it("validates integer and number range and enum bounds", () => {
+  it("validates integer and number range and oneOf bounds", () => {
     const badRange = validateSchemaByType(
       { type: "integer", minimum: 10, maximum: 5 },
       "integer",
@@ -19,13 +19,21 @@ describe("validationTree", () => {
     );
     expect(badRange.success).toBe(false);
 
-    const badEnum = validateSchemaByType(
-      { type: "integer", minimum: 1, maximum: 5, enum: [1, 10] },
+    const badOneOf = validateSchemaByType(
+      {
+        type: "integer",
+        minimum: 1,
+        maximum: 5,
+        oneOf: [
+          { const: 1, title: "One" },
+          { const: 10, title: "Ten" },
+        ],
+      },
       "integer",
       en,
     );
-    expect(badEnum.success).toBe(false);
-    expect(badEnum.errors?.some((e) => e.path[0] === "enum")).toBe(true);
+    expect(badOneOf.success).toBe(false);
+    expect(badOneOf.errors?.some((e) => e.path[0] === "oneOf")).toBe(true);
   });
 
   it("builds cumulative error counts across nested objects", () => {

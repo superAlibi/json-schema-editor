@@ -44,7 +44,7 @@ function inferObjectSchema(obj: Record<string, unknown>): JSONSchema {
   };
 }
 
-function detectEnumsInArrayItems(
+function detectOneOfInArrayItems(
   mergedProperties: Record<string, JSONSchema>,
   originalArray: Record<string, unknown>[],
   totalItems: number,
@@ -83,7 +83,7 @@ function detectEnumsInArrayItems(
       ) {
         updatedProperties[key] = {
           type: currentSchema.type,
-          enum: distinctValues.sort(),
+          oneOf: distinctValues.sort().map((value) => ({ const: value, title: String(value) })),
         };
       }
     }
@@ -183,7 +183,7 @@ function processArrayOfObjects(
     .filter(([, count]) => count === totalItems)
     .map(([key]) => key);
 
-  mergedProperties = detectEnumsInArrayItems(mergedProperties, originalArray, totalItems);
+  mergedProperties = detectOneOfInArrayItems(mergedProperties, originalArray, totalItems);
   mergedProperties = detectSemanticFormatsInArrayItems(mergedProperties, originalArray);
 
   return {

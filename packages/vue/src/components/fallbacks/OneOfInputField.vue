@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import type { EnumInputContext } from "@jse/ui-schema";
+import type { OneOfInputContext } from "@jse/ui-schema";
 import { computed, defineComponent } from "vue";
 import {
-  resolveEnumWidget,
+  resolveOneOfWidget,
   resolvePathUiSchema,
   useEditorComponents,
 } from "../../composables/useEditorComponents.ts";
-import DefaultEnumInput from "./DefaultEnumInput.vue";
+import DefaultOneOfInput from "./DefaultOneOfInput.vue";
 
-const props = defineProps<EnumInputContext>();
+const props = defineProps<OneOfInputContext>();
 const registry = useEditorComponents();
 
 const uiNode = computed(() => resolvePathUiSchema(registry.value, props.path));
-const resolvedWidget = computed(() => resolveEnumWidget(registry.value, props.path));
+const resolvedWidget = computed(() => resolveOneOfWidget(registry.value, props.path));
 const effectiveReadOnly = computed(() => Boolean(props.readOnly || uiNode.value["ui:readonly"]));
 const effectiveUiOptions = computed(() =>
   uiNode.value["ui:options"] || props.uiOptions
@@ -21,10 +21,10 @@ const effectiveUiOptions = computed(() =>
 );
 
 const SlotRenderer = defineComponent({
-  name: "EnumInputSlotRenderer",
+  name: "OneOfInputSlotRenderer",
   setup() {
     return () => {
-      const slot = registry.value.enumInputSlot;
+      const slot = registry.value.oneOfInputSlot;
       if (slot) {
         return slot({
           ...props,
@@ -39,11 +39,11 @@ const SlotRenderer = defineComponent({
 </script>
 
 <template>
-  <SlotRenderer v-if="registry.enumInputSlot" />
+  <SlotRenderer v-if="registry.oneOfInputSlot" />
   <component
-    v-else-if="resolvedWidget"
     :is="resolvedWidget"
-    :values="values"
+    v-else-if="resolvedWidget"
+    :options="options"
     :value-type="valueType"
     :path="path"
     :schema="schema"
@@ -51,9 +51,9 @@ const SlotRenderer = defineComponent({
     :ui-options="effectiveUiOptions"
     :on-update="onUpdate"
   />
-  <DefaultEnumInput
+  <DefaultOneOfInput
     v-else
-    :values="values"
+    :options="options"
     :value-type="valueType"
     :path="path"
     :schema="schema"

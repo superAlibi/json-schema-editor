@@ -28,39 +28,54 @@ const t = useTranslation();
 const allowTrueId = useId();
 const allowFalseId = useId();
 
-const enumValues = computed(() =>
+const allowedConsts = computed(() =>
   withObjectSchema(
     props.schema,
-    (s) => (Array.isArray(s.enum) ? (s.enum as boolean[]) : null),
+    (s) => {
+      if (Array.isArray(s.oneOf)) {
+        return s.oneOf
+          .filter((branch) => typeof branch === "object" && branch !== null && "const" in branch)
+          .map((branch) => (branch as ObjectJSONSchema).const as boolean);
+      }
+      // Legacy read-compat for boolean schemas that still carry `enum`.
+      if (Array.isArray(s.enum)) return s.enum as boolean[];
+      return null;
+    },
     null,
   ),
 );
 
-const hasRestrictions = computed(() => Array.isArray(enumValues.value));
+const hasRestrictions = computed(() => Array.isArray(allowedConsts.value));
 const allowsTrue = computed(
-  () => !hasRestrictions.value || Boolean(enumValues.value?.includes(true)),
+  () => !hasRestrictions.value || Boolean(allowedConsts.value?.includes(true)),
 );
 const allowsFalse = computed(
-  () => !hasRestrictions.value || Boolean(enumValues.value?.includes(false)),
+  () => !hasRestrictions.value || Boolean(allowedConsts.value?.includes(false)),
 );
 
 const handleAllowedChange = (value: boolean, allowed: boolean) => {
-  let newEnum: boolean[] | undefined;
+  let nextConsts: boolean[] | undefined;
 
   if (allowed) {
     if (!hasRestrictions.value) return;
-    if (enumValues.value?.includes(value)) return;
-    newEnum = enumValues.value ? [...enumValues.value, value] : [value];
-    if (newEnum.includes(true) && newEnum.includes(false)) {
-      newEnum = undefined;
+    if (allowedConsts.value?.includes(value)) return;
+    nextConsts = allowedConsts.value ? [...allowedConsts.value, value] : [value];
+    if (nextConsts.includes(true) && nextConsts.includes(false)) {
+      nextConsts = undefined;
     }
   } else {
-    if (hasRestrictions.value && !enumValues.value?.includes(value)) return;
-    newEnum = [!value];
+    if (hasRestrictions.value && !allowedConsts.value?.includes(value)) return;
+    nextConsts = [!value];
   }
 
-  if (newEnum) {
-    emit("change", { type: "boolean", enum: newEnum });
+  if (nextConsts) {
+    emit("change", {
+      type: "boolean",
+      oneOf: nextConsts.map((constValue) => ({
+        const: constValue,
+        title: String(constValue),
+      })),
+    });
   } else {
     emit("change", { type: "boolean" });
   }

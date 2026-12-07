@@ -98,9 +98,9 @@ const keyWidgets = computed(() => {
   void props.registryVersion;
   return props.componentRegistry.listBySlot("keyInput");
 });
-const enumWidgets = computed(() => {
+const oneOfWidgets = computed(() => {
   void props.registryVersion;
-  return props.componentRegistry.listBySlot("enumInput");
+  return props.componentRegistry.listBySlot("oneOfInput");
 });
 const typeWidgets = computed(() => {
   void props.registryVersion;
@@ -110,7 +110,7 @@ const typeWidgets = computed(() => {
 const activeWidgetName = computed<string | undefined>(() => {
   const d = rawDirectives.value;
   if (typeof d["ui:keyWidget"] === "string") return d["ui:keyWidget"];
-  if (typeof d["ui:enumWidget"] === "string") return d["ui:enumWidget"];
+  if (typeof d["ui:oneOfWidget"] === "string") return d["ui:oneOfWidget"];
   if (typeof d["ui:typeWidget"] === "string") return d["ui:typeWidget"];
   return undefined;
 });
@@ -211,14 +211,14 @@ const clearPathConfig = () => {
         </div>
 
         <div class="jse-field">
-          <label class="jse-label">ui:enumWidget</label>
+          <label class="jse-label">ui:oneOfWidget</label>
           <JseSelect
-            :model-value="typeof rawDirectives['ui:enumWidget'] === 'string' ? rawDirectives['ui:enumWidget'] : ''"
+            :model-value="typeof rawDirectives['ui:oneOfWidget'] === 'string' ? rawDirectives['ui:oneOfWidget'] : ''"
             :options="[
               { label: '(default)', value: '' },
-              ...enumWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
+              ...oneOfWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
             ]"
-            @update:model-value="updateDirective('ui:enumWidget', $event || undefined)"
+            @update:model-value="updateDirective('ui:oneOfWidget', $event || undefined)"
           />
         </div>
 
@@ -260,7 +260,7 @@ const clearPathConfig = () => {
           <span
             v-if="optionValidation"
             class="jse-badge"
-            :class="optionValidation.valid ? 'jse-badge-string' : 'jse-badge-enum'"
+            :class="optionValidation.valid ? 'jse-badge-string' : 'jse-badge-oneof'"
           >
             {{ optionValidation.valid ? "Valid ui:options" : "Invalid ui:options" }}
           </span>
@@ -274,11 +274,16 @@ const clearPathConfig = () => {
             </label>
 
             <JseSelect
-              v-if="Array.isArray(entry.schema.enum) && entry.schema.enum.length > 0"
+              v-if="Array.isArray(entry.schema.oneOf) && entry.schema.oneOf.length > 0"
               :model-value="String(currentOptions[entry.name] ?? '')"
               :options="[
                 { label: '(unset)', value: '' },
-                ...entry.schema.enum.map((v) => ({ label: String(v), value: String(v) })),
+                ...entry.schema.oneOf.map((branch) => {
+                  const obj = typeof branch === 'object' && branch !== null ? branch : {};
+                  const value = 'const' in obj ? String((obj as any).const) : String(branch);
+                  const label = (obj as any).title ? String((obj as any).title) : value;
+                  return { label, value };
+                }),
               ]"
               @update:model-value="updateOption(entry.name, $event || undefined)"
             />

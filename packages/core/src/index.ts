@@ -1,11 +1,15 @@
 export { en, type Translation, zh } from "./i18n/index.ts";
 export { createSchemaFromJson, inferSchema } from "./inference/schemaInference.ts";
 export {
+  buildOneOfSchema,
   convertFieldType,
   deriveEditorFieldType,
-  getEnumValueType,
-  normalizeEnumValues,
-} from "./schema/enum.ts";
+  getOneOfValueType,
+  normalizeOneOfOptions,
+  optionLabel,
+  readOneOfOptions,
+  valuesToOneOfOptions,
+} from "./schema/oneOf.ts";
 export {
   cloneSchema,
   createFieldSchema,
@@ -25,7 +29,6 @@ export {
   asObjectSchema,
   baseSchema,
   type EditorFieldType,
-  type EnumValueType,
   getSchemaDescription,
   isBooleanSchema,
   isObjectSchema,
@@ -33,6 +36,8 @@ export {
   jsonSchemaType,
   type NewField,
   type ObjectJSONSchema,
+  type OneOfOption,
+  type OneOfValueType,
   type SchemaPropertyItem,
   type SchemaType,
   simpleTypes,
