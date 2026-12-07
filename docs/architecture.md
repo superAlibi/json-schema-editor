@@ -48,9 +48,9 @@ A core design rule of this repository is that **editing a JSON Schema** and **de
 
 | Layer | Package | Responsibility | Artifact |
 | --- | --- | --- | --- |
-| **Data Schema Layer** | `@jse/core` | Describes data structure, types (`string`, `number`, `integer`, `boolean`, `oneOf`, `object`, `array`, `null`), and constraints (`required`, `minLength`, labeled `oneOf` choices, etc.). | Standard JSON Schema (`JSONSchema`) |
+| **Data Schema Layer** | `@jse/core` | Describes data structure and constraints. UI field types include `string` / `number` / `integer` / `boolean` / `object` / `array` / `null` plus dual-mode **`enum` (labeled Choice oneOf)** and combinators **`oneOf` / `anyOf` / `allOf`**. | Standard JSON Schema (`JSONSchema`) |
 | **UI Definition Layer** | `@jse/ui-schema` | Describes which UI component renders a given path, component options (`ui:options`), read-only overrides (`ui:readonly`), and styling (`ui:classNames`). | `EditorUiSchema` |
-| **View & Theme Layer** | `@jse/vue` (and future `@jse/react` / `@jse/solid` / `@jse/theme-*`) | Binds the headless stores & registries to concrete UI components and CSS tokens. | Framework components + CSS |
+| **View & Theme Layer** | `@jse/vue`, `@jse/vue-shadcn` (and future `@jse/react` / `@jse/solid` / theme packs) | Binds the headless stores & registries to concrete UI components and CSS tokens. | Framework components + CSS |
 
 - **No cross-pollution**: Data schemas produced by `createSchemaStore` never contain `x-ui-*` or custom rendering noise.
 - **Path-only association**: `EditorUiSchema` references fields strictly by schema path segments (e.g. `["country"]`, `["profile", "role"]`, or `"*"` wildcard).
@@ -74,7 +74,7 @@ Because `InputProps` (in our case, the configuration parameters passed via `ui:o
 export interface ComponentDefinition<TComponent = unknown> {
   name: string;
   kind: "widget" | "field" | "template";
-  slot?: "keyInput" | "oneOfInput" | "typeSelector" | string;
+  slot?: "keyInput" | "titleInput" | "oneOfInput" | "typeSelector" | string;
   title?: string;
   description?: string;
   /** JSON Schema describing the `ui:options` accepted by this component. */
@@ -247,18 +247,18 @@ Static and runtime component props frequently include TypeScript/framework const
 1. **Layered Monorepo Separation**: Mirrors RJSF's split between `@rjsf/utils` + `@rjsf/validator-*` + `@rjsf/core` + theme packs (`@rjsf/antd`, `@rjsf/mui`, `@rjsf/shadcn`).
    - `@jse/core` includes a pluggable `SchemaValidator` interface (defaulting to `createAjvValidator()`), so alternative validators (e.g. Cloudflare Workers validator or Zod-only) can be swapped in cleanly.
 2. **Unified Registry (`widgets` / `templates` / `fields`)**:
-   - `widgets`: leaf controls (`keyInput`, `oneOfInput`, `typeSelector`, plus arbitrary named widgets referenced by `editorUiSchema`).
-   - `fields`: type-level constraint editors (`string`, `number`, `integer`, `boolean`, `oneOf`, `object`, `array`).
+   - `widgets`: leaf controls (`keyInput`, `titleInput`, `oneOfInput`, `typeSelector`, plus arbitrary named widgets referenced by `editorUiSchema`).
+   - `fields`: type-level editors (`string`, `number`, `integer`, `boolean`, `enum` Choice, combinator `oneOf`/`anyOf`/`allOf`, `object`, `array`).
    - `templates`: structural layouts (`propertyRow`, `fieldList`).
 3. **Path-Scoped `editorUiSchema` with Cascading Resolution**:
-   - Supports `ui:keyWidget`, `ui:oneOfWidget`, `ui:typeWidget`, `ui:readonly`, `ui:placeholder`, `ui:classNames`, `ui:options`, and `ui:globalOptions`, plus `"*"` wildcard branches.
+   - Supports `ui:keyWidget`, `ui:titleWidget`, `ui:oneOfWidget`, `ui:typeWidget`, `ui:readonly`, `ui:placeholder`, `ui:classNames`, `ui:options`, and `ui:globalOptions`, plus `"*"` wildcard branches.
    - Resolution order for any widget slot:
-     1. Scoped slot (`#key-input`, `#oneof-input`) — Vue convenience
-     2. Path-level `editorUiSchema` (`ui:keyWidget` / `ui:oneOfWidget` / `ui:typeWidget` — string name in `registry.widgets` or direct component)
-     3. Shorthand `:components` prop (`{ keyInput, oneOfInput, typeSelector }`)
+     1. Scoped slot (`#key-input`, `#title-input`, `#oneof-input`) — Vue convenience
+     2. Path-level `editorUiSchema` (`ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`)
+     3. Shorthand `:components` prop (`{ keyInput, titleInput, oneOfInput, typeSelector }`)
      4. Global `:registry` (`widgets`)
-     5. Theme preset (`themePreset.registry.widgets`)
-     6. Built-in dependency-free fallback (`DefaultKeyInput`, `DefaultOneOfInput`, `TypeDropdown`)
+     5. Theme preset (`themePreset.registry.widgets`) — e.g. `@jse/vue-shadcn`'s `shadcnEditorTheme`
+     6. Built-in fallbacks (`DefaultKeyInput`, `DefaultTitleInput`, `DefaultOneOfInput`, `TypeDropdown`)
 4. **Composable Theme Packs (`EditorThemePreset`)**:
    - Bundles CSS `--jse-*` tokens, Tailwind slot classes (`EditorThemeClasses`), and optional `registry` overrides in one portable object.
 
@@ -267,7 +267,7 @@ Static and runtime component props frequently include TypeScript/framework const
 | Aspect | `react-jsonschema-form` (RJSF) | This Monorepo (`@jse/*`) |
 | --- | --- | --- |
 | **Primary Goal** | Render a data-entry **form** from a JSON Schema and output **JSON data**. | Visually **author/edit the JSON Schema itself** and output **JSON Schema**. |
-| **Role of `uiSchema`** | Controls how each *data field* renders in the end-user form. | Controls how each *schema node's editor controls* (key picker, oneOf importer, type selector) render in the schema builder. |
+| **Role of `uiSchema`** | Controls how each *data field* renders in the end-user form. | Controls how each *schema node's editor controls* (key picker, title input, oneOf importer, type selector) render in the schema builder. |
 | **Live Form Preview Trade-Off** | N/A (RJSF *is* the form renderer). | In `apps/playground`, we include a lightweight, zero-dependency `LiveFormPreview.vue` component that renders a form from the edited schema and validates the resulting JSON data with `@jse/core`'s `validateJson`. We intentionally avoid pulling in `@rjsf/core` + React runtime into the Vue playground to keep dependencies minimal; production apps needing full Draft-07/2020-12 form rendering (`oneOf`, `dependencies`, `$ref`) can pair the schema produced by `@jse/*` directly with RJSF or JSON Forms. |
 
 ---
@@ -275,9 +275,12 @@ Static and runtime component props frequently include TypeScript/framework const
 ## 6. Critical Vue / Store Invariants Preserved
 
 1. **Automatic `markRaw()` for Injected Components**: Every component supplied via `:components`, `:registry`, `:theme-preset`, or inline inside `:editor-ui-schema` is automatically wrapped with `markRaw()` inside `provideEditorComponents()`, preventing Vue reactive proxy overhead and console warnings.
-2. **Atomic Batch OneOf Updates**: Both `DefaultOneOfInput` and custom `oneOfInput` widgets invoke `onUpdate(newValues)` with the complete array, executing a **single** `store.updateProperty(...)` commit. This prevents hitting the store's anti-loop rate limiter (`maxCommitsPerBatch = 10`) when importing 20–500+ dictionary values.
-3. **OneOf Mode + Integer Retention**: `EditorFieldType = SchemaType | "oneOf"` exposes both `integer` and dedicated `oneOf` in `TypeDropdown` and `SchemaTypeSelector` (toggleable via `enableOneOfType`), while keeping `oneOf: []` in dedicated oneOf mode when cleared.
-4. **No PrimeVue / No Monaco Required**: `@jse/vue` ships dependency-free accessible primitives (`JseButton`, `JseInput`, `JseNumberInput`, `JseSelect`, `JseSwitch`, `JseBadge`, `JseChip`, `JseDialog`) styled via `--jse-*` tokens, plus a built-in editable JSON source panel.
+2. **Atomic Batch Choice Updates**: Both `DefaultOneOfInput` and custom `oneOfInput` widgets invoke `onUpdate(newOptions)` with the complete labeled-choice array, executing a **single** `store.updateProperty(...)` commit. This prevents hitting the store's anti-loop rate limiter (`maxCommitsPerBatch = 10`) when importing 20–500+ dictionary values.
+3. **Dual-mode + Integer**: `EditorFieldType = SchemaType | "enum" | "oneOf" | "anyOf" | "allOf"`. UI `enum` is product Choice (labeled `oneOf`); UI combinators share `CombinatorEditor`. Gate Choice with `enableEnumType` (default `true`). Type dropdown also exposes `integer`.
+4. **Property row key + title**: Inline rename and `schema.title` editing (jsonschema-builder-vue style), both routed through `keyInput` / `titleInput` extension points.
+5. **No PrimeVue / No Monaco Required**: `@jse/vue` ships dependency-free accessible primitives (`JseButton`, `JseInput`, `JseNumberInput`, `JseSelect`, `JseSwitch`, `JseBadge`, `JseChip`, `JseDialog`) styled via `--jse-*` tokens, plus a built-in editable JSON source panel. Optional `@jse/vue-shadcn` verifies custom key/title widgets.
+
+For the jsonjoy-builder alignment backlog (P0 dual-mode closed; `$ref` / Monaco still open), see [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md).
 
 ---
 
@@ -287,7 +290,7 @@ Three progressive customization levels:
 
 1. **Plain CSS Variables (`@jse/vue/tokens.css`)**: Override `--jse-bg`, `--jse-fg`, `--jse-border`, `--jse-accent`, `--jse-danger`, `--jse-radius-*`, or toggle `.dark` / `[data-theme="dark"]`. Zero Tailwind required.
 2. **Tailwind CSS v4 Preset (`@jse/vue/tailwind.css`)**: Maps `--color-jse-*` into Tailwind's `@theme` block so consumers can write `bg-jse-accent`, `border-jse-border`, etc., and pass `:theme="{ root: 'rounded-2xl shadow-lg', header: 'bg-indigo-50' }"` (merged safely with `tailwind-merge`).
-3. **Full RJSF-style Theme Pack (`:theme-preset`)**: Pass an `EditorThemePreset<Component>` combining `tokens`, `classes`, and custom `registry` widgets/templates/fields.
+3. **Full RJSF-style Theme Pack (`:theme-preset`)**: Pass an `EditorThemePreset<Component>` combining `tokens`, `classes`, and custom `registry` widgets/templates/fields (including `@jse/vue-shadcn`'s `shadcnEditorTheme`).
 
 ---
 

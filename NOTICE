@@ -16,6 +16,12 @@ Substantial architectural changes in this repository include:
 - Splitting framework-agnostic schema logic into `@jse/core`
 - Replacing PrimeVue UI primitives with dependency-free accessible primitives
 - Introducing `--jse-*` semantic CSS variables and Tailwind CSS v4 presets
-- Adding injectable extension points (`keyInput` and `oneOfInput`) with safe
-  fallbacks, `markRaw` protection, and atomic batch enum updates
-- Adding dedicated `enum` mode and exposing `integer` in type selection UI
+- Dual-mode field types: UI `enum` stores labeled oneOf Choice
+  (`const` + `title`/`description`); UI `oneOf`/`anyOf`/`allOf` use a shared
+  CombinatorEditor (jsonjoy-style arbitrary branch schemas)
+- Injectable extension points (`keyInput`, `titleInput`, `oneOfInput`,
+  `typeSelector`) with safe fallbacks, `markRaw` protection, and atomic batch
+  labeled-oneOf updates
+- Property-row UX aligned with jsonschema-builder-vue (inline key + schema.title)
+- Optional `@jse/vue-shadcn` theme pack verifying custom key/title inputs
+- Exposing `integer` in type selection UI
