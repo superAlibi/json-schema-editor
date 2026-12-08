@@ -3,9 +3,10 @@
 本 monorepo 实现一个可扩展、与框架无关的 **JSON Schema 编辑器与生成器**，围绕两大架构支柱：
 
 1. **无头核心 vs. 视图适配器**（借鉴 `gcasotti/jsonschema-builder-vue` 的不可变 store 不变量，并从 Vue/PrimeVue 中抽离）。
-2. **数据 Schema 与编辑器 UI 扩展点分离**（`schema` + 路径级 `EditorUiSchema` + JSON Forms 风格 renderer registry + Theme）。自定义控件参数与状态由**宿主自管**；框架只 provide/inject 渲染上下文。
+2. **数据 Schema 与编辑器扩展点分离**（`schema` + JSON Forms 风格 renderer registry + Theme）。自定义控件参数与状态由**宿主自管**；框架只 provide/inject 渲染上下文。不暴露路径级 `editorUiSchema` / `ui:*`。
 
 > **产品范围：** 本仓库不做 Form UI Schema / 业务表单控件映射产品，也不提供用编辑器回写 `propsSchema` 的元编辑闭环。那类能力若需要，后续另开 apps/ 或独立仓。
+
 
 ---
 
@@ -15,7 +16,7 @@
 jse-monorepo/
 ├── packages/
 │   ├── core/          # @jse/core — 纯 JSON Schema 领域（零 UI/框架依赖）
-│   ├── ui-schema/     # @jse/ui-schema — 路径 EditorUiSchema、renderer registry、ThemePreset
+│   ├── ui-schema/     # @jse/ui-schema — renderer registry、slot context、ThemePreset
 │   ├── vue/           # @jse/vue — Vue 3 视图组件、--jse-* 样式、Tailwind 预设、默认 renderers
 │   ├── vue-shadcn/    # @jse/vue-shadcn — shadcn 风格 key/title 主题包
 │   ├── vue-nuxtui/    # @jse/vue-nuxtui — Nuxt UI 风格 key/title 主题包
@@ -34,7 +35,7 @@ jse-monorepo/
 @jse/core  （纯 JSON Schema：类型、操作、store、校验、推断、i18n）
     ▲
     │ （types + validateJson + cn）
-@jse/ui-schema  （EditorUiSchema、renderer registry + testers、ThemePreset）
+@jse/ui-schema  （renderer registry + testers、slot context、ThemePreset）
     ▲
     ├─────────────────┬─────────────────┐
     │                 │                 │
@@ -46,19 +47,19 @@ jse-monorepo/
 
 ---
 
-## 2. 严格分离：数据 Schema vs. 编辑器路径 UI
+## 2. 严格分离：数据 Schema vs. 编辑器扩展
 
-本仓库的核心设计规则是：**编辑 JSON Schema** 与 **编辑器控件如何匹配路径** 是独立的两层（注意：这不是「业务 Form UI Schema」产品）：
+本仓库的核心设计规则是：**编辑 JSON Schema** 与 **编辑器控件如何匹配** 是独立的两层（注意：这不是「业务 Form UI Schema」产品）：
 
 | 层级 | 包 | 职责 | 产物 |
 | --- | --- | --- | --- |
 | **数据 Schema 层** | `@jse/core` | 描述数据结构与约束。UI 字段类型包括 `string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及双模式 **`enum`（带标签的 Choice oneOf）** 与组合子 **`oneOf` / `anyOf` / `allOf`**。 | 标准 JSON Schema（`JSONSchema`） |
-| **编辑器 UI 定义层** | `@jse/ui-schema` | 路径级提示：哪个 renderer、`ui:options`、只读与样式等。 | `EditorUiSchema` |
+| **编辑器扩展层** | `@jse/ui-schema` | renderer registry（tester + rank）、slot context 类型、主题包。 | `EditorRendererEntry` / `EditorThemePreset` |
 | **视图与主题层** | `@jse/vue`、主题包（及未来 react/solid） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
-- **仅按路径关联**：`EditorUiSchema` 严格通过 schema 路径段引用字段（例如 `["country"]`、`["profile", "role"]`，或 `"*"` 通配符）。
-- **Store**：`createSchemaStore(initialSchema)` 管理数据 schema（由 `JsonSchemaEditor` / `SchemaVisualEditor` 编辑）。路径 `EditorUiSchema` 由宿主持有并传入，库不提供独立的 UI Schema 元编辑 store。
+- **无路径 EditorUiSchema**：`JsonSchemaEditor` **不**暴露 `editorUiSchema` / `ui:*`；匹配靠 slot tester + rank（可选 `pathEndsWith` 等）。
+- **Store**：`createSchemaStore(initialSchema)` 管理数据 schema（由 `JsonSchemaEditor` / `SchemaVisualEditor` 编辑）。
 
 ---
 
@@ -67,12 +68,11 @@ jse-monorepo/
 ```text
 宿主页面 / 业务 store
   ├─ 自管自定义控件参数与状态
-  ├─ defineRendererEntry({ name, renderer, tester, defaultOptions? })
-  └─ 可选写入精简 editorUiSchema（ui:options / ui:renderer）
+  └─ defineRendererEntry({ name, renderer, tester, defaultOptions? })
         │
         ▼
 JsonSchemaEditor
-  └─ provideEditorRenderers → dispatch（tester+rank / ui:renderer）
+  └─ provideEditorRenderers → dispatch（tester + rank）
         │
         ▼
 自定义组件只消费注入的 EditorRenderContext（modelValue、onUpdate、uiOptions…）
@@ -88,28 +88,32 @@ JsonSchemaEditor
 
 ---
 
-## 4. （已移出）propsSchema 元编辑 / 反编译管线
+## 4. （已移出）propsSchema 元编辑 / 路径 EditorUiSchema
 
-历史上曾规划 `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest，用于「用 Schema 编辑器编辑 UI 选项」闭环。**已从本仓库移除**：本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。路径级 `EditorUiSchema` 与 renderer registry **保留**为编辑器扩展点。
+历史上曾规划：
+
+1. `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest（Form UI 元编辑闭环）——**已删**。
+2. 路径级 `EditorUiSchema` / `ui:renderer` / `ui:options`（宿主经 `:editor-ui-schema` 传入）——**已删**；组件不再暴露该属性。
+
+本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry（插槽 + tester + rank）与自定义 `keyInput` / `titleInput` / `oneOfInput` / `typeSelector` 插槽。
 
 ---
 
 ## 5. UI 扩展：JSON Forms 风格 renderer registry
 
-自定义控件注册已从 RJSF 命名槽位表切换为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md) 与 [Spec](./specs/renderer-registry.md)）。
+自定义控件注册为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md) 与 [Spec](./specs/renderer-registry.md)）。
 
-1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（UI 定义 + dispatch）→ `@jse/vue` / 主题包。
-2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, defaultOptions? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `optionIs` 等组合子。
-3. **Dispatch**：`ui:renderer` 强制按名；否则最高 rank 胜出，并列后注册优先。
-4. **路径 `EditorUiSchema`**：`ui:renderer`、`ui:options`、`ui:readonly`、`ui:placeholder`、`ui:classNames`、`ui:globalOptions`、`ui:hidePropertyMeta`、`"*"` 通配。
-5. **主题包**：`EditorThemePreset.renderers` 数组展开（如 `shadcnEditorTheme` / `nuxtUiEditorTheme`），不再提供 `registry.widgets` map。
-6. **宿主自管参数**：不经库内 `propsSchema` 元编辑；选项经 `ui:options` / 组件 props 由宿主写入。
+1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（registry + dispatch）→ `@jse/vue` / 主题包。
+2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, defaultOptions? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `pathEndsWith` 等组合子。
+3. **Dispatch**：最高 rank 胜出，并列后注册优先。覆盖内置 = 注册更高 rank 的同 slot entry。
+4. **主题包**：`EditorThemePreset.renderers` 数组展开（如 `shadcnEditorTheme` / `nuxtUiEditorTheme`），不再提供 `registry.widgets` map。
+5. **宿主自管参数**：不经库内 `propsSchema` 元编辑；选项经 entry `defaultOptions` / 组件 props 由宿主写入。
 
 | 方面 | JSON Forms | 本 Monorepo（`@jse/*`） |
 | --- | --- | --- |
 | **主要目标** | 由 JSON Schema + UI Schema 渲染 **数据表单**。 | 可视化 **编写/编辑 JSON Schema 本身**。 |
 | **注册** | `{ renderer, tester }[]` | 同左（编辑器控件扩展）。 |
-| **强制选用** | UI Schema `options` / 更高 rank | `ui:renderer: "<entry.name>"` 或更高 rank。 |
+| **强制选用** | UI Schema `options` / 更高 rank | 更高 rank（或 `pathEndsWith` 等路径 tester）。 |
 
 ---
 
@@ -142,11 +146,11 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 ### React 适配器（`packages/react`）
 
 - **Store 绑定**：用 React 18+ 的 `useSyncExternalStore(store.subscribe, store.getSnapshot)` 包装 `createSchemaStore`。
-- **Renderer registry 与 `editorUiSchema`**：经 `React.createContext` 提供 `EditorRendererEntry[]` 与宿主持有的 `EditorUiSchema`。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`resolveUiSchemaAtPath`、`mergeRendererEntries`。
+- **Renderer registry**：经 `React.createContext` 提供 `EditorRendererEntry[]`。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`mergeRendererEntries`。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。
 
 ### SolidJS 适配器（`packages/solid`）
 
 - **Store 绑定**：用 `createSignal` + `store.subscribe(...)` + `onCleanup(unsubscribe)` 包装 `createSchemaStore`。
-- **Renderer registry 与 `editorUiSchema`**：经 `createContext` / `useContext` 提供 `renderers` 与宿主持有的 `EditorUiSchema`，用 `<Dynamic component={dispatched()} {...ctx} />` 渲染。
+- **Renderer registry**：经 `createContext` / `useContext` 提供 `renderers`，用 `<Dynamic component={dispatched()} {...ctx} />` 渲染。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。

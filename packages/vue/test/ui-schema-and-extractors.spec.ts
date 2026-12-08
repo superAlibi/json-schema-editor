@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { JsonSchemaEditor } from "../src/index.ts";
 
-describe("Renderer UI layer (path ui + custom keyInput)", () => {
+describe("Renderer UI layer (slot dispatch + defaultOptions)", () => {
   const CustomDictKey = defineComponent({
     name: "CustomDictKey",
     props: {
@@ -25,7 +25,7 @@ describe("Renderer UI layer (path ui + custom keyInput)", () => {
     },
   });
 
-  it("dispatches path ui:renderer and theme renderers without Vue reactive warnings", async () => {
+  it("dispatches higher-rank key renderer and passes defaultOptions without Vue reactive warnings", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const wrapper = mount(JsonSchemaEditor, {
@@ -40,14 +40,9 @@ describe("Renderer UI layer (path ui + custom keyInput)", () => {
             name: "dictKey",
             renderer: CustomDictKey,
             tester: rankWith(5, isSlot("keyInput")),
+            defaultOptions: { prefix: "ctry_" },
           }),
         ],
-        editorUiSchema: {
-          country: {
-            "ui:renderer": "dictKey",
-            "ui:options": { prefix: "ctry_" },
-          },
-        },
       },
     });
 

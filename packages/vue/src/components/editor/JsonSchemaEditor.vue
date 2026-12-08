@@ -4,7 +4,6 @@ import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
-  type EditorUiSchema,
   mergeThemePresets,
 } from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
@@ -26,7 +25,6 @@ const props = withDefaults(
     showFullscreen?: boolean;
     /** JSON Forms–style renderer entries (appended after defaults + theme). */
     renderers?: EditorRendererEntry<Component>[];
-    editorUiSchema?: EditorUiSchema;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
@@ -101,7 +99,6 @@ provideEditorRenderers({
   defaultRenderers: () => defaultRenderers,
   renderers: () => props.renderers,
   themePreset: () => mergedPreset.value,
-  editorUiSchema: () => props.editorUiSchema,
   enableEnumType: () => props.enableEnumType,
   disabledFieldTypes: () => props.disabledFieldTypes,
   hidePropertyMeta: () => props.hidePropertyMeta,

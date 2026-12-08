@@ -30,8 +30,6 @@ export type {
   EditorSlot,
   EditorThemeClasses,
   EditorThemePreset,
-  EditorUiSchema,
-  EditorUiSchemaNode,
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
@@ -39,13 +37,10 @@ export type {
   RendererRegistry,
   TitleInputContext,
   TypeSelectorContext,
-  UiSchemaEntry,
 } from "@jse/ui-schema";
 export {
   and,
-  compileEntriesToUiSchema,
   createRendererRegistry,
-  decompileUiSchemaToEntries,
   defineRendererEntry,
   dispatchRenderer,
   fieldTypeIs,
@@ -53,11 +48,9 @@ export {
   mergeRendererEntries,
   mergeThemePresets,
   NOT_APPLICABLE,
-  optionIs,
   or,
   pathEndsWith,
   rankWith,
-  resolveUiSchemaAtPath,
   schemaTypeIs,
 } from "@jse/ui-schema";
 
@@ -104,7 +97,6 @@ export {
   dispatchAtPath,
   EditorRenderersKey,
   provideEditorRenderers,
-  resolvePathUiSchema,
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "./composables/useEditorRenderers.ts";

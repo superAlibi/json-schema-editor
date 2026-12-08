@@ -65,7 +65,7 @@
 | 组合子（UI `oneOf`/`anyOf`/`allOf`） | jsonjoy 风格：`CombinatorEditor` + 默认 `string|number` / `object` 分支 |
 | 判定 | `deriveEditorFieldType`：const-only oneOf / legacy `enum` → `"enum"`；否则有 `oneOf`/`anyOf`/`allOf` → 对应组合子 |
 | 门控 | `enableEnumType`（默认 true）隐藏产品枚举，不影响组合子 |
-| 扩展点 | `keyInput` / `titleInput` / `oneOfInput` / `typeSelector` + 路径 `EditorUiSchema`（宿主自管参数） |
+| 扩展点 | `keyInput` / `titleInput` / `oneOfInput` / `typeSelector`（插槽 + rank；宿主自管参数） |
 | 主题验证包 | `@jse/vue-shadcn`（`shadcnEditorTheme` 替换 key/title 输入） |
 | 源码编辑 | 简易 textarea/JSON 面板，**无 Monaco** |
 | `$defs` / `$ref` | 类型层有字段，**无 Definitions 编辑 UI / RefEditor** |
@@ -130,7 +130,7 @@ jsonjoy **更好**的地方，主要是：
 ### P0.5 — 字段行可定制输入 ✅ 已完成（2026-12-07）
 
 - 属性行对齐 jsonschema-builder-vue：内联 **key** + **schema.title**。
-- `titleInput` 扩展点（renderer registry / `ui:renderer`）+ `DefaultTitleInput`。
+- `titleInput` 扩展点（renderer registry / slot + rank）+ `DefaultTitleInput`。
 - `@jse/vue-shadcn` 作为自定义 key/title 验证子包；playground 主题可选 shadcn。
 
 ### P1 — 核心编辑体验
@@ -157,7 +157,7 @@ jsonjoy **更好**的地方，主要是：
 11. patternProperties UI。  
 12. 外部 `$ref` resolver。  
 13. 布局 slot（FieldFrame…）—— 仅当要做 design-system 白标时再挖。  
-14. **已裁剪**：库内 `propsSchema` / `UiSchemaEditor` 元编辑已移出本仓（本仓只做 JSON Schema 编辑与生成；Form UI 另轨）。保留 renderer registry + 路径 `EditorUiSchema` + 自定义插槽；推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文，见 [`usage.md` §4.6](./usage.md) / [`architecture.md` §3](./architecture.md)。
+14. **已裁剪**：库内 `propsSchema` / `UiSchemaEditor` 元编辑，以及路径级 `editorUiSchema` / `ui:*`，均已移出本仓（本仓只做 JSON Schema 编辑与生成；Form UI 另轨）。保留 renderer registry（插槽 + tester + rank）与自定义插槽；推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文，见 [`usage.md` §4.6](./usage.md) / [`architecture.md` §3](./architecture.md)。
 
 ### 明确不建议
 

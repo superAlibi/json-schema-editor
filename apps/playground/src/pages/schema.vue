@@ -3,9 +3,7 @@ import { type JSONSchema } from "@jse/core";
 import {
   defineRendererEntry,
   type EditorRendererEntry,
-  type EditorUiSchema,
   isSlot,
-  optionIs,
   rankWith,
 } from "@jse/ui-schema";
 import { JsonSchemaEditor, JsonValidator, SchemaInferencer } from "@jse/vue";
@@ -13,7 +11,7 @@ import { type Component, computed, inject, ref } from "vue";
 import DictKeySelect from "../components/DictKeySelect.vue";
 import DictOneOfImporter from "../components/DictOneOfImporter.vue";
 import PillTypeSelector from "../components/PillTypeSelector.vue";
-import { initialDataSchema, initialUiSchema } from "../playground/sampleData.ts";
+import { initialDataSchema } from "../playground/sampleData.ts";
 import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
 import {
   PLAYGROUND_LOCALE_KEY,
@@ -33,7 +31,7 @@ const copy = computed(() =>
         inferFromJson: "从 JSON 推断",
         validateJson: "校验 JSON",
         blurb:
-          "独立示例：在本页注册自定义 renderer，编辑业务 data schema。与其它路由互不影响。",
+          "独立示例：在本页注册自定义 renderer（插槽 + rank），编辑业务 data schema。与其它路由互不影响。",
       }
     : {
         customKeyInput: "Custom keyInput",
@@ -42,12 +40,11 @@ const copy = computed(() =>
         inferFromJson: "Infer from JSON",
         validateJson: "Validate JSON",
         blurb:
-          "Standalone demo: register custom renderers and edit a business data schema on this page only.",
+          "Standalone demo: register custom renderers via slot + rank and edit a business data schema on this page only.",
       },
 );
 
 const dataSchema = ref<JSONSchema>(structuredClone(initialDataSchema));
-const uiSchema = ref<EditorUiSchema>(structuredClone(initialUiSchema));
 
 const enableCustomKey = ref(true);
 const enableCustomOneOf = ref(true);
@@ -77,7 +74,7 @@ const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
         description: "Imports labeled oneOf dictionaries in a single atomic commit.",
         defaultOptions: { preset: "countries" },
         renderer: DictOneOfImporter,
-        tester: rankWith(5, isSlot("oneOfInput"), optionIs("preset")),
+        tester: rankWith(5, isSlot("oneOfInput")),
       }),
     );
   }
@@ -93,36 +90,6 @@ const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
     );
   }
   return entries;
-});
-
-const effectiveUiSchema = computed<EditorUiSchema>(() => {
-  const raw = JSON.parse(JSON.stringify(uiSchema.value)) as EditorUiSchema;
-  if (!enableCustomOneOf.value) {
-    for (const key of Object.keys(raw)) {
-      const child = raw[key];
-      if (child && typeof child === "object" && !Array.isArray(child)) {
-        const options = (child as EditorUiSchema)["ui:options"];
-        if (
-          options &&
-          typeof options === "object" &&
-          !Array.isArray(options) &&
-          "preset" in options
-        ) {
-          const nextOptions = { ...options };
-          delete nextOptions.preset;
-          if (Object.keys(nextOptions).length === 0) {
-            delete (child as EditorUiSchema)["ui:options"];
-          } else {
-            (child as EditorUiSchema)["ui:options"] = nextOptions;
-          }
-        }
-      }
-    }
-  }
-  if (enableCustomType.value) {
-    raw["ui:renderer"] = "pillType";
-  }
-  return raw;
 });
 
 const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
@@ -171,7 +138,6 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
     <JsonSchemaEditor
       :schema="dataSchema"
       :renderers="customRenderers"
-      :editor-ui-schema="effectiveUiSchema"
       :theme-preset="activeThemePreset"
       @update:schema="dataSchema = $event"
     />

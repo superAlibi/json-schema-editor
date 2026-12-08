@@ -106,7 +106,6 @@ const schema = ref<JSONSchema>({
 | `showJsonEditor` | `true` | 右侧 JSON 源码面板 |
 | `showFullscreen` | `true` | 全屏切换 |
 | `renderers` | — | 追加的 renderer entries（排在 defaults + theme 之后） |
-| `editorUiSchema` | — | 路径级 `EditorUiSchema`（`ui:renderer` / `ui:options` 等） |
 | `theme` / `themePreset` | — | Tailwind class 覆盖 / 完整主题包 |
 | `enableEnumType` | `true` | 是否暴露产品 Choice（UI `enum`） |
 | `disabledFieldTypes` | `[]` | 从类型选择器隐藏的类型，如 `['boolean','allOf']` |
@@ -170,13 +169,13 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 
 1. 用 `defineRendererEntry` 声明 `{ name, renderer, tester, defaultOptions? }`。
 2. `tester` 对 `EditorRenderContext` 打分；`-1` 不适用；**最高 rank 胜出**；并列时**后注册优先**。
-3. 路径 `EditorUiSchema` 可用 `"ui:renderer": "<entry.name>"` **按名强制**，忽略 tester。
+3. **不**暴露路径级 `editorUiSchema` / `ui:*`；覆盖内置 = 注册更高 rank 的同 slot entry（路径细分可用 `pathEndsWith`）。
 4. 内置 defaults 通常为 rank `1`；主题包 rank `2`；应用覆盖建议 `≥ 5`。
 
 可用 slot：`keyInput` | `titleInput` | `oneOfInput` | `typeSelector` | `field`。
 
 ```ts
-import { defineRendererEntry, isSlot, rankWith, optionIs, and } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, rankWith, pathEndsWith, and } from "@jse/ui-schema";
 // 也可从 @jse/vue 再导出导入
 ```
 
@@ -196,25 +195,17 @@ const customRenderers = [
     defaultOptions: { catalogGroup: "user", allowCustom: true },
   }),
 ];
-
-// 宿主写入的路径提示（不是 Form UI Schema 元编辑产品）
-const editorUiSchema = {
-  "ui:options": { catalogGroup: "user", allowCustom: true },
-  // 可选：强制某路径使用该 entry
-  // userId: { "ui:renderer": "dictKey" },
-};
 ```
 
 ```vue
 <JsonSchemaEditor
   :schema="schema"
   :renderers="customRenderers"
-  :editor-ui-schema="editorUiSchema"
   @update:schema="schema = $event"
 />
 ```
 
-组件接收 [`KeyInputContext`](../packages/ui-schema/src/types.ts)：`modelValue`、`onUpdate(newKey)`、`uiOptions`、可选 `onUpdateMeta`（写 `schema.title` / `description`）等。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
+组件接收 [`KeyInputContext`](../packages/ui-schema/src/types.ts)：`modelValue`、`onUpdate(newKey)`、`uiOptions`（含 entry `defaultOptions`）、可选 `onUpdateMeta`（写 `schema.title` / `description`）等。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
 
 ### 4.3 自定义 `typeSelector`
 
@@ -233,16 +224,7 @@ const typeRenderers = [
 ];
 ```
 
-组件实现 [`TypeSelectorContext`](../packages/ui-schema/src/types.ts)：用 `options` 渲染可选 `EditorFieldType`，经 `onUpdate(nextType)` 提交。完整示例见 playground 的 `PillTypeSelector.vue`。
-
-强制全局类型选择器：
-
-```ts
-const editorUiSchema = {
-  "ui:renderer": "pillType",
-  "ui:options": { dense: true },
-};
-```
+组件实现 [`TypeSelectorContext`](../packages/ui-schema/src/types.ts)：用 `options` 渲染可选 `EditorFieldType`，经 `onUpdate(nextType)` 提交。完整示例见 playground 的 `PillTypeSelector.vue`。注册更高 rank 的 `typeSelector` entry 即可全局覆盖默认下拉。
 
 ### 4.4 自定义 `oneOfInput`（原子批量更新）
 
@@ -252,42 +234,23 @@ Choice / 字典导入应**整表**调用 `onUpdate(nextOptions)`，一次 `store
 defineRendererEntry({
   name: "dictOneOf",
   renderer: markRaw(DictOneOfImporter),
-  // 仅当 ui:options 带 preset 时匹配
-  tester: rankWith(5, isSlot("oneOfInput"), optionIs("preset")),
+  tester: rankWith(5, isSlot("oneOfInput")),
   defaultOptions: { preset: "countries" },
 });
 ```
 
-路径绑定示例（用 `ui:options` 触发 tester；**不要**对仅服务单一 slot 的 entry 写路径级 `ui:renderer`，否则会忽略 tester，把同一路径上的 `typeSelector` 等也强行换成该组件）：
+组件自行维护预设选择等状态；`defaultOptions` 仅作初始提示。**不要**再写路径级 `ui:renderer` / `ui:options`——组件已不再接受 `editorUiSchema`。
 
-```ts
-const editorUiSchema = {
-  country: {
-    "ui:options": { preset: "countries" },
-  },
-};
-```
+### 4.5 （已移除）路径 `EditorUiSchema`
 
-### 4.5 `EditorUiSchema` 指令（现行）
-
-| 指令 | 作用 |
-| --- | --- |
-| `ui:renderer` | 按 entry `name` 强制选用 |
-| `ui:options` | 传给组件（宿主配置；库不校验 propsSchema） |
-| `ui:readonly` / `ui:placeholder` / `ui:classNames` | 路径 UX |
-| `ui:globalOptions` | 全局选项 |
-| `ui:hidePropertyMeta` | 隐藏内置 title/description 控件 |
-| `"*"` | 通配子路径 |
-
-**不再支持：** `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`。
+`JsonSchemaEditor` / `SchemaVisualEditor` **不再**暴露 `:editor-ui-schema`。历史上的 `ui:renderer` / `ui:options` / `ui:readonly` 等路径指令与 `ui:keyWidget` 等命名槽位指令均已删除。路径细分请用 tester（如 `pathEndsWith("country")`）。
 
 ### 4.6 推荐用法（本仓唯一主路径）
 
 1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store）。
-2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发 `EditorRenderContext`（`modelValue`、`onUpdate`、`uiOptions`、slot 元数据）。
-3. 需要路径级提示时，可传精简的 `editorUiSchema`（如某字段的 `ui:options` / `ui:renderer`）——这是**宿主写入的配置**。
+2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发上下文，并将 entry `defaultOptions` 并入组件 `uiOptions`。
 
-本仓库**已移除** `UiSchemaEditor` / entry `propsSchema` / docgen extractors 元编辑管线。Form UI Schema 与表单控件映射若需要，后续另开 apps/ 或独立仓，勿与核心 Schema 编辑混为一谈。见 [`architecture.md` §3](./architecture.md)。
+本仓库**已移除**路径 `editorUiSchema`、`UiSchemaEditor` / entry `propsSchema` / docgen extractors 元编辑管线。Form UI Schema 与表单控件映射若需要，后续另开 apps/ 或独立仓，勿与核心 Schema 编辑混为一谈。见 [`architecture.md` §3](./architecture.md)。
 
 ---
 

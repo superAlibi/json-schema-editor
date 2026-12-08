@@ -28,7 +28,7 @@ export interface CreateRendererRegistryOptions<TComponent = unknown> {
 
 /**
  * Mutable registry over an ordered renderer list.
- * Selection is always via {@link dispatchRenderer} (tester + rank / ui:renderer).
+ * Selection is always via {@link dispatchRenderer} (tester + rank).
  */
 export function createRendererRegistry<TComponent = unknown>(
   options: CreateRendererRegistryOptions<TComponent> = {},

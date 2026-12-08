@@ -15,7 +15,6 @@ import type { KeyInputMetaPatch } from "@jse/ui-schema";
 import { ChevronDown, ChevronRight, Trash2 } from "lucide-vue-next";
 import { computed, ref, useId, watch } from "vue";
 import {
-  resolvePathUiSchema,
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "../../composables/useEditorRenderers.ts";
@@ -80,11 +79,7 @@ watch(
 
 const currentPath = computed(() => [...props.path, props.name]);
 
-const pathUiSchema = computed(() => resolvePathUiSchema(registry.value, currentPath.value));
-const effectiveReadOnly = computed(() =>
-  Boolean(props.readOnly || pathUiSchema.value["ui:readonly"]),
-);
-const uiClassNames = computed(() => pathUiSchema.value["ui:classNames"]);
+const effectiveReadOnly = computed(() => Boolean(props.readOnly));
 const hidePropertyMeta = computed(() => shouldHidePropertyMeta(registry.value, currentPath.value));
 
 const siblingKeys = computed(() =>
@@ -232,7 +227,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
       mergeThemeClass(
         'jse-property-card',
         expanded ? theme.rowExpanded : undefined,
-        mergeThemeClass(theme.row ?? '', uiClassNames),
+        mergeThemeClass(theme.row ?? ''),
       )
     "
     :style="{ marginLeft: depth > 0 ? '0.25rem' : '0' }"

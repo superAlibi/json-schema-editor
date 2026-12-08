@@ -1,5 +1,4 @@
 import type { JSONSchema } from "@jse/core";
-import type { EditorUiSchema } from "@jse/ui-schema";
 
 /** Sample: pure business data schema (no Form UI noise). */
 export const initialDataSchema: JSONSchema = {
@@ -51,20 +50,4 @@ export const initialDataSchema: JSONSchema = {
     },
   },
   required: ["userId", "country"],
-};
-
-/**
- * Host-written path UI hints for the schema editor (not a Form UI Schema product).
- * Slot-specific oneOf importers MUST NOT use path-level `ui:renderer` — that force
- * ignores testers and also replaces typeSelector/keyInput/etc. at the same path.
- * Match via tester (`isSlot("oneOfInput")` + `optionIs("preset")`) and ui:options only.
- */
-export const initialUiSchema: EditorUiSchema = {
-  "ui:options": { catalogGroup: "user", allowCustom: true },
-  country: {
-    "ui:options": { preset: "countries" },
-  },
-  role: {
-    "ui:options": { preset: "roles" },
-  },
 };
