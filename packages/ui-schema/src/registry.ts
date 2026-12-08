@@ -1,178 +1,171 @@
-import { type ObjectJSONSchema, type SchemaValidator, validateJson } from "@jse/core";
-import { resolveComponentPropsSchema } from "./decompiler.js";
+import {
+  createAjvValidator,
+  type ObjectJSONSchema,
+  type SchemaValidator,
+  type ValidationResult,
+} from "@jse/core";
+import { resolveComponentPropsSchema } from "./decompiler.ts";
+import { dispatchRenderer } from "./dispatch.ts";
 import type {
-  ComponentDefinition,
-  ComponentKind,
-  ComponentManifestItem,
-  EditorRegistry,
+  EditorRenderContext,
+  EditorRendererEntry,
+  EditorSlot,
   EditorUiSchema,
   PropsSchemaExtractor,
+  RendererManifestItem,
   UiSchemaValidationIssue,
-} from "./types.js";
-import { decompileUiSchemaToEntries } from "./uiSchema.js";
+} from "./types.ts";
+import { decompileUiSchemaToEntries } from "./uiSchema.ts";
 
-export interface ComponentRegistry<TComponent = unknown> {
-  register(definition: ComponentDefinition<TComponent>): void;
-  unregister(name: string): boolean;
-  get(name: string): ComponentDefinition<TComponent> | undefined;
-  list(kind?: ComponentKind): ComponentDefinition<TComponent>[];
-  listBySlot(slot: string): ComponentDefinition<TComponent>[];
-  /** Dynamically update a component's `propsSchema` (supports live meta-editing closed loop). */
+export interface RendererRegistry<TComponent = unknown> {
+  /** Replace the full ordered entry list. */
+  setEntries(entries: readonly EditorRendererEntry<TComponent>[]): void;
+  /** Append entries (later entries win on equal rank / duplicate names for get). */
+  register(...entries: EditorRendererEntry<TComponent>[]): void;
+  list(): EditorRendererEntry<TComponent>[];
+  listBySlot(slot: EditorSlot): EditorRendererEntry<TComponent>[];
+  get(name: string): EditorRendererEntry<TComponent> | undefined;
   updatePropsSchema(name: string, propsSchema: ObjectJSONSchema): boolean;
-  /** Compile registered components into the runtime `EditorRegistry` consumed by view packages. */
-  toEditorRegistry(): EditorRegistry<TComponent>;
-  /** Decompile registry into a pure-JSON manifest (safe to serialize, transmit, or inspect). */
-  decompileToManifest(): ComponentManifestItem[];
-  /** Validate a single widget's `ui:options` payload against its declared/extracted `propsSchema`. */
+  dispatch(ctx: EditorRenderContext): EditorRendererEntry<TComponent> | undefined;
+  /** Flat JSON-safe manifest (no component references). */
+  decompileToManifest(): RendererManifestItem[];
   validateOptions(
-    componentName: string,
+    name: string,
     options: Record<string, unknown> | undefined,
     validator?: SchemaValidator,
-  ): ReturnType<typeof validateJson>;
-  /** Validate every widget binding inside an `EditorUiSchema` against its component's `propsSchema`. */
+  ): ValidationResult;
   validateUiSchema(
-    uiSchema: EditorUiSchema<TComponent>,
+    uiSchema: EditorUiSchema,
     validator?: SchemaValidator,
   ): UiSchemaValidationIssue[];
 }
 
-export function defineComponentDefinition<TComponent = unknown>(
-  definition: ComponentDefinition<TComponent>,
-): ComponentDefinition<TComponent> {
-  return definition;
+export function defineRendererEntry<TComponent = unknown>(
+  entry: EditorRendererEntry<TComponent>,
+): EditorRendererEntry<TComponent> {
+  return entry;
 }
 
-export interface CreateComponentRegistryOptions<TComponent = unknown> {
-  initial?: ComponentDefinition<TComponent>[];
+export interface CreateRendererRegistryOptions<TComponent = unknown> {
+  initial?: EditorRendererEntry<TComponent>[];
   extractor?: PropsSchemaExtractor<TComponent>;
 }
 
 /**
- * Component-as-Function Meta-Registry.
- * Every registered component is treated as a typed function whose input signature is
- * described by a JSON Schema (`propsSchema`), enabling self-describing UI Definition
- * editing, validation, and decompilation without coupling to any UI framework.
+ * Mutable registry over an ordered renderer list.
+ * Selection is always via {@link dispatchRenderer} (tester + rank / ui:renderer).
  */
-export function createComponentRegistry<TComponent = unknown>(
-  options: CreateComponentRegistryOptions<TComponent> = {},
-): ComponentRegistry<TComponent> {
-  const definitions = new Map<string, ComponentDefinition<TComponent>>();
+export function createRendererRegistry<TComponent = unknown>(
+  options: CreateRendererRegistryOptions<TComponent> = {},
+): RendererRegistry<TComponent> {
+  let entries: EditorRendererEntry<TComponent>[] = [...(options.initial ?? [])];
   const extractor = options.extractor;
 
-  const getEffectivePropsSchema = (def: ComponentDefinition<TComponent>): ObjectJSONSchema =>
-    resolveComponentPropsSchema(def, extractor).schema;
-
-  for (const def of options.initial ?? []) {
-    definitions.set(def.name, { ...def });
-  }
+  const getEffectivePropsSchema = (entry: EditorRendererEntry<TComponent>): ObjectJSONSchema =>
+    resolveComponentPropsSchema(
+      {
+        name: entry.name,
+        propsSchema: entry.propsSchema,
+        component: entry.renderer,
+      },
+      extractor,
+    ).schema;
 
   return {
-    register(definition) {
-      definitions.set(definition.name, { ...definition });
+    setEntries(next) {
+      entries = [...next];
     },
 
-    unregister(name) {
-      return definitions.delete(name);
+    register(...next) {
+      entries.push(...next);
     },
 
-    get(name) {
-      return definitions.get(name);
-    },
-
-    list(kind) {
-      const all = Array.from(definitions.values());
-      return kind ? all.filter((item) => item.kind === kind) : all;
+    list() {
+      return [...entries];
     },
 
     listBySlot(slot) {
-      return Array.from(definitions.values()).filter((item) => item.slot === slot);
+      // Approximate: entries whose tester accepts a minimal context for that slot.
+      return entries.filter((entry) => {
+        const rank = entry.tester({
+          slot,
+          path: [],
+          schema: { type: "object" },
+        });
+        return rank >= 0;
+      });
+    },
+
+    get(name) {
+      for (let index = entries.length - 1; index >= 0; index -= 1) {
+        const entry = entries[index];
+        if (entry?.name === name) return entry;
+      }
+      return undefined;
     },
 
     updatePropsSchema(name, propsSchema) {
-      const existing = definitions.get(name);
-      if (!existing) return false;
-      definitions.set(name, {
-        ...existing,
+      const index = entries.findIndex((entry) => entry.name === name);
+      if (index < 0) return false;
+      const current = entries[index];
+      if (!current) return false;
+      entries[index] = {
+        ...current,
         propsSchema: structuredClone(propsSchema),
-      });
+      };
       return true;
     },
 
-    toEditorRegistry() {
-      const widgets: Record<string, TComponent> = {};
-      const fields: Record<string, TComponent> = {};
-      const templates: Record<string, TComponent> = {};
-
-      for (const def of definitions.values()) {
-        if (def.kind === "widget") {
-          widgets[def.name] = def.component;
-        } else if (def.kind === "field") {
-          fields[def.name] = def.component;
-        } else if (def.kind === "template") {
-          templates[def.name] = def.component;
-        }
-      }
-
-      return { widgets, fields, templates };
+    dispatch(ctx) {
+      return dispatchRenderer(entries, ctx);
     },
 
     decompileToManifest() {
-      return Array.from(definitions.values()).map((def) => ({
-        name: def.name,
-        kind: def.kind,
-        ...(def.slot ? { slot: def.slot } : {}),
-        ...(def.title ? { title: def.title } : {}),
-        ...(def.description ? { description: def.description } : {}),
-        propsSchema: getEffectivePropsSchema(def),
-        ...(def.defaultOptions ? { defaultOptions: structuredClone(def.defaultOptions) } : {}),
+      return entries.map((entry) => ({
+        name: entry.name,
+        title: entry.title,
+        description: entry.description,
+        propsSchema: getEffectivePropsSchema(entry),
+        ...(entry.defaultOptions
+          ? { defaultOptions: structuredClone(entry.defaultOptions) }
+          : {}),
       }));
     },
 
-    validateOptions(componentName, rawOptions, validator) {
-      const def = definitions.get(componentName);
-      if (!def) {
-        return {
-          valid: false,
-          errors: [
-            {
-              path: "/",
-              message: `Component "${componentName}" is not registered.`,
-            },
-          ],
-        };
+    validateOptions(name, options, validator) {
+      const entry = this.get(name);
+      if (!entry) {
+        return { valid: false, errors: [{ path: "/", message: `Unknown renderer: ${name}` }] };
       }
-      const schema = getEffectivePropsSchema(def);
-      const payload = { ...(def.defaultOptions ?? {}), ...(rawOptions ?? {}) };
-      const serialized = JSON.stringify(payload, null, 2);
-      return validator ? validator.validate(serialized, schema) : validateJson(serialized, schema);
+      const active = validator ?? createAjvValidator();
+      return active.validate(JSON.stringify(options ?? {}), getEffectivePropsSchema(entry));
     },
 
     validateUiSchema(uiSchema, validator) {
       const issues: UiSchemaValidationIssue[] = [];
-      const entries = decompileUiSchemaToEntries(uiSchema);
-
-      for (const entry of entries) {
-        const refs = [
-          entry.directives["ui:keyWidget"],
-          entry.directives["ui:titleWidget"],
-          entry.directives["ui:oneOfWidget"],
-          entry.directives["ui:typeWidget"],
-        ];
-
-        for (const ref of refs) {
-          if (typeof ref !== "string") continue;
-          const result = this.validateOptions(ref, entry.directives["ui:options"], validator);
-          if (!result.valid) {
-            issues.push({
-              path: entry.path,
-              widgetName: ref,
-              result,
-            });
-          }
+      for (const { path, directives } of decompileUiSchemaToEntries(uiSchema)) {
+        const rendererName = directives["ui:renderer"];
+        if (typeof rendererName !== "string" || !rendererName) continue;
+        const entry = this.get(rendererName);
+        if (!entry) {
+          issues.push({
+            path,
+            widgetName: rendererName,
+            result: {
+              valid: false,
+              errors: [{ path: "/", message: `Unknown renderer: ${rendererName}` }],
+            },
+          });
+          continue;
+        }
+        if (!entry.propsSchema && !extractor) continue;
+        const result = this.validateOptions(rendererName, directives["ui:options"], validator);
+        if (!result.valid) {
+          issues.push({ path, widgetName: rendererName, result });
         }
       }
-
       return issues;
     },
   };
 }
+

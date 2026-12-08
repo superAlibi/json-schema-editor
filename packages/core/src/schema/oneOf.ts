@@ -64,15 +64,20 @@ export function isCombinatorKind(type: EditorFieldType): type is CombinatorKind 
   return type === "oneOf" || type === "anyOf" || type === "allOf";
 }
 
+export function isRefSchema(schema: JSONSchema): boolean {
+  return isObjectSchema(schema) && typeof schema.$ref === "string";
+}
+
 /**
  * Determine the visual editor field type for a schema node.
  *
- * Priority (jsonjoy-aligned for combinators):
+ * Priority (jsonjoy-aligned for combinators / $ref):
  * 1. anyOf → "anyOf"
  * 2. allOf → "allOf"
  * 3. oneOf of const branches (or legacy `enum`) → "enum" when `enableEnumType`
  * 4. other oneOf → "oneOf" (true combinator)
- * 5. otherwise `type`
+ * 5. `$ref` → "ref"
+ * 6. otherwise `type`
  */
 export function deriveEditorFieldType(schema: JSONSchema, enableEnumType = true): EditorFieldType {
   if (!isObjectSchema(schema)) return "object";
@@ -99,6 +104,8 @@ export function deriveEditorFieldType(schema: JSONSchema, enableEnumType = true)
   if (isOneOfSchema(schema) && !choiceOneOf) {
     return "oneOf";
   }
+
+  if (isRefSchema(schema)) return "ref";
 
   return (rawType ?? "object") as SchemaType;
 }
@@ -203,6 +210,7 @@ function stripCombinatorsAndType(
  * Convert an existing property schema when the user changes its type via TypeDropdown.
  * - `"enum"` always writes labeled `oneOf` (never the `enum` keyword).
  * - `"oneOf"|"anyOf"|"allOf"` write jsonjoy-style combinator defaults.
+ * - `"ref"` writes `{ $ref }` (preserving prior `$ref` when present).
  */
 export function convertFieldType(
   currentSchema: JSONSchema | undefined,
@@ -237,6 +245,14 @@ export function convertFieldType(
     const base = DEFAULT_COMBINATOR_SCHEMAS[nextType];
     return {
       ...base,
+      ...(description ? { description } : {}),
+    };
+  }
+
+  if (nextType === "ref") {
+    const prevRef = prevObj && typeof prevObj.$ref === "string" ? prevObj.$ref : "";
+    return {
+      $ref: prevRef,
       ...(description ? { description } : {}),
     };
   }

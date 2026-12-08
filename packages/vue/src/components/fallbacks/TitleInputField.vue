@@ -1,18 +1,27 @@
 <script setup lang="ts">
+import type { JSONSchema } from "@jse/core";
 import type { TitleInputContext } from "@jse/ui-schema";
-import { computed, defineComponent } from "vue";
+import { computed } from "vue";
 import {
+  dispatchAtPath,
   resolvePathUiSchema,
-  resolveTitleWidget,
-  useEditorComponents,
-} from "../../composables/useEditorComponents.ts";
-import DefaultTitleInput from "./DefaultTitleInput.vue";
+  useEditorRenderers,
+} from "../../composables/useEditorRenderers.ts";
 
-const props = defineProps<TitleInputContext>();
-const registry = useEditorComponents();
+const props = defineProps<TitleInputContext & { schema?: JSONSchema }>();
+const registry = useEditorRenderers();
 
 const uiNode = computed(() => resolvePathUiSchema(registry.value, props.path));
-const resolvedWidget = computed(() => resolveTitleWidget(registry.value, props.path));
+const entry = computed(() =>
+  dispatchAtPath(registry.value, {
+    slot: "titleInput",
+    path: props.path,
+    schema: props.schema ?? { type: "object" },
+    mode: props.mode,
+    uiNode: uiNode.value,
+  }),
+);
+
 const effectiveDisabled = computed(() => Boolean(props.disabled || uiNode.value["ui:readonly"]));
 const effectivePlaceholder = computed(() => uiNode.value["ui:placeholder"] ?? props.placeholder);
 const effectiveUiOptions = computed(() =>
@@ -20,43 +29,12 @@ const effectiveUiOptions = computed(() =>
     ? { ...(uiNode.value["ui:options"] ?? {}), ...(props.uiOptions ?? {}) }
     : undefined,
 );
-
-const SlotRenderer = defineComponent({
-  name: "TitleInputSlotRenderer",
-  setup() {
-    return () => {
-      const slot = registry.value.titleInputSlot;
-      if (slot) {
-        return slot({
-          ...props,
-          disabled: effectiveDisabled.value,
-          placeholder: effectivePlaceholder.value,
-          uiOptions: effectiveUiOptions.value,
-        });
-      }
-      return null;
-    };
-  },
-});
 </script>
 
 <template>
-  <SlotRenderer v-if="registry.titleInputSlot" />
   <component
-    v-else-if="resolvedWidget"
-    :is="resolvedWidget"
-    :model-value="modelValue"
-    :path="path"
-    :mode="mode"
-    :disabled="effectiveDisabled"
-    :placeholder="effectivePlaceholder"
-    :ui-options="effectiveUiOptions"
-    :on-update="onUpdate"
-    :on-commit="onCommit"
-    :on-cancel="onCancel"
-  />
-  <DefaultTitleInput
-    v-else
+    v-if="entry"
+    :is="entry.renderer"
     :model-value="modelValue"
     :path="path"
     :mode="mode"

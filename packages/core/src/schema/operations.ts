@@ -165,6 +165,7 @@ export function createFieldSchema(field: NewField): ObjectJSONSchema {
     additionalProperties,
     oneOfOptions,
     oneOfValueType,
+    ref,
   } = field;
   const meta = {
     ...(title ? { title } : {}),
@@ -202,6 +203,13 @@ export function createFieldSchema(field: NewField): ObjectJSONSchema {
         : { [type]: [{ type: "string" as const }, { type: "number" as const }] };
     return {
       ...defaults,
+      ...meta,
+    };
+  }
+
+  if (type === "ref") {
+    return {
+      $ref: ref ?? "",
       ...meta,
     };
   }

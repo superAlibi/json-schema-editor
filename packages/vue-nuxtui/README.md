@@ -1,0 +1,42 @@
+# `@jse/vue-nuxtui`
+
+Nuxt UI-styled **custom** `keyInput` / `titleInput` renderers for `@jse/vue` (tester rank 2).
+
+Inspired by [Nuxt UI](https://ui.nuxt.com/) `UInput` (outline ring, emerald `#00DC82`) — without requiring Nuxt or `@nuxt/ui`.
+
+## Install
+
+```bash
+pnpm add @jse/vue-nuxtui
+```
+
+## Usage
+
+```vue
+<script setup lang="ts">
+import { JsonSchemaEditor } from "@jse/vue";
+import { nuxtUiEditorTheme } from "@jse/vue-nuxtui";
+import "@jse/vue/styles.css";
+import "@jse/vue-nuxtui/styles.css";
+</script>
+
+<template>
+  <div class="jse-nuxtui">
+    <JsonSchemaEditor :theme-preset="nuxtUiEditorTheme" />
+  </div>
+</template>
+```
+
+Or merge renderers only:
+
+```ts
+import { createNuxtUiRenderers } from "@jse/vue-nuxtui";
+
+const renderers = createNuxtUiRenderers();
+// <JsonSchemaEditor :renderers="renderers" />
+```
+
+| Slot | Default (`@jse/vue`) | Custom (`@jse/vue-nuxtui`) |
+| --- | --- | --- |
+| `keyInput` | `DefaultKeyInput` | `NuxtUiKeyInput` |
+| `titleInput` | `DefaultTitleInput` | `NuxtUiTitleInput` |

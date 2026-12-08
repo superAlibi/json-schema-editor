@@ -7,7 +7,15 @@ import type {
   ValidationResult,
 } from "@jse/core";
 
-/** Framework-agnostic context passed to property-key input widgets. */
+/** Patch payload for schema.title / schema.description owned by a key renderer. */
+export interface KeyInputMetaPatch {
+  /** Pass `""` to clear. Omit to leave unchanged. */
+  title?: string;
+  /** Pass `""` to clear. Omit to leave unchanged. */
+  description?: string;
+}
+
+/** Framework-agnostic context passed to property-key input renderers. */
 export interface KeyInputContext {
   modelValue: string;
   path: string[];
@@ -16,12 +24,15 @@ export interface KeyInputContext {
   disabled?: boolean;
   placeholder?: string;
   uiOptions?: Record<string, unknown>;
+  title?: string;
+  description?: string;
   onUpdate: (newKey: string) => void;
+  onUpdateMeta?: (meta: KeyInputMetaPatch) => void;
   onCommit?: () => void;
   onCancel?: () => void;
 }
 
-/** Framework-agnostic context passed to schema.title input widgets. */
+/** Framework-agnostic context passed to schema.title input renderers. */
 export interface TitleInputContext {
   modelValue: string;
   path: string[];
@@ -34,7 +45,7 @@ export interface TitleInputContext {
   onCancel?: () => void;
 }
 
-/** Framework-agnostic context passed to oneOf choice / dictionary importer widgets. */
+/** Framework-agnostic context passed to oneOf choice / dictionary importer renderers. */
 export interface OneOfInputContext {
   options: OneOfOption[];
   valueType: OneOfValueType;
@@ -42,14 +53,10 @@ export interface OneOfInputContext {
   schema: JSONSchema;
   readOnly?: boolean;
   uiOptions?: Record<string, unknown>;
-  /**
-   * Replace the entire labeled `oneOf` branch list in a single atomic store commit.
-   * Pass `undefined` to clear choices, or `[]` in dedicated oneOf mode.
-   */
   onUpdate: (nextOptions: OneOfOption[] | undefined) => void;
 }
 
-/** Framework-agnostic context passed to field type selector widgets. */
+/** Framework-agnostic context passed to field type selector renderers. */
 export interface TypeSelectorContext {
   modelValue: EditorFieldType;
   options: EditorFieldType[];
@@ -75,98 +82,84 @@ export interface EditorThemeClasses {
   dialog?: string;
 }
 
-/** RJSF-inspired path-level UI directives for the schema editor. */
-export interface EditorUiSchemaNode<TComponent = unknown> {
-  "ui:keyWidget"?: string | TComponent;
-  "ui:titleWidget"?: string | TComponent;
-  "ui:oneOfWidget"?: string | TComponent;
-  "ui:typeWidget"?: string | TComponent;
+/** Editor concern used for tester matching (JSON Forms–style). */
+export type EditorSlot =
+  | "keyInput"
+  | "titleInput"
+  | "oneOfInput"
+  | "typeSelector"
+  | "field";
+
+/** Context passed to testers and dispatch. */
+export interface EditorRenderContext {
+  slot: EditorSlot;
+  path: string[];
+  schema: JSONSchema;
+  fieldType?: EditorFieldType;
+  uiNode?: EditorUiSchemaNode;
+  mode?: "create" | "rename" | "edit";
+}
+
+/** `(ctx) => rank`; use `NOT_APPLICABLE` (-1) when the renderer cannot handle `ctx`. */
+export type RankedTester = (ctx: EditorRenderContext) => number;
+
+/**
+ * Single registration unit (JSON Forms renderer entry + optional propsSchema).
+ */
+export interface EditorRendererEntry<TComponent = unknown> {
+  name: string;
+  renderer: TComponent;
+  tester: RankedTester;
+  title?: string;
+  description?: string;
+  /** JSON Schema describing configurable `ui:options`. */
+  propsSchema?: ObjectJSONSchema;
+  defaultOptions?: Record<string, unknown>;
+}
+
+/** Path-level UI directives for the schema editor. */
+export interface EditorUiSchemaNode {
+  /** Force a registered renderer by `name`. */
+  "ui:renderer"?: string;
   "ui:readonly"?: boolean;
   "ui:placeholder"?: string;
   "ui:classNames"?: string;
   "ui:options"?: Record<string, unknown>;
   "ui:globalOptions"?: Record<string, unknown>;
+  /**
+   * When true, hide built-in title/description controls for this path.
+   * Custom key renderers should write them via `KeyInputContext.onUpdateMeta`.
+   */
+  "ui:hidePropertyMeta"?: boolean;
 }
 
 /** Recursive path-keyed UI definition decoupled from JSON Schema data structure. */
-export type EditorUiSchema<TComponent = unknown> = EditorUiSchemaNode<TComponent> & {
-  "*"?: EditorUiSchema<TComponent>;
+export type EditorUiSchema = EditorUiSchemaNode & {
+  "*"?: EditorUiSchema;
   [propertyName: string]:
-    | EditorUiSchema<TComponent>
-    | EditorUiSchemaNode<TComponent>[keyof EditorUiSchemaNode<TComponent>]
+    | EditorUiSchema
+    | EditorUiSchemaNode[keyof EditorUiSchemaNode]
     | undefined;
 };
 
-export interface EditorWidgets<TComponent = unknown> {
-  keyInput?: TComponent;
-  titleInput?: TComponent;
-  oneOfInput?: TComponent;
-  typeSelector?: TComponent;
-  [widgetName: string]: TComponent | undefined;
-}
-
-export interface EditorTemplates<TComponent = unknown> {
-  propertyRow?: TComponent;
-  fieldList?: TComponent;
-  [templateName: string]: TComponent | undefined;
-}
-
-export interface EditorFields<TComponent = unknown> {
-  string?: TComponent;
-  number?: TComponent;
-  integer?: TComponent;
-  boolean?: TComponent;
-  enum?: TComponent;
-  oneOf?: TComponent;
-  anyOf?: TComponent;
-  allOf?: TComponent;
-  object?: TComponent;
-  array?: TComponent;
-  [fieldName: string]: TComponent | undefined;
-}
-
-/** Unified RJSF-style component registry shared across Vue, React, and Solid. */
-export interface EditorRegistry<TComponent = unknown> {
-  widgets?: EditorWidgets<TComponent>;
-  templates?: EditorTemplates<TComponent>;
-  fields?: EditorFields<TComponent>;
-}
-
-/** Composable theme pack bundling tokens, slot classes, and optional registry overrides. */
+/** Theme pack: tokens + classes + ordered renderer contributions. */
 export interface EditorThemePreset<TComponent = unknown> {
   name?: string;
   tokens?: Record<string, string>;
   classes?: EditorThemeClasses;
-  registry?: EditorRegistry<TComponent>;
+  renderers?: EditorRendererEntry<TComponent>[];
 }
 
-export type ComponentKind = "widget" | "field" | "template";
-
-/**
- * Component-as-Function registration entry.
- * Every registered UI component declares an explicit `propsSchema` (JSON Schema) describing
- * the `ui:options` / configuration parameters it accepts.
- */
-export interface ComponentDefinition<TComponent = unknown> {
+/** Anything that can resolve a propsSchema (explicit or via extractor). */
+export interface PropsSchemaSource<TComponent = unknown> {
   name: string;
-  kind: ComponentKind;
-  /** Target extension slot (e.g. `"keyInput"`, `"titleInput"`, `"oneOfInput"`, `"typeSelector"`). */
-  slot?: string;
-  title?: string;
-  description?: string;
-  /** Explicit JSON Schema describing the component's configurable options (`ui:options`). */
   propsSchema?: ObjectJSONSchema;
-  /** Default `ui:options` matching `propsSchema`. */
-  defaultOptions?: Record<string, unknown>;
-  /** Framework-specific component implementation. */
   component: TComponent;
 }
 
-/** Pure-JSON serializable manifest entry emitted by `decompileToManifest()` (no component functions). */
-export interface ComponentManifestItem {
+/** Pure-JSON serializable manifest entry (no component functions). */
+export interface RendererManifestItem {
   name: string;
-  kind: ComponentKind;
-  slot?: string;
   title?: string;
   description?: string;
   propsSchema: ObjectJSONSchema;
@@ -174,9 +167,9 @@ export interface ComponentManifestItem {
 }
 
 /** Flattened editable row produced by `decompileUiSchemaToEntries()`. */
-export interface UiSchemaEntry<TComponent = unknown> {
+export interface UiSchemaEntry {
   path: string[];
-  directives: EditorUiSchemaNode<TComponent>;
+  directives: EditorUiSchemaNode;
 }
 
 /** Diagnostic emitted when static/runtime extraction encounters non-JSON-Schema types. */
@@ -198,16 +191,11 @@ export interface PropsSchemaExtractionResult {
   diagnostics: PropsSchemaDiagnostic[];
 }
 
-/**
- * Normalized docgen descriptor independent of any specific docgen tool
- * (`vue-component-meta`, `vue-docgen-api`, `react-docgen`, `react-docgen-typescript`, or runtime).
- */
 export interface DocgenPropDescriptor {
   name: string;
   description?: string;
   required?: boolean;
   defaultValue?: unknown;
-  /** Normalized kind inferred by the framework extractor. */
   kind:
     | "string"
     | "number"
@@ -220,24 +208,14 @@ export interface DocgenPropDescriptor {
     | "function"
     | "slot"
     | "unknown";
-  /** Concrete literal values when `kind === "oneOf"`. */
   oneOfValues?: unknown[];
-  /** Element descriptor when `kind === "array"`. */
   items?: Omit<DocgenPropDescriptor, "name">;
-  /** Member descriptors when `kind === "union"`. */
   unionMembers?: Array<Omit<DocgenPropDescriptor, "name">>;
-  /** Nested properties when `kind === "object"`. */
   properties?: DocgenPropDescriptor[];
-  /** Raw source type string (for diagnostics/descriptions). */
   rawType?: string;
-  /** Skip props marked global or internal (e.g., Vue `$attrs`, `KeyInputContext` callbacks). */
   internal?: boolean;
 }
 
-/**
- * Optional framework-specific decompiler adapter interface.
- * Implement per framework (Vue via `vue-component-meta` / runtime, React via `react-docgen-typescript`, etc.).
- */
 export interface PropsSchemaExtractor<TComponent = unknown> {
   readonly framework: string;
   extractPropsSchema(component: TComponent): PropsSchemaExtractionResult | null;

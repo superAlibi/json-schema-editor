@@ -53,6 +53,8 @@ export interface Translation {
   fieldTypeAnyOfDescription: string;
   fieldTypeAllOfLabel: string;
   fieldTypeAllOfDescription: string;
+  fieldTypeRefLabel: string;
+  fieldTypeRefDescription: string;
 
   propertyDescriptionPlaceholder: string;
   propertyDescriptionButton: string;
@@ -64,6 +66,7 @@ export interface Translation {
 
   schemaEditorTitle: string;
   schemaEditorToggleFullscreen: string;
+  schemaEditorResizePanels: string;
   schemaEditorEditModeVisual: string;
   schemaEditorEditModeJson: string;
   schemaEditorLoading: string;
@@ -176,6 +179,10 @@ export interface Translation {
   schemaTypeOneOf: string;
   schemaTypeAnyOf: string;
   schemaTypeAllOf: string;
+  schemaTypeRef: string;
+
+  refTargetLabel: string;
+  refTargetPlaceholder: string;
 
   inferrerTitle: string;
   inferrerDescription: string;

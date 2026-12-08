@@ -4,21 +4,36 @@ Vue 3 visual JSON Schema editor built on `@jse/core` + `@jse/ui-schema`.
 
 ## Defaults
 
-- Primitives: `JseInput`, `JseButton`, … (`--jse-*` tokens). Property row: inline **key** + **title** (jsonschema-builder-vue style).
-- Fallbacks: `DefaultKeyInput`, `DefaultTitleInput`, `DefaultOneOfInput`, `TypeDropdown`.
-- Dual-mode routing in `TypeEditor`: UI `enum` → `OneOfEditor`; UI `oneOf`/`anyOf`/`allOf` → `CombinatorEditor`.
-- Prop `:enable-enum-type` (default `true`) hides product Choice without removing combinators.
+- Primitives: `JseInput`, `JseButton`, … (`--jse-*` tokens). Property row: inline **key** + **title**.
+- Default renderers (rank 1): `DefaultKeyInput`, `DefaultTitleInput`, `DefaultOneOfInput`, `TypeDropdown`, type field editors.
+- Dual-mode routing in `TypeEditor`: UI `enum` → `OneOfEditor`; UI `oneOf`/`anyOf`/`allOf` → `CombinatorEditor`; `"ref"` → `RefEditor`.
+- `:enable-enum-type` (default `true`); `:disabled-field-types` opt-out list.
 
-## Custom inputs
+## Custom renderers
+
+```ts
+import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import { markRaw } from "vue";
+
+const renderers = [
+  defineRendererEntry({
+    name: "myKey",
+    renderer: markRaw(MyKeyInput),
+    tester: rankWith(5, isSlot("keyInput")),
+  }),
+];
+```
 
 ```vue
 <JsonSchemaEditor
   :schema="schema"
-  :components="{ keyInput, titleInput }"
+  :renderers="renderers"
   @update:schema="schema = $event"
 />
 ```
 
-Or use the shadcn verification pack: [`@jse/vue-shadcn`](../vue-shadcn).
+Or use a theme pack: [`@jse/vue-shadcn`](../vue-shadcn) / [`@jse/vue-nuxtui`](../vue-nuxtui) via `:theme-preset`.
+
+See [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md) and [Spec](../../docs/specs/renderer-registry.md).
 
 Styles: `@jse/vue/styles.css`, `@jse/vue/tokens.css`, `@jse/vue/tailwind.css`.

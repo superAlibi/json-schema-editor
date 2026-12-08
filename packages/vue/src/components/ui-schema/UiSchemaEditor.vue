@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { isObjectSchema, type JSONSchema, type ObjectJSONSchema } from "@jse/core";
 import {
-  type ComponentDefinition,
-  type ComponentRegistry,
   createUiSchemaStore,
+  type EditorRendererEntry,
   type EditorUiSchema,
   type EditorUiSchemaNode,
+  type RendererRegistry,
   resolveComponentPropsSchema,
 } from "@jse/ui-schema";
 import { type Component, computed, ref, watch } from "vue";
@@ -17,24 +17,20 @@ import JseSwitch from "../primitives/JseSwitch.vue";
 
 const props = withDefaults(
   defineProps<{
-    /** Read-only data JSON Schema used strictly to discover editable field paths. */
     schema: JSONSchema;
-    /** Current UI definition bound to the data schema by path. */
-    uiSchema: EditorUiSchema<Component>;
-    /** Component-as-Function registry supplying available widgets and their `propsSchema`. */
-    componentRegistry: ComponentRegistry<Component>;
-    /** Optional version counter to trigger reactive refresh when `componentRegistry.updatePropsSchema` mutates in place. */
+    uiSchema: EditorUiSchema;
+    rendererRegistry: RendererRegistry<Component>;
     registryVersion?: number;
   }>(),
   { registryVersion: 0 },
 );
 
 const emit = defineEmits<{
-  "update:uiSchema": [uiSchema: EditorUiSchema<Component>];
+  "update:uiSchema": [uiSchema: EditorUiSchema];
 }>();
 
-const store = createUiSchemaStore<Component>(props.uiSchema);
-const localUiSchema = ref<EditorUiSchema<Component>>(store.getSnapshot());
+const store = createUiSchemaStore(props.uiSchema);
+const localUiSchema = ref<EditorUiSchema>(store.getSnapshot());
 const selectedPathKey = ref<string>("(root)");
 
 watch(
@@ -75,9 +71,7 @@ const availablePaths = computed<Array<{ key: string; path: string[]; label: stri
 
   for (const entry of store.getEntries()) {
     const key = pathToKey(entry.path);
-    if (!collected.has(key)) {
-      collected.set(key, entry.path);
-    }
+    if (!collected.has(key)) collected.set(key, entry.path);
   }
 
   return Array.from(collected.entries()).map(([key, path]) => ({
@@ -89,46 +83,37 @@ const availablePaths = computed<Array<{ key: string; path: string[]; label: stri
 
 const activePath = computed(() => keyToPath(selectedPathKey.value));
 
-const rawDirectives = computed<EditorUiSchemaNode<Component>>(() => {
+const rawDirectives = computed<EditorUiSchemaNode>(() => {
   const match = store.getEntries().find((entry) => pathToKey(entry.path) === selectedPathKey.value);
   return match?.directives ?? {};
 });
 
-const keyWidgets = computed(() => {
+const availableRenderers = computed<EditorRendererEntry<Component>[]>(() => {
   void props.registryVersion;
-  return props.componentRegistry.listBySlot("keyInput");
-});
-const titleWidgets = computed(() => {
-  void props.registryVersion;
-  return props.componentRegistry.listBySlot("titleInput");
-});
-const oneOfWidgets = computed(() => {
-  void props.registryVersion;
-  return props.componentRegistry.listBySlot("oneOfInput");
-});
-const typeWidgets = computed(() => {
-  void props.registryVersion;
-  return props.componentRegistry.listBySlot("typeSelector");
+  return props.rendererRegistry.list();
 });
 
-const activeWidgetName = computed<string | undefined>(() => {
-  const d = rawDirectives.value;
-  if (typeof d["ui:keyWidget"] === "string") return d["ui:keyWidget"];
-  if (typeof d["ui:titleWidget"] === "string") return d["ui:titleWidget"];
-  if (typeof d["ui:oneOfWidget"] === "string") return d["ui:oneOfWidget"];
-  if (typeof d["ui:typeWidget"] === "string") return d["ui:typeWidget"];
-  return undefined;
-});
+const activeRendererName = computed(() =>
+  typeof rawDirectives.value["ui:renderer"] === "string"
+    ? rawDirectives.value["ui:renderer"]
+    : undefined,
+);
 
-const activeComponentDef = computed<ComponentDefinition<Component> | undefined>(() => {
+const activeEntry = computed(() => {
   void props.registryVersion;
-  return activeWidgetName.value ? props.componentRegistry.get(activeWidgetName.value) : undefined;
+  return activeRendererName.value
+    ? props.rendererRegistry.get(activeRendererName.value)
+    : undefined;
 });
 
 const activePropsSchema = computed<ObjectJSONSchema | null>(() => {
   void props.registryVersion;
-  if (!activeComponentDef.value) return null;
-  return resolveComponentPropsSchema(activeComponentDef.value).schema;
+  if (!activeEntry.value) return null;
+  return resolveComponentPropsSchema({
+    name: activeEntry.value.name,
+    propsSchema: activeEntry.value.propsSchema,
+    component: activeEntry.value.renderer,
+  }).schema;
 });
 
 const propsSchemaEntries = computed(() => {
@@ -145,33 +130,30 @@ const propsSchemaEntries = computed(() => {
 });
 
 const currentOptions = computed<Record<string, unknown>>(() => ({
-  ...(activeComponentDef.value?.defaultOptions ?? {}),
+  ...(activeEntry.value?.defaultOptions ?? {}),
   ...(rawDirectives.value["ui:options"] ?? {}),
 }));
 
 const optionValidation = computed(() => {
   void props.registryVersion;
-  if (!activeWidgetName.value) return null;
-  return props.componentRegistry.validateOptions(
-    activeWidgetName.value,
+  if (!activeRendererName.value) return null;
+  return props.rendererRegistry.validateOptions(
+    activeRendererName.value,
     rawDirectives.value["ui:options"],
   );
 });
 
-const updateDirective = <K extends keyof EditorUiSchemaNode<Component>>(
+const updateDirective = <K extends keyof EditorUiSchemaNode>(
   key: K,
-  value: EditorUiSchemaNode<Component>[K] | undefined,
+  value: EditorUiSchemaNode[K] | undefined,
 ) => {
   store.patchAtPath(activePath.value, { [key]: value || undefined });
 };
 
 const updateOption = (optionKey: string, value: unknown) => {
   const next = { ...(rawDirectives.value["ui:options"] ?? {}) };
-  if (value === undefined || value === "") {
-    delete next[optionKey];
-  } else {
-    next[optionKey] = value;
-  }
+  if (value === undefined || value === "") delete next[optionKey];
+  else next[optionKey] = value;
   store.setOptionsAtPath(activePath.value, next);
 };
 
@@ -194,7 +176,7 @@ const clearPathConfig = () => {
 
     <div class="jse-visual-body jse-stack">
       <div class="jse-field">
-        <label class="jse-label">Target Schema Path (read-only binding)</label>
+        <label class="jse-label">Target Schema Path</label>
         <JseSelect
           :model-value="selectedPathKey"
           :options="availablePaths.map((p) => ({ label: p.label, value: p.key }))"
@@ -204,50 +186,17 @@ const clearPathConfig = () => {
 
       <div class="jse-grid-2">
         <div class="jse-field">
-          <label class="jse-label">ui:keyWidget</label>
+          <label class="jse-label">ui:renderer</label>
           <JseSelect
-            :model-value="typeof rawDirectives['ui:keyWidget'] === 'string' ? rawDirectives['ui:keyWidget'] : ''"
+            :model-value="activeRendererName ?? ''"
             :options="[
-              { label: '(default)', value: '' },
-              ...keyWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
+              { label: '(tester dispatch)', value: '' },
+              ...availableRenderers.map((entry) => ({
+                label: entry.title ?? entry.name,
+                value: entry.name,
+              })),
             ]"
-            @update:model-value="updateDirective('ui:keyWidget', $event || undefined)"
-          />
-        </div>
-
-        <div class="jse-field">
-          <label class="jse-label">ui:titleWidget</label>
-          <JseSelect
-            :model-value="typeof rawDirectives['ui:titleWidget'] === 'string' ? rawDirectives['ui:titleWidget'] : ''"
-            :options="[
-              { label: '(default)', value: '' },
-              ...titleWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
-            ]"
-            @update:model-value="updateDirective('ui:titleWidget', $event || undefined)"
-          />
-        </div>
-
-        <div class="jse-field">
-          <label class="jse-label">ui:oneOfWidget</label>
-          <JseSelect
-            :model-value="typeof rawDirectives['ui:oneOfWidget'] === 'string' ? rawDirectives['ui:oneOfWidget'] : ''"
-            :options="[
-              { label: '(default)', value: '' },
-              ...oneOfWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
-            ]"
-            @update:model-value="updateDirective('ui:oneOfWidget', $event || undefined)"
-          />
-        </div>
-
-        <div class="jse-field">
-          <label class="jse-label">ui:typeWidget</label>
-          <JseSelect
-            :model-value="typeof rawDirectives['ui:typeWidget'] === 'string' ? rawDirectives['ui:typeWidget'] : ''"
-            :options="[
-              { label: '(default)', value: '' },
-              ...typeWidgets.map((w) => ({ label: w.title ?? w.name, value: w.name })),
-            ]"
-            @update:model-value="updateDirective('ui:typeWidget', $event || undefined)"
+            @update:model-value="updateDirective('ui:renderer', $event || undefined)"
           />
         </div>
 
@@ -269,70 +218,70 @@ const clearPathConfig = () => {
         <span class="jse-label" style="font-weight: 400;">ui:readonly</span>
       </div>
 
-      <div v-if="activeComponentDef && propsSchemaEntries.length > 0" class="jse-stack jse-section-divider">
+      <div class="jse-row-gap">
+        <JseSwitch
+          :model-value="Boolean(rawDirectives['ui:hidePropertyMeta'])"
+          @update:model-value="updateDirective('ui:hidePropertyMeta', $event || undefined)"
+        />
+        <span class="jse-label" style="font-weight: 400;">ui:hidePropertyMeta</span>
+      </div>
+
+      <div v-if="activeEntry && propsSchemaEntries.length > 0" class="jse-stack jse-section-divider">
         <div class="jse-row-gap" style="justify-content: space-between;">
           <span class="jse-title" style="font-size: 0.875rem;">
-            Widget Options ({{ activeComponentDef.title ?? activeComponentDef.name }} — driven by propsSchema)
+            ui:options for {{ activeEntry.title ?? activeEntry.name }}
           </span>
           <span
             v-if="optionValidation"
             class="jse-badge"
-            :class="optionValidation.valid ? 'jse-badge-string' : 'jse-badge-oneof'"
+            :class="optionValidation.valid ? 'jse-badge-object' : 'jse-badge-danger'"
           >
-            {{ optionValidation.valid ? "Valid ui:options" : "Invalid ui:options" }}
+            {{ optionValidation.valid ? "valid" : "invalid" }}
           </span>
         </div>
 
-        <div class="jse-grid-2">
-          <div v-for="entry in propsSchemaEntries" :key="entry.name" class="jse-field">
-            <label class="jse-label">
-              {{ entry.schema.title ?? entry.name }}
-              <span v-if="entry.required" style="color: var(--jse-danger);">*</span>
-            </label>
-
-            <JseSelect
-              v-if="Array.isArray(entry.schema.oneOf) && entry.schema.oneOf.length > 0"
-              :model-value="String(currentOptions[entry.name] ?? '')"
-              :options="[
-                { label: '(unset)', value: '' },
-                ...entry.schema.oneOf.map((branch) => {
-                  const obj = typeof branch === 'object' && branch !== null ? branch : {};
-                  const value = 'const' in obj ? String((obj as any).const) : String(branch);
-                  const label = (obj as any).title ? String((obj as any).title) : value;
-                  return { label, value };
-                }),
-              ]"
-              @update:model-value="updateOption(entry.name, $event || undefined)"
-            />
-
-            <div v-else-if="entry.schema.type === 'boolean'" class="jse-row-gap">
-              <JseSwitch
-                :model-value="Boolean(currentOptions[entry.name])"
-                @update:model-value="updateOption(entry.name, $event)"
-              />
-              <span class="jse-muted">{{ entry.schema.description ?? entry.name }}</span>
-            </div>
-
-            <JseNumberInput
-              v-else-if="entry.schema.type === 'number' || entry.schema.type === 'integer'"
-              :model-value="typeof currentOptions[entry.name] === 'number' ? (currentOptions[entry.name] as number) : null"
-              :step="entry.schema.type === 'integer' ? 1 : 'any'"
-              @update:model-value="updateOption(entry.name, $event ?? undefined)"
-            />
-
-            <JseInput
-              v-else
-              :model-value="currentOptions[entry.name] !== undefined ? String(currentOptions[entry.name]) : ''"
-              :placeholder="entry.schema.description ?? `Enter ${entry.name}`"
-              @update:model-value="updateOption(entry.name, $event || undefined)"
-            />
-          </div>
-        </div>
-
-        <div v-if="optionValidation && !optionValidation.valid" class="jse-error">
-          <div v-for="(err, idx) in optionValidation.errors ?? []" :key="idx">
-            <code>{{ err.path }}</code>: {{ err.message }}
-          </div>
+        <div v-for="entry in propsSchemaEntries" :key="entry.name" class="jse-field">
+          <label class="jse-label">
+            {{ entry.name }}
+            <span v-if="entry.required" style="color: var(--jse-danger);">*</span>
+          </label>
+          <JseSwitch
+            v-if="entry.schema.type === 'boolean'"
+            :model-value="Boolean(currentOptions[entry.name])"
+            @update:model-value="updateOption(entry.name, $event)"
+          />
+          <JseNumberInput
+            v-else-if="entry.schema.type === 'number' || entry.schema.type === 'integer'"
+            :model-value="
+              typeof currentOptions[entry.name] === 'number'
+                ? (currentOptions[entry.name] as number)
+                : null
+            "
+            @update:model-value="
+              updateOption(entry.name, $event === null ? undefined : $event)
+            "
+          />
+          <JseSelect
+            v-else-if="Array.isArray(entry.schema.oneOf)"
+            :model-value="String(currentOptions[entry.name] ?? '')"
+            :options="
+              entry.schema.oneOf
+                .filter((branch) => isObjectSchema(branch) && 'const' in branch)
+                .map((branch) => {
+                  const obj = branch as ObjectJSONSchema;
+                  return {
+                    label: obj.title ?? String(obj.const),
+                    value: String(obj.const),
+                  };
+                })
+            "
+            @update:model-value="updateOption(entry.name, $event || undefined)"
+          />
+          <JseInput
+            v-else
+            :model-value="String(currentOptions[entry.name] ?? '')"
+            @update:model-value="updateOption(entry.name, $event || undefined)"
+          />
         </div>
       </div>
     </div>

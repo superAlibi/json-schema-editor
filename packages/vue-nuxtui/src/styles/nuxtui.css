@@ -1,0 +1,90 @@
+/* Nuxt UI-inspired tokens + Input surface for @jse/vue-nuxtui widgets */
+.jse-nuxtui {
+  --jse-nuxtui-bg: #ffffff;
+  --jse-nuxtui-elevated: #f8fafc;
+  --jse-nuxtui-fg: #0f172a;
+  --jse-nuxtui-muted: #64748b;
+  --jse-nuxtui-ring: #cbd5e1;
+  --jse-nuxtui-primary: #00dc82;
+  --jse-nuxtui-primary-fg: #042f2e;
+  --jse-nuxtui-radius: 0.375rem;
+  --jse-nuxtui-error: #f87171;
+}
+
+.jse-nuxtui[data-theme="dark"],
+.jse-nuxtui.dark {
+  --jse-nuxtui-bg: #0f172a;
+  --jse-nuxtui-elevated: #1e293b;
+  --jse-nuxtui-fg: #f8fafc;
+  --jse-nuxtui-muted: #94a3b8;
+  --jse-nuxtui-ring: #334155;
+  --jse-nuxtui-primary: #00dc82;
+  --jse-nuxtui-primary-fg: #042f2e;
+  --jse-nuxtui-error: #f87171;
+}
+
+/* Mirrors Nuxt UI UInput outline variant: ring-inset, border-0, rounded-md */
+.jse-nuxtui-input {
+  display: block;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  border-radius: var(--jse-nuxtui-radius);
+  background: var(--jse-nuxtui-bg);
+  color: var(--jse-nuxtui-fg);
+  box-shadow: inset 0 0 0 1px var(--jse-nuxtui-ring);
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.jse-nuxtui-input::placeholder {
+  color: var(--jse-nuxtui-muted);
+}
+
+.jse-nuxtui-input:hover:not(:disabled):not(:focus-visible) {
+  background: color-mix(in srgb, var(--jse-nuxtui-elevated) 70%, var(--jse-nuxtui-bg));
+}
+
+.jse-nuxtui-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--jse-nuxtui-primary);
+}
+
+.jse-nuxtui-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.jse-nuxtui-input[data-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--jse-nuxtui-error);
+}
+
+.jse-nuxtui-input[data-size="sm"] {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.jse-nuxtui-input[data-variant="title"] {
+  font-style: italic;
+  color: var(--jse-nuxtui-muted);
+}
+
+.jse-nuxtui-input[data-variant="soft"] {
+  background: color-mix(in srgb, var(--jse-nuxtui-elevated) 50%, transparent);
+  box-shadow: none;
+}
+
+.jse-nuxtui-input[data-variant="soft"]:hover:not(:disabled):not(:focus-visible) {
+  background: var(--jse-nuxtui-elevated);
+}
+
+.jse-nuxtui-input[data-variant="soft"]:focus-visible {
+  background: var(--jse-nuxtui-elevated);
+  box-shadow: inset 0 0 0 2px var(--jse-nuxtui-primary);
+}

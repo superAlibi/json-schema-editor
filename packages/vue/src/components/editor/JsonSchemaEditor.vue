@@ -1,24 +1,19 @@
 <script setup lang="ts">
-import type { JSONSchema } from "@jse/core";
+import type { EditorFieldType, JSONSchema } from "@jse/core";
 import {
-  type EditorRegistry,
+  type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   type EditorUiSchema,
-  type KeyInputContext,
   mergeThemePresets,
-  type OneOfInputContext,
-  type TitleInputContext,
 } from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
-import { type Component, computed, onBeforeUnmount, ref, type Slot, useSlots, watch } from "vue";
-import {
-  type EditorComponents,
-  provideEditorComponents,
-} from "../../composables/useEditorComponents.ts";
+import { type Component, computed, onBeforeUnmount, ref, watch } from "vue";
+import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import JseButton from "../primitives/JseButton.vue";
 import JsonSchemaSourcePanel from "./JsonSchemaSourcePanel.vue";
 import SchemaVisualEditor from "./SchemaVisualEditor.vue";
@@ -29,12 +24,14 @@ const props = withDefaults(
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
-    components?: EditorComponents;
-    registry?: EditorRegistry<Component>;
-    editorUiSchema?: EditorUiSchema<Component>;
+    /** JSON Forms–style renderer entries (appended after defaults + theme). */
+    renderers?: EditorRendererEntry<Component>[];
+    editorUiSchema?: EditorUiSchema;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
+    disabledFieldTypes?: EditorFieldType[];
+    hidePropertyMeta?: boolean;
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
@@ -42,6 +39,8 @@ const props = withDefaults(
     showJsonEditor: true,
     showFullscreen: true,
     enableEnumType: true,
+    disabledFieldTypes: () => [],
+    hidePropertyMeta: undefined,
   },
 );
 
@@ -49,15 +48,47 @@ const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
 }>();
 
-defineSlots<{
-  "key-input"?: Slot<KeyInputContext>;
-  "title-input"?: Slot<TitleInputContext>;
-  "oneof-input"?: Slot<OneOfInputContext>;
-}>();
-
-const slots = useSlots();
 const t = useTranslation();
 const isFullscreen = ref(false);
+const splitRef = ref<HTMLElement | null>(null);
+const jsonPanelWidthPercent = ref(40);
+const isSplitDragging = ref(false);
+const defaultRenderers = createDefaultEditorRenderers();
+
+const splitStyle = computed(() => ({
+  "--jse-json-panel-width": `${jsonPanelWidthPercent.value}%`,
+}));
+
+const startSplitDrag = (event: PointerEvent) => {
+  if (!props.showJsonEditor) return;
+  const split = splitRef.value;
+  if (!split) return;
+
+  event.preventDefault();
+  isSplitDragging.value = true;
+  const rect = split.getBoundingClientRect();
+  const pointerId = event.pointerId;
+  const target = event.currentTarget as HTMLElement | null;
+  target?.setPointerCapture?.(pointerId);
+
+  const onMove = (moveEvent: PointerEvent) => {
+    const ratio = (moveEvent.clientX - rect.left) / rect.width;
+    const jsonPercent = (1 - ratio) * 100;
+    jsonPanelWidthPercent.value = Math.min(75, Math.max(20, jsonPercent));
+  };
+
+  const onUp = () => {
+    isSplitDragging.value = false;
+    target?.releasePointerCapture?.(pointerId);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
+  };
+
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+};
 
 const mergedPreset = computed(() =>
   mergeThemePresets<Component>(
@@ -66,14 +97,14 @@ const mergedPreset = computed(() =>
   ),
 );
 
-provideEditorComponents(() => props.components, {
-  registry: () => props.registry,
-  themeRegistry: () => mergedPreset.value.registry,
+provideEditorRenderers({
+  defaultRenderers: () => defaultRenderers,
+  renderers: () => props.renderers,
+  themePreset: () => mergedPreset.value,
   editorUiSchema: () => props.editorUiSchema,
   enableEnumType: () => props.enableEnumType,
-  keyInputSlot: () => slots["key-input"],
-  titleInputSlot: () => slots["title-input"],
-  oneOfInputSlot: () => slots["oneof-input"],
+  disabledFieldTypes: () => props.disabledFieldTypes,
+  hidePropertyMeta: () => props.hidePropertyMeta,
 });
 
 const theme = provideThemeClasses(() => mergedPreset.value.classes);
@@ -143,10 +174,22 @@ const handleJsonPanelChange = (nextSchema: JSONSchema) => {
     </div>
 
     <div
+      ref="splitRef"
       class="jse-split"
       :class="{ 'jse-split-single': !showJsonEditor }"
+      :style="splitStyle"
     >
       <SchemaVisualEditor :read-only="readOnly" />
+      <button
+        v-if="showJsonEditor"
+        type="button"
+        class="jse-split-divider"
+        :class="{ 'is-dragging': isSplitDragging }"
+        :aria-label="t.schemaEditorResizePanels"
+        aria-orientation="vertical"
+        data-jse-split-divider
+        @pointerdown="startSplitDrag"
+      />
       <JsonSchemaSourcePanel
         v-if="showJsonEditor"
         :schema="store.schema.value"

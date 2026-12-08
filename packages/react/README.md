@@ -1,11 +1,11 @@
 # @jse/react (Reserved)
 
-This directory is reserved for the future React 18/19 view adapter built on `@jse/core` and `@jse/ui-schema`.
+Future React 18/19 view adapter on `@jse/core` + `@jse/ui-schema`.
 
-Planned implementation highlights:
-- Subscribe to `@jse/core`'s `SchemaStore` and `@jse/ui-schema`'s `UiSchemaStore` via `useSyncExternalStore(store.subscribe, store.getSnapshot)`.
-- Provide `EditorRegistry`, `EditorUiSchema`, and `ComponentRegistry` through React Context using the shared `KeyInputContext`, `TitleInputContext`, `OneOfInputContext`, and `TypeSelectorContext` contracts from `@jse/ui-schema`.
-- Optional build-time `PropsSchemaExtractor` adapter backed by `react-docgen-typescript` / `react-docgen` (falling back behind explicit `propsSchema`).
-- Share the `--jse-*` CSS token contract and `EditorThemeClasses` / `EditorThemePreset` overrides.
+Planned highlights:
+- `useSyncExternalStore` for `SchemaStore` / `UiSchemaStore`.
+- Provide renderer entries + `EditorUiSchema` through React Context; dispatch via `dispatchRenderer` / `ui:renderer`.
+- Optional build-time `PropsSchemaExtractor` (`react-docgen-typescript`), behind explicit `propsSchema`.
+- Share `--jse-*` tokens and `EditorThemePreset.renderers`.
 
-See [`../../docs/architecture.md`](../../docs/architecture.md) for details.
+See [`../../docs/architecture.md`](../../docs/architecture.md) and [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md).

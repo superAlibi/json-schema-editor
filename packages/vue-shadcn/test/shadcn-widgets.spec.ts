@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { createShadcnEditorTheme, shadcnEditorTheme } from "../src/index.ts";
 
-describe("@jse/vue-shadcn widgets", () => {
-  it("exports a theme preset with keyInput and titleInput widgets", () => {
+describe("@jse/vue-shadcn renderers", () => {
+  it("exports a theme preset with key/title renderers", () => {
     const theme = createShadcnEditorTheme();
     expect(theme.name).toBe("shadcn");
-    expect(theme.registry?.widgets?.keyInput).toBeTruthy();
-    expect(theme.registry?.widgets?.titleInput).toBeTruthy();
-    expect(shadcnEditorTheme.registry?.widgets?.keyInput).toBeTruthy();
+    expect(theme.renderers?.some((entry) => entry.name === "shadcnKeyInput")).toBe(true);
+    expect(theme.renderers?.some((entry) => entry.name === "shadcnTitleInput")).toBe(true);
+    expect(shadcnEditorTheme.renderers?.length).toBeGreaterThan(0);
   });
 
   it("renders shadcn key + title inputs via themePreset", async () => {
@@ -24,6 +24,7 @@ describe("@jse/vue-shadcn widgets", () => {
           },
         },
         themePreset: shadcnEditorTheme,
+        hidePropertyMeta: false,
       },
     });
 

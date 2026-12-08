@@ -1,18 +1,23 @@
 # `@jse/ui-schema`
 
-Framework-agnostic **UI Definition** layer: path-scoped `EditorUiSchema`, component registry with explicit `propsSchema`, theme presets, and decompilation helpers.
+Framework-agnostic **UI Definition** layer: path-scoped `EditorUiSchema`, JSON Forms–style renderer registry (`tester` + `rank`), optional `propsSchema`, and theme presets.
 
-## Widget slots
+## Renderer registry
 
-| Slot / directive | Role |
+Register `{ name, renderer, tester, propsSchema? }` entries. Dispatch picks the highest tester rank (`-1` = not applicable); ties prefer later entries. Force by name with `ui:renderer`.
+
+See:
+
+- [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md)
+- [Spec: renderer-registry](../../docs/specs/renderer-registry.md)
+
+## UI schema directives
+
+| Directive | Role |
 | --- | --- |
-| `keyInput` / `ui:keyWidget` | Property key create/rename |
-| `titleInput` / `ui:titleWidget` | `schema.title` edit |
-| `oneOfInput` / `ui:oneOfWidget` | Labeled Choice importer / editor |
-| `typeSelector` / `ui:typeWidget` | Field type dropdown |
+| `ui:renderer` | Force renderer by `name` |
+| `ui:options` | Options validated against entry `propsSchema` |
+| `ui:readonly` / `ui:placeholder` / `ui:classNames` | Path UX overrides |
+| `ui:hidePropertyMeta` | Hide built-in title/description controls |
 
 Contexts: `KeyInputContext`, `TitleInputContext`, `OneOfInputContext`, `TypeSelectorContext`.
-
-`mergeEditorRegistries` skips `undefined` entries so empty shorthand slots do not wipe theme widgets (e.g. `@jse/vue-shadcn`).
-
-See root [`README.md`](../../README.md) and [`docs/architecture.md`](../../docs/architecture.md).

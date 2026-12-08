@@ -15,7 +15,7 @@ import {
 } from "@jse/core";
 import { ChevronDown, ChevronRight, CirclePlus, X } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { useEditorComponents } from "../../../composables/useEditorComponents.ts";
+import { useEditorRenderers } from "../../../composables/useEditorRenderers.ts";
 import { useTranslation } from "../../../composables/useTranslation.ts";
 import JseButton from "../../primitives/JseButton.vue";
 import JseInput from "../../primitives/JseInput.vue";
@@ -39,7 +39,7 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const registry = useEditorComponents();
+const registry = useEditorRenderers();
 
 const strings = computed(() => {
   switch (props.combinator) {

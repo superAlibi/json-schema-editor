@@ -11,7 +11,7 @@ import {
   withObjectSchema,
 } from "@jse/core";
 import { computed, useId } from "vue";
-import { useEditorComponents } from "../../../composables/useEditorComponents.ts";
+import { useEditorRenderers } from "../../../composables/useEditorRenderers.ts";
 import { useTranslation } from "../../../composables/useTranslation.ts";
 import TypeSelectField from "../../fallbacks/TypeSelectField.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
@@ -34,7 +34,7 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const registry = useEditorComponents();
+const registry = useEditorRenderers();
 
 const minItemsId = useId();
 const maxItemsId = useId();

@@ -1,11 +1,11 @@
 # @jse/solid (Reserved)
 
-This directory is reserved for the future SolidJS view adapter built on `@jse/core` and `@jse/ui-schema`.
+Future SolidJS view adapter on `@jse/core` + `@jse/ui-schema`.
 
-Planned implementation highlights:
-- Subscribe to `@jse/core`'s `SchemaStore` and `@jse/ui-schema`'s `UiSchemaStore` via `createSignal` + `onCleanup(store.subscribe(...))`.
-- Provide `EditorRegistry`, `EditorUiSchema`, and `ComponentRegistry` through Solid Context (`<Dynamic component={...} />`) using the shared `KeyInputContext / TitleInputContext`, `OneOfInputContext`, and `TypeSelectorContext` contracts from `@jse/ui-schema`.
-- Optional build-time `PropsSchemaExtractor` adapter backed by the TypeScript Compiler API (aligned with `solid-component-meta` conventions, behind explicit `propsSchema`).
-- Share the `--jse-*` CSS token contract and `EditorThemeClasses` / `EditorThemePreset` overrides.
+Planned highlights:
+- `createSignal` + `onCleanup(store.subscribe(...))` for stores.
+- Provide renderer entries + `EditorUiSchema` through Solid Context; `<Dynamic>` for dispatched renderers.
+- Optional build-time `PropsSchemaExtractor`, behind explicit `propsSchema`.
+- Share `--jse-*` tokens and `EditorThemePreset.renderers`.
 
-See [`../../docs/architecture.md`](../../docs/architecture.md) for details.
+See [`../../docs/architecture.md`](../../docs/architecture.md) and [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md).

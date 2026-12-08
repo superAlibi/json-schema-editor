@@ -1,19 +1,20 @@
 # JSE Monorepo — Extensible JSON Schema Editor
 
-A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) (and the original React [`jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) by Ophir LOJKINE) and the layered UI architecture of [`react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form).
+A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) (and the original React [`jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) by Ophir LOJKINE). UI extension uses a **JSON Forms–style renderer registry** (`tester` + `rank`); see [ADR-0001](./docs/adr/0001-jsonforms-style-renderer-registry.md).
 
 ## Packages
 
 | Package | Description |
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
-| [`@jse/ui-schema`](./packages/ui-schema) | Independent, framework-agnostic UI Definition layer: `EditorUiSchema`, `createUiSchemaStore`, `ComponentDefinition` with explicit `propsSchema`, component registry, `propsSchema` option validation, theme presets, and optional decompiler adapters. |
-| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), independent UI definition editor (`UiSchemaEditor`), dependency-free primitives, `--jse-*` semantic CSS tokens, Tailwind CSS v4 preset, and default fallbacks. |
-| [`@jse/vue-shadcn`](./packages/vue-shadcn) | Custom shadcn/ui-styled `keyInput` + `titleInput` theme pack used to verify the extension points outside the default `@jse/vue` primitives. |
+| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic UI Definition layer: `EditorUiSchema`, renderer registry (`defineRendererEntry` + testers), optional `propsSchema`, theme presets, decompiler adapters. |
+| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), `UiSchemaEditor`, dependency-free primitives, `--jse-*` tokens, Tailwind v4 preset, default renderers. |
+| [`@jse/vue-shadcn`](./packages/vue-shadcn) | shadcn-styled `keyInput` / `titleInput` theme pack (`renderers` rank 2). |
+| [`@jse/vue-nuxtui`](./packages/vue-nuxtui) | Nuxt UI-styled `keyInput` / `titleInput` theme pack without requiring Nuxt / `@nuxt/ui`. |
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
-| `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); first shipped pack is `@jse/vue-shadcn`. |
-| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: default vs shadcn key/title inputs, Choice vs combinator samples, custom widgets, `propsSchema` → `UiSchema` loop, live form preview. |
+| `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
+| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: themes, Choice vs combinator samples, custom renderers, `propsSchema` → `UiSchema` loop, live form preview. |
 
 ## Field-type dual mode (important)
 
@@ -25,7 +26,7 @@ UI field types are **not** 1:1 with every JSON Schema keyword:
 | **`oneOf` / `anyOf` / `allOf`** | True combinators (arbitrary branch schemas), jsonjoy-builder style | `CombinatorEditor` |
 | `string` / `number` / `integer` / … | Ordinary typed schemas | type editors |
 
-Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum`) → UI `enum` when `enableEnumType` is true; otherwise a combinator key wins. Gate product Choice with `:enable-enum-type="false"` without hiding combinators.
+Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum`) → UI `enum` when `enableEnumType` is true; otherwise a combinator key wins. Gate product Choice with `:enable-enum-type="false"` without hiding combinators. Hide any types via `:disabled-field-types="['boolean','allOf']"` (default all enabled). `"ref"` (`$ref`) is available in type pickers.
 
 ## Quick Start (Vue 3)
 
@@ -73,39 +74,19 @@ const schema = ref<JSONSchema>({
 
 > **Note:** `JsonSchemaEditor` / `SchemaVisualEditor` use `:schema` + `@update:schema` (not `v-model`).
 
-## Extension Points & RJSF-Style UI Layer
+## Extension Points (JSON Forms–style renderer registry)
 
-Property rows follow jsonschema-builder-vue: inline **key** and **schema.title**, both replaceable.
-
-### 1. Shorthand Extension Props (`:components`)
-
-```vue
-<JsonSchemaEditor
-  :schema="schema"
-  :components="{
-    keyInput: MyCatalogKeyInput,
-    titleInput: MyTitleInput,
-    oneOfInput: MyDictOneOfImporter,
-    typeSelector: MyTypeSelector,
-  }"
-  @update:schema="schema = $event"
-/>
-```
-
-Fallbacks: `DefaultKeyInput`, `DefaultTitleInput`, `DefaultOneOfInput`, `TypeDropdown`.  
-Slots `#key-input`, `#title-input`, `#oneof-input` take highest precedence.  
-Shadcn pack: `@jse/vue-shadcn` → `shadcnEditorTheme`.
-
-### 2. Independent UI Definition (`:registry` + `:editor-ui-schema`)
+Property rows: inline **key** and **schema.title**, both replaceable via renderer entries.
 
 ```ts
-import { createComponentRegistry, defineComponentDefinition } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import { markRaw } from "vue";
 
-const registry = createComponentRegistry([
-  defineComponentDefinition({
+const customRenderers = [
+  defineRendererEntry({
     name: "catalogKey",
-    kind: "widget",
-    slot: "keyInput",
+    renderer: markRaw(DictKeySelect),
+    tester: rankWith(5, isSlot("keyInput")),
     propsSchema: {
       type: "object",
       properties: {
@@ -113,25 +94,32 @@ const registry = createComponentRegistry([
         allowCustom: { type: "boolean" },
       },
     },
-    component: DictKeySelect,
   }),
-]);
+];
 
 const editorUiSchema = {
-  "ui:keyWidget": "catalogKey",
+  "ui:renderer": "catalogKey", // optional force-by-name
   "ui:options": { prefix: "biz_", allowCustom: true },
-  country: {
-    "ui:oneOfWidget": "dictOneOfImporter",
-    "ui:options": { dictId: "countries" },
-  },
 };
 ```
+
+```vue
+<JsonSchemaEditor
+  :schema="schema"
+  :renderers="customRenderers"
+  :editor-ui-schema="editorUiSchema"
+  @update:schema="schema = $event"
+/>
+```
+
+Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Force with `ui:renderer`. Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
 
 ## Theming (`--jse-*` + Tailwind CSS)
 
 - **Plain CSS**: Import `@jse/vue/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`).
 - **Tailwind CSS v4**: Import `@jse/vue/tailwind.css` and pass `:theme` / `:theme-preset`.
 - **shadcn widgets**: Import `@jse/vue-shadcn/styles.css` and pass `:theme-preset="shadcnEditorTheme"`.
+- **Nuxt UI widgets**: Import `@jse/vue-nuxtui/styles.css` and pass `:theme-preset="nuxtUiEditorTheme"`.
 
 ## Playground
 
@@ -163,5 +151,15 @@ More detail: [`docs/architecture.md`](./docs/architecture.md), [`docs/jsonjoy-bu
 
 ## Attribution & License
 
-MIT License — see [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).  
-Based on `jsonschema-builder-vue` (Copyright © 2026 Gianluca Casotti) and `jsonjoy-builder` (Copyright © 2025 Ophir LOJKINE), with UI-layer inspiration from `react-jsonschema-form`.
+MIT License — see [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
+
+This repository draws from the following projects (see [`NOTICE`](./NOTICE) for copyright detail):
+
+| Project | Role in this monorepo |
+| --- | --- |
+| [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) | Vue port baseline (schema types, store patterns, property-row UX) |
+| [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) | Original React schema builder; combinator UX and related editor behaviors |
+| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | JSON Forms–style renderer registry (`tester` + `rank`) for UI extension |
+| [`rjsf-team/react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form) | UI Schema / widgets / fields patterns that informed the UI layer |
+
+Clone URLs: `git@github.com:lovasoa/jsonjoy-builder.git`, `git@github.com:eclipsesource/jsonforms.git`, `git@github.com:rjsf-team/react-jsonschema-form.git`.

@@ -1,41 +1,38 @@
 # `@jse/themes` (Reserved)
 
-This directory is reserved for additional composable theme packs built on top of `@jse/ui-schema`'s `EditorThemePreset<TComponent>` contract (inspired by `@rjsf/antd`, `@rjsf/mui`, and `@rjsf/shadcn`).
+Reserved for additional theme packs on `EditorThemePreset` (`tokens` + `classes` + `renderers[]`).
 
-**Shipped first theme pack:** [`@jse/vue-shadcn`](../vue-shadcn) — shadcn-styled `keyInput` + `titleInput` widgets for verifying the custom-input extension path.
+**Shipped:**
+- [`@jse/vue-shadcn`](../vue-shadcn) — shadcn `keyInput` / `titleInput` (rank 2)
+- [`@jse/vue-nuxtui`](../vue-nuxtui) — Nuxt UI-styled `keyInput` / `titleInput` (rank 2)
 
 ## Creating a Theme Pack
 
-A theme pack bundles three optional layers into a single portable object:
-
 ```ts
+import { defineRendererEntry, isSlot, rankWith, type EditorThemePreset } from "@jse/ui-schema";
 import type { Component } from "vue";
-import type { EditorThemePreset } from "@jse/ui-schema";
+import { markRaw } from "vue";
 
 export const enterpriseTheme: EditorThemePreset<Component> = {
   name: "enterprise",
   tokens: {
     "--jse-accent": "#2563eb",
-    "--jse-bg": "#ffffff",
-    "--jse-border": "#cbd5e1",
   },
   classes: {
     root: "rounded-xl shadow-sm",
-    header: "bg-slate-50/80",
   },
-  registry: {
-    widgets: {
-      // Optional custom keyInput / titleInput / oneOfInput / typeSelector widgets
-    },
-  },
+  renderers: [
+    defineRendererEntry({
+      name: "enterpriseKey",
+      renderer: markRaw(EnterpriseKeyInput),
+      tester: rankWith(2, isSlot("keyInput")),
+    }),
+  ],
 };
 ```
 
-Pass the theme pack directly via `<JsonSchemaEditor :theme-preset="enterpriseTheme" />`, or compose multiple presets with `mergeThemePresets(baseTheme, overrides)`.
-
-For the shadcn verification pack:
-
-```ts
-import { shadcnEditorTheme } from "@jse/vue-shadcn";
-import "@jse/vue-shadcn/styles.css";
+```vue
+<JsonSchemaEditor :theme-preset="enterpriseTheme" />
 ```
+
+See [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md) and [Spec](../../docs/specs/renderer-registry.md).

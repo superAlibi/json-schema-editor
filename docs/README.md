@@ -1,0 +1,26 @@
+# Docs
+
+## 为何是 ADR + Spec（以及多了什么）
+
+对人机协作，2025–2026 常见有效组合仍是：
+
+1. **ADR** — 冻结「为什么选 A 不选 B」；接受后不改写，只被新 ADR supersede。
+2. **Spec** — 描述「系统现在必须满足什么」；随实现演进更新。
+3. **AGENTS.md** — 薄路由，指向上述文件与命令；避免把 Spec 全文塞进 agent 常驻上下文。
+
+完整 OpenSpec（`changes/proposal/tasks`）在多人并行提案时更有价值；本仓库仍处设计阶段，采用 **ADR + Spec + AGENTS 路由** 即可，不必上完整 change 流水线。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| [`architecture.md`](./architecture.md) | 包拓扑与分层总览 |
+| [`adr/`](./adr/) | 架构决策记录 |
+| [`specs/`](./specs/) | 能力规格 |
+| [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
+
+## 写新决策时
+
+1. 在 `docs/adr/` 新增 `NNNN-slug.md`（序号递增）。
+2. 若改变对外行为，同步更新或新增 `docs/specs/*.md`。
+3. 需要时在 `AGENTS.md` / `architecture.md` 加一行指针（不要复制正文）。

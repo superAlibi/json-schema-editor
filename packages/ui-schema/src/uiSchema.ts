@@ -1,23 +1,22 @@
 import { cn } from "@jse/core";
+import { mergeRendererEntries } from "./dispatch.ts";
 import type {
-  EditorRegistry,
+  EditorRendererEntry,
   EditorThemeClasses,
   EditorThemePreset,
   EditorUiSchema,
   EditorUiSchemaNode,
   UiSchemaEntry,
-} from "./types.js";
+} from "./types.ts";
 
 const UI_DIRECTIVE_KEYS = new Set<string>([
-  "ui:keyWidget",
-  "ui:titleWidget",
-  "ui:oneOfWidget",
-  "ui:typeWidget",
+  "ui:renderer",
   "ui:readonly",
   "ui:placeholder",
   "ui:classNames",
   "ui:options",
   "ui:globalOptions",
+  "ui:hidePropertyMeta",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -32,29 +31,29 @@ function mergeGlobalOptions(
   return { ...(parentGlobal ?? {}), ...(nodeGlobal ?? {}) };
 }
 
-function extractNodeDirectives<TComponent>(
-  node: EditorUiSchema<TComponent> | undefined,
-): EditorUiSchemaNode<TComponent> {
+function extractNodeDirectives(node: EditorUiSchema | undefined): EditorUiSchemaNode {
   if (!node || !isRecord(node)) return {};
-  const result: EditorUiSchemaNode<TComponent> = {};
-  if (node["ui:keyWidget"] !== undefined) result["ui:keyWidget"] = node["ui:keyWidget"];
-  if (node["ui:titleWidget"] !== undefined) result["ui:titleWidget"] = node["ui:titleWidget"];
-  if (node["ui:oneOfWidget"] !== undefined) result["ui:oneOfWidget"] = node["ui:oneOfWidget"];
-  if (node["ui:typeWidget"] !== undefined) result["ui:typeWidget"] = node["ui:typeWidget"];
-  if (node["ui:readonly"] !== undefined) result["ui:readonly"] = node["ui:readonly"];
-  if (node["ui:placeholder"] !== undefined) result["ui:placeholder"] = node["ui:placeholder"];
-  if (node["ui:classNames"] !== undefined) result["ui:classNames"] = node["ui:classNames"];
+  const result: EditorUiSchemaNode = {};
+  if (typeof node["ui:renderer"] === "string") result["ui:renderer"] = node["ui:renderer"];
+  if (node["ui:readonly"] !== undefined) result["ui:readonly"] = Boolean(node["ui:readonly"]);
+  if (node["ui:placeholder"] !== undefined) {
+    result["ui:placeholder"] = String(node["ui:placeholder"]);
+  }
+  if (node["ui:classNames"] !== undefined) result["ui:classNames"] = String(node["ui:classNames"]);
   if (isRecord(node["ui:options"])) result["ui:options"] = { ...node["ui:options"] };
   if (isRecord(node["ui:globalOptions"])) {
     result["ui:globalOptions"] = { ...node["ui:globalOptions"] };
   }
+  if (node["ui:hidePropertyMeta"] !== undefined) {
+    result["ui:hidePropertyMeta"] = Boolean(node["ui:hidePropertyMeta"]);
+  }
   return result;
 }
 
-function mergeNodeDirectives<TComponent>(
-  base: EditorUiSchemaNode<TComponent>,
-  override: EditorUiSchemaNode<TComponent>,
-): EditorUiSchemaNode<TComponent> {
+function mergeNodeDirectives(
+  base: EditorUiSchemaNode,
+  override: EditorUiSchemaNode,
+): EditorUiSchemaNode {
   const mergedOptions =
     base["ui:options"] || override["ui:options"]
       ? { ...(base["ui:options"] ?? {}), ...(override["ui:options"] ?? {}) }
@@ -75,10 +74,10 @@ function mergeNodeDirectives<TComponent>(
  * Resolve effective UI directives at a schema path, cascading root directives,
  * `ui:globalOptions`, and `"*"` wildcard branches down to the exact leaf path.
  */
-export function resolveUiSchemaAtPath<TComponent = unknown>(
-  uiSchema: EditorUiSchema<TComponent> | undefined,
+export function resolveUiSchemaAtPath(
+  uiSchema: EditorUiSchema | undefined,
   path: string[],
-): EditorUiSchemaNode<TComponent> {
+): EditorUiSchemaNode {
   if (!uiSchema || !isRecord(uiSchema)) {
     return {};
   }
@@ -100,40 +99,33 @@ export function resolveUiSchemaAtPath<TComponent = unknown>(
     };
   }
 
-  // Root-level widget bindings and readonly act as defaults unless overridden along the path.
-  const inheritedRootDefaults: EditorUiSchemaNode<TComponent> = {};
-  if (rootDirectives["ui:keyWidget"] !== undefined) {
-    inheritedRootDefaults["ui:keyWidget"] = rootDirectives["ui:keyWidget"];
-  }
-  if (rootDirectives["ui:titleWidget"] !== undefined) {
-    inheritedRootDefaults["ui:titleWidget"] = rootDirectives["ui:titleWidget"];
-  }
-  if (rootDirectives["ui:oneOfWidget"] !== undefined) {
-    inheritedRootDefaults["ui:oneOfWidget"] = rootDirectives["ui:oneOfWidget"];
-  }
-  if (rootDirectives["ui:typeWidget"] !== undefined) {
-    inheritedRootDefaults["ui:typeWidget"] = rootDirectives["ui:typeWidget"];
+  const inheritedRootDefaults: EditorUiSchemaNode = {};
+  if (rootDirectives["ui:renderer"] !== undefined) {
+    inheritedRootDefaults["ui:renderer"] = rootDirectives["ui:renderer"];
   }
   if (rootDirectives["ui:readonly"] !== undefined) {
     inheritedRootDefaults["ui:readonly"] = rootDirectives["ui:readonly"];
   }
+  if (rootDirectives["ui:hidePropertyMeta"] !== undefined) {
+    inheritedRootDefaults["ui:hidePropertyMeta"] = rootDirectives["ui:hidePropertyMeta"];
+  }
 
-  let candidates: Array<EditorUiSchema<TComponent>> = [uiSchema];
+  let candidates: EditorUiSchema[] = [uiSchema];
 
   for (const segment of path) {
-    const nextCandidates: Array<EditorUiSchema<TComponent>> = [];
+    const nextCandidates: EditorUiSchema[] = [];
     for (const current of candidates) {
       if (isRecord(current["ui:globalOptions"])) {
         inheritedGlobal = mergeGlobalOptions(inheritedGlobal, current["ui:globalOptions"]);
       }
       const wildcardBranch = current["*"];
       if (isRecord(wildcardBranch)) {
-        nextCandidates.push(wildcardBranch as EditorUiSchema<TComponent>);
+        nextCandidates.push(wildcardBranch as EditorUiSchema);
       }
       if (!UI_DIRECTIVE_KEYS.has(segment)) {
         const exactBranch = current[segment];
         if (isRecord(exactBranch)) {
-          nextCandidates.push(exactBranch as EditorUiSchema<TComponent>);
+          nextCandidates.push(exactBranch as EditorUiSchema);
         }
       }
     }
@@ -141,7 +133,7 @@ export function resolveUiSchemaAtPath<TComponent = unknown>(
     if (candidates.length === 0) break;
   }
 
-  let resolved: EditorUiSchemaNode<TComponent> = { ...inheritedRootDefaults };
+  let resolved: EditorUiSchemaNode = { ...inheritedRootDefaults };
   for (const candidate of candidates) {
     const directives = extractNodeDirectives(candidate);
     if (directives["ui:globalOptions"]) {
@@ -162,62 +154,13 @@ export function resolveUiSchemaAtPath<TComponent = unknown>(
   };
 }
 
-/**
- * Resolve a widget reference from `uiSchema` (named registry key or direct component),
- * optionally falling back to a default slot inside `registry.widgets`.
- */
-export function resolveWidgetRef<TComponent = unknown>(
-  widgetRef: string | TComponent | undefined,
-  registry: EditorRegistry<TComponent> | undefined,
-  defaultSlotName?: string,
-): TComponent | undefined {
-  if (typeof widgetRef === "string") {
-    return registry?.widgets?.[widgetRef];
-  }
-  if (widgetRef !== undefined) {
-    return widgetRef;
-  }
-  return defaultSlotName ? registry?.widgets?.[defaultSlotName] : undefined;
-}
-
-/** Merge defined entries only (skips `undefined` so later empty shorthand slots don't wipe earlier widgets). */
-function assignDefined<T>(
-  target: Record<string, T | undefined>,
-  source: Record<string, T | undefined> | undefined,
-): void {
-  if (!source) return;
-  for (const [key, value] of Object.entries(source)) {
-    if (value !== undefined) {
-      target[key] = value;
-    }
-  }
-}
-
-/** Merge multiple RJSF-style editor registries (later registries take precedence). */
-export function mergeEditorRegistries<TComponent = unknown>(
-  ...registries: Array<EditorRegistry<TComponent> | undefined>
-): EditorRegistry<TComponent> {
-  const widgets: Record<string, TComponent | undefined> = {};
-  const templates: Record<string, TComponent | undefined> = {};
-  const fields: Record<string, TComponent | undefined> = {};
-
-  for (const reg of registries) {
-    if (!reg) continue;
-    assignDefined(widgets, reg.widgets);
-    assignDefined(templates, reg.templates);
-    assignDefined(fields, reg.fields);
-  }
-
-  return { widgets, templates, fields };
-}
-
-/** Merge multiple theme presets (tokens, classes, and registries) left-to-right. */
+/** Merge theme presets (tokens, classes, renderers) left-to-right. */
 export function mergeThemePresets<TComponent = unknown>(
   ...presets: Array<EditorThemePreset<TComponent> | undefined>
 ): EditorThemePreset<TComponent> {
   const tokens: Record<string, string> = {};
   const classes: EditorThemeClasses = {};
-  const registries: Array<EditorRegistry<TComponent> | undefined> = [];
+  const rendererLists: Array<EditorRendererEntry<TComponent>[] | undefined> = [];
   let name: string | undefined;
 
   for (const preset of presets) {
@@ -225,31 +168,25 @@ export function mergeThemePresets<TComponent = unknown>(
     if (preset.name) name = preset.name;
     if (preset.tokens) Object.assign(tokens, preset.tokens);
     if (preset.classes) Object.assign(classes, preset.classes);
-    if (preset.registry) registries.push(preset.registry);
+    if (preset.renderers) rendererLists.push(preset.renderers);
   }
 
   return {
     ...(name ? { name } : {}),
     tokens,
     classes,
-    registry: mergeEditorRegistries(...registries),
+    renderers: mergeRendererEntries(...rendererLists),
   };
 }
 
-/**
- * Decompile a nested `EditorUiSchema` tree into flat path-keyed entries suitable for
- * table/form inspection, persistence, or round-trip visual editing.
- */
-export function decompileUiSchemaToEntries<TComponent = unknown>(
-  uiSchema: EditorUiSchema<TComponent> | undefined,
-): UiSchemaEntry<TComponent>[] {
+export function decompileUiSchemaToEntries(uiSchema: EditorUiSchema | undefined): UiSchemaEntry[] {
   if (!uiSchema || !isRecord(uiSchema)) {
     return [];
   }
 
-  const entries: UiSchemaEntry<TComponent>[] = [];
+  const entries: UiSchemaEntry[] = [];
 
-  const visit = (node: EditorUiSchema<TComponent>, currentPath: string[]) => {
+  const visit = (node: EditorUiSchema, currentPath: string[]) => {
     const directives = extractNodeDirectives(node);
     if (Object.keys(directives).length > 0) {
       entries.push({ path: currentPath, directives });
@@ -258,7 +195,7 @@ export function decompileUiSchemaToEntries<TComponent = unknown>(
     for (const [key, value] of Object.entries(node)) {
       if (UI_DIRECTIVE_KEYS.has(key)) continue;
       if (isRecord(value)) {
-        visit(value as EditorUiSchema<TComponent>, [...currentPath, key]);
+        visit(value as EditorUiSchema, [...currentPath, key]);
       }
     }
   };
@@ -267,12 +204,7 @@ export function decompileUiSchemaToEntries<TComponent = unknown>(
   return entries;
 }
 
-/**
- * Compile flat `UiSchemaEntry[]` back into a nested `EditorUiSchema` tree.
- */
-export function compileEntriesToUiSchema<TComponent = unknown>(
-  entries: UiSchemaEntry<TComponent>[],
-): EditorUiSchema<TComponent> {
+export function compileEntriesToUiSchema(entries: UiSchemaEntry[]): EditorUiSchema {
   const root: Record<string, unknown> = {};
 
   for (const entry of entries) {
@@ -283,9 +215,8 @@ export function compileEntriesToUiSchema<TComponent = unknown>(
       }
       cursor = cursor[segment] as Record<string, unknown>;
     }
-    const cleanDirectives = extractNodeDirectives(entry.directives as EditorUiSchema<TComponent>);
-    Object.assign(cursor, cleanDirectives);
+    Object.assign(cursor, extractNodeDirectives(entry.directives as EditorUiSchema));
   }
 
-  return root as EditorUiSchema<TComponent>;
+  return root as EditorUiSchema;
 }

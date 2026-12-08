@@ -95,6 +95,7 @@ describe("enum choice vs combinator helpers", () => {
     ).toBe("anyOf");
     expect(deriveEditorFieldType({ allOf: [{ type: "object" }] })).toBe("allOf");
     expect(deriveEditorFieldType({ type: "string", enum: ["a"] }, false)).toBe("string");
+    expect(deriveEditorFieldType({ $ref: "#/$defs/Address" })).toBe("ref");
   });
 
   it("converts to enum (labeled oneOf) and combinator defaults cleanly", () => {
@@ -110,6 +111,10 @@ describe("enum choice vs combinator helpers", () => {
     const backToString = convertFieldType(toEnum, "string");
     expect(backToString).toEqual({ type: "string", description: "Code" });
     expect(backToString.oneOf).toBeUndefined();
+
+    const toRef = convertFieldType({ type: "string", description: "Addr" }, "ref");
+    expect(toRef).toEqual({ $ref: "", description: "Addr" });
+    expect(convertFieldType({ $ref: "#/$defs/X" }, "ref")).toEqual({ $ref: "#/$defs/X" });
   });
 
   it("normalizes labeled oneOf options by valueType and deduplicates", () => {

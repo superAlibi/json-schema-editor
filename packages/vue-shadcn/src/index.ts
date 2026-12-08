@@ -5,6 +5,6 @@ export { default as ShadcnTitleInput } from "./components/ShadcnTitleInput.vue";
 export { default as ShadcnInput } from "./components/ui/Input.vue";
 export {
   createShadcnEditorTheme,
-  createShadcnWidgets,
+  createShadcnRenderers,
   shadcnEditorTheme,
 } from "./theme.ts";
