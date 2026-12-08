@@ -14,17 +14,18 @@ pnpm --filter @jse/playground dev --host 0.0.0.0 --port 5173
 
 Open `http://127.0.0.1:5173/` (or the printed Network URL).
 
-## Routes
+## File-based routes
 
-Each former tab is a vue-router page under a shared shell layout:
+Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under `src/pages/` and the path follows the filename:
 
-| Path | Name | Page |
-| --- | --- | --- |
-| `/schema` | `schema` | Schema Editor (data schema) |
-| `/ui-loop` | `ui-loop` | UI definition & propsSchema closed loop |
-| `/preview` | `preview` | Live form preview |
+| File | Path |
+| --- | --- |
+| `src/pages/index.vue` | `/` → redirects to `/schema` |
+| `src/pages/schema.vue` | `/schema` |
+| `src/pages/ui-loop.vue` | `/ui-loop` |
+| `src/pages/preview.vue` | `/preview` |
 
-`/` redirects to `/schema`. Shell chrome (locale / theme / infer / validate) lives in `src/layouts/PlaygroundLayout.vue`.
+Shell chrome (locale / theme / infer / validate) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
 
 ## What to try
 

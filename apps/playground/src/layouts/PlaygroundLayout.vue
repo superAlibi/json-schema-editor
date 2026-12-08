@@ -22,7 +22,7 @@ const {
   dataSchema,
 } = usePlaygroundState();
 
-const isSchemaTab = computed(() => route.name === "schema");
+const isSchemaTab = computed(() => route.path === "/schema");
 
 const navLinkClass = (active: boolean) =>
   [
@@ -92,26 +92,26 @@ const navLinkClass = (active: boolean) =>
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-2 dark:border-slate-800">
         <nav class="flex items-center gap-1" aria-label="Playground tabs">
           <RouterLink
-            :to="{ name: 'schema' }"
+            to="/schema"
             role="tab"
-            :aria-selected="route.name === 'schema'"
-            :class="navLinkClass(route.name === 'schema')"
+            :aria-selected="route.path === '/schema'"
+            :class="navLinkClass(route.path === '/schema')"
           >
             {{ shell.tabSchema }}
           </RouterLink>
           <RouterLink
-            :to="{ name: 'ui-loop' }"
+            to="/ui-loop"
             role="tab"
-            :aria-selected="route.name === 'ui-loop'"
-            :class="navLinkClass(route.name === 'ui-loop')"
+            :aria-selected="route.path === '/ui-loop'"
+            :class="navLinkClass(route.path === '/ui-loop')"
           >
             {{ shell.tabUiLoop }}
           </RouterLink>
           <RouterLink
-            :to="{ name: 'preview' }"
+            to="/preview"
             role="tab"
-            :aria-selected="route.name === 'preview'"
-            :class="navLinkClass(route.name === 'preview')"
+            :aria-selected="route.path === '/preview'"
+            :class="navLinkClass(route.path === '/preview')"
           >
             {{ shell.tabPreview }}
           </RouterLink>
