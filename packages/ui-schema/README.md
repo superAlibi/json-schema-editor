@@ -1,28 +1,20 @@
 # `@jse/ui-schema`
 
-Framework-agnostic **editor UI** layer: path-scoped `EditorUiSchema`, JSON Forms–style renderer registry (`tester` + `rank`), and theme presets.
-
-This package is for **schema-editor** extension points — not a Form UI Schema / business-form product.
+Framework-agnostic **editor UI** layer: JSON Forms–style renderer registry (`tester` + `rank`), slot context types, and theme presets.
 
 ## Renderer registry
 
-Register `{ name, renderer, tester, defaultOptions? }` entries. Dispatch picks the highest tester rank (`-1` = not applicable); ties prefer later entries. Force by name with `ui:renderer`.
+Register `{ name, renderer, tester, defaultOptions? }` entries. Dispatch picks the highest tester rank (`-1` = not applicable); ties prefer later entries. Override built-ins by registering a higher-rank entry for the same slot (or a path-scoped tester such as `pathEndsWith`).
 
-Host-owned widget parameters travel via `ui:options` / component props. The library provide/injects render context only.
+Host-owned widget parameters travel via `defaultOptions` / component props. The library provide/injects render context only.
 
-See:
+Built-in testers: `rankWith`, `and` / `or` / `not`, `isSlot`, `fieldTypeIs`, `schemaTypeIs`, `schemaHasRef`, `pathEndsWith`, `always`.
 
-- [Usage guide](../../docs/usage.md)
-- [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md)
-- [Spec: renderer-registry](../../docs/specs/renderer-registry.md)
+## Theme presets
 
-## UI schema directives
+`EditorThemePreset` carries optional `tokens`, Tailwind `classes`, and additional `renderers` merged after defaults.
 
-| Directive | Role |
-| --- | --- |
-| `ui:renderer` | Force renderer by `name` |
-| `ui:options` | Options passed to the component (host-written) |
-| `ui:readonly` / `ui:placeholder` / `ui:classNames` | Path UX overrides |
-| `ui:hidePropertyMeta` | Hide built-in title/description controls |
+## Spec / ADR
 
-Contexts: `KeyInputContext`, `TitleInputContext`, `OneOfInputContext`, `TypeSelectorContext`.
+- [`docs/specs/renderer-registry.md`](../../docs/specs/renderer-registry.md)
+- [`docs/adr/0001-jsonforms-style-renderer-registry.md`](../../docs/adr/0001-jsonforms-style-renderer-registry.md)

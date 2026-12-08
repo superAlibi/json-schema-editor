@@ -4,10 +4,8 @@ import {
   defineRendererEntry,
   dispatchRenderer,
   isSlot,
-  NOT_APPLICABLE,
-  optionIs,
+  pathEndsWith,
   rankWith,
-  resolveUiSchemaAtPath,
 } from "../src/index.ts";
 
 describe("tester + dispatch", () => {
@@ -45,53 +43,24 @@ describe("tester + dispatch", () => {
     ).toBe("tie");
   });
 
-  it("honors ui:renderer force over testers", () => {
-    const forced = defineRendererEntry({
-      name: "forced",
-      renderer: "F",
-      tester: () => NOT_APPLICABLE,
-    });
-    const natural = defineRendererEntry({
-      name: "natural",
-      renderer: "N",
-      tester: rankWith(10, isSlot("typeSelector")),
-    });
-
-    const uiNode = resolveUiSchemaAtPath({ "ui:renderer": "forced" }, []);
-    expect(
-      dispatchRenderer([natural, forced], {
-        slot: "typeSelector",
-        path: [],
-        schema: { type: "string" },
-        uiNode,
-      })?.name,
-    ).toBe("forced");
-  });
-
-  it("matches optionIs against resolved ui:options", () => {
-    const catalog = defineRendererEntry({
-      name: "dictKey",
+  it("matches pathEndsWith for path-scoped overrides", () => {
+    const countryKey = defineRendererEntry({
+      name: "countryKey",
       renderer: "D",
-      tester: rankWith(5, isSlot("keyInput"), optionIs("catalogGroup")),
+      tester: rankWith(5, isSlot("keyInput"), pathEndsWith("country")),
     });
-    const uiNode = resolveUiSchemaAtPath(
-      { "ui:options": { catalogGroup: "user" } },
-      [],
-    );
     expect(
-      dispatchRenderer([catalog], {
+      dispatchRenderer([countryKey], {
         slot: "keyInput",
-        path: ["x"],
+        path: ["profile", "country"],
         schema: { type: "string" },
-        uiNode,
       })?.name,
-    ).toBe("dictKey");
+    ).toBe("countryKey");
     expect(
-      dispatchRenderer([catalog], {
+      dispatchRenderer([countryKey], {
         slot: "keyInput",
-        path: ["x"],
+        path: ["profile", "role"],
         schema: { type: "string" },
-        uiNode: {},
       }),
     ).toBeUndefined();
   });

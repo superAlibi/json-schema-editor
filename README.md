@@ -7,7 +7,7 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | Package | Description |
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
-| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic editor UI layer: path `EditorUiSchema`, renderer registry (`defineRendererEntry` + testers), theme presets. |
+| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic editor UI layer: renderer registry (`defineRendererEntry` + testers), slot context types, theme presets. |
 | [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), dependency-free primitives, `--jse-*` tokens, Tailwind v4 preset, default renderers. |
 | [`@jse/vue-shadcn`](./packages/vue-shadcn) | shadcn-styled `keyInput` / `titleInput` theme pack (`renderers` rank 2). |
 | [`@jse/vue-nuxtui`](./packages/vue-nuxtui) | Nuxt UI-styled `keyInput` / `titleInput` theme pack without requiring Nuxt / `@nuxt/ui`. |
@@ -94,24 +94,17 @@ const customRenderers = [
     defaultOptions: { prefix: "biz_", allowCustom: true },
   }),
 ];
-
-// Host-written path hints (not a Form UI Schema product)
-const editorUiSchema = {
-  "ui:renderer": "catalogKey", // optional force-by-name
-  "ui:options": { prefix: "biz_", allowCustom: true },
-};
 ```
 
 ```vue
 <JsonSchemaEditor
   :schema="schema"
   :renderers="customRenderers"
-  :editor-ui-schema="editorUiSchema"
   @update:schema="schema = $event"
 />
 ```
 
-Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Force with `ui:renderer`. Custom widgets own their parameters; the editor only provide/injects render context. More examples (`typeSelector`, `oneOfInput`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
+Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Custom widgets own their parameters (`defaultOptions` / component state); the editor only provide/injects render context. There is no path-level `editorUiSchema`. More examples (`typeSelector`, `oneOfInput`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
 
 ## Theming (`--jse-*` + Tailwind CSS)
 

@@ -90,7 +90,7 @@ const CATALOG_GROUPS: Record<string, CatalogEntry[]> = {
   ],
 };
 
-// Host-owned optional props (plus ui:options) — framework does not meta-edit them.
+// Host-owned optional props (plus entry defaultOptions via ui-options) — framework does not meta-edit them.
 const props = defineProps<
   KeyInputContext & {
     prefix?: string;

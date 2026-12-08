@@ -5,7 +5,15 @@ Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md)
 
 ## Goal
 
-Define how schema-editor UI pieces are registered and selected at a path.
+Define how schema-editor UI pieces are registered and selected for a slot (and optional path). This repository edits **JSON Schema** only; it is not a Form UI Schema runtime.
+
+## Product boundary
+
+| In scope | Out of scope |
+| --- | --- |
+| JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
+| Slots: `keyInput` \| `titleInput` \| `oneOfInput` \| `typeSelector` \| `field` | Path-level `editorUiSchema` / `ui:*` directives |
+| Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
@@ -20,8 +28,8 @@ Define how schema-editor UI pieces are registered and selected at a path.
 
 1. The system MUST accept an ordered list of `EditorRendererEntry` values as the renderer set.
 2. Theme presets MUST contribute via `renderers` arrays merged left-to-right (later entries appended after earlier ones).
-3. Each entry MUST have a unique `name` within a registry used for forced selection; duplicate names MUST make the later entry win for `get(name)` and `ui:renderer` forcing.
-4. Host-owned widget parameters travel via `ui:options` / component props. The library MUST NOT require or meta-edit a `propsSchema` on entries.
+3. Each entry SHOULD have a unique `name` within a registry; duplicate names MUST make the later entry win for `get(name)`.
+4. Host-owned widget parameters travel via entry `defaultOptions` / component props (passed through as `uiOptions` at render time). The library MUST NOT require a path-level `EditorUiSchema` or meta-edit a `propsSchema` on entries.
 
 ### Context
 
@@ -29,15 +37,15 @@ Define how schema-editor UI pieces are registered and selected at a path.
    - `slot`
    - `path: string[]`
    - `schema: JSONSchema`
-   - optional `fieldType`, `uiNode`, `mode`
-6. `uiNode` MUST be the effective path-resolved `EditorUiSchema` directives for `path`.
+   - optional `fieldType`, `mode`
+6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
 
 ### Selection
 
-7. If `uiNode["ui:renderer"]` is a string, the system MUST select the entry with that `name` when present, ignoring testers.
-8. Otherwise the system MUST evaluate every entry's `tester(ctx)` and choose the maximum rank among results `>= 0`.
-9. If multiple entries share the maximum rank, the system MUST prefer the **later** entry in the renderer list.
-10. If no entry applies, dispatch MUST return `undefined` and the host MAY render a built-in fallback only if that fallback is itself registered as an entry (hosts SHOULD register defaults at low rank instead of hard-coding).
+7. The system MUST evaluate every entry's `tester(ctx)` and choose the maximum rank among results `>= 0`.
+8. If multiple entries share the maximum rank, the system MUST prefer the **later** entry in the renderer list.
+9. If no entry applies, dispatch MUST return `undefined` and the host MAY render a built-in fallback only if that fallback is itself registered as an entry (hosts SHOULD register defaults at low rank instead of hard-coding).
+10. The system MUST NOT select renderers by forcing a name from path `ui:renderer`.
 
 ### Testers
 
@@ -47,44 +55,48 @@ Define how schema-editor UI pieces are registered and selected at a path.
     - `and` / `or` / `not`
     - `isSlot(slot)`
     - `fieldTypeIs(type)` / `schemaTypeIs(type)`
-    - `optionIs(key, value?)` (matches `uiNode["ui:options"]`)
-    - `uiRendererIs(name)` (true when forced name matches — mainly for tests)
+    - `schemaHasRef()`
     - `pathEndsWith(...segments)`
+    - `always()`
 12. Predicates returning false MUST make `rankWith` return `NOT_APPLICABLE`.
+13. The library MUST NOT export path-UI helpers that only served `ui:options` / `ui:renderer` matching (`optionIs`, `uiRendererIs`, `resolveUiSchemaAtPath`, compile/decompile path UI entries).
 
-### UI Schema directives
+### Rejected / removed models
 
-13. Path UI schema MUST support:
-    - `ui:renderer?: string` — force entry by name
-    - `ui:options?: object`
-    - `ui:readonly?: boolean`
-    - `ui:placeholder?: string`
-    - `ui:classNames?: string`
-    - `ui:globalOptions?: object`
-    - `ui:hidePropertyMeta?: boolean`
-14. The system MUST NOT support `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`.
+14. The system MUST NOT expose path-level `editorUiSchema` / `ui:renderer` / `ui:options` / `ui:readonly` / `ui:placeholder` / `ui:classNames` / `ui:globalOptions` / `ui:hidePropertyMeta` / `"*"` wildcards on `JsonSchemaEditor` or `SchemaVisualEditor`.
+15. The system MUST NOT support legacy RJSF-style `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`, nor `:components` / named widget-map registries as the extension API.
+16. The system MUST NOT ship `UiSchemaEditor` / entry `propsSchema` meta-edit APIs in this repository.
 
 ### Vue host
 
-15. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps.
-16. Default key/title/oneOf/type/field editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
+17. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
+18. Default key/title/oneOf/type/field editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
+19. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
+20. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
 
 ## Scenarios
 
 ### Custom key catalog wins over default
 
-Given default key renderer rank 1 and `dictKey` entry `rankWith(5, isSlot("keyInput"))`  
+Given default key renderer rank 1 and `dictKey` entry `rankWith(5, isSlot("keyInput"))` with `defaultOptions: { prefix: "biz_" }`  
 When dispatching `{ slot: "keyInput", ... }`  
-Then `dictKey` is selected.
+Then `dictKey` is selected and its `defaultOptions` are passed as `uiOptions`.
 
-### Forced renderer
+### Path-scoped override via tester (not path UI schema)
 
-Given `ui:renderer: "pillType"` at path  
-When dispatching typeSelector  
-Then `pillType` is selected even if another tester scores higher.
+Given `rankWith(5, isSlot("keyInput"), pathEndsWith("country"))`  
+When dispatching at path `["profile", "country"]`  
+Then that entry is selected; at `["profile", "role"]` it is not.  
+No path `editorUiSchema` is consulted.
 
 ### Theme then app override
 
 Given theme title renderer rank 2 and app title renderer rank 2 appended later  
 When both testers apply  
 Then the app renderer wins (later at equal rank).
+
+### Rejected: force via ui:renderer
+
+Given any path tree with `"ui:renderer": "pillType"`  
+When mounting `JsonSchemaEditor`  
+Then there is no `:editor-ui-schema` prop and dispatch ignores such directives; selection is tester + rank only.

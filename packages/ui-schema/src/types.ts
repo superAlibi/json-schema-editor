@@ -94,7 +94,6 @@ export interface EditorRenderContext {
   path: string[];
   schema: JSONSchema;
   fieldType?: EditorFieldType;
-  uiNode?: EditorUiSchemaNode;
   mode?: "create" | "rename" | "edit";
 }
 
@@ -103,8 +102,8 @@ export type RankedTester = (ctx: EditorRenderContext) => number;
 
 /**
  * Single registration unit (JSON Forms–style renderer entry).
- * Host-owned widget parameters travel via `ui:options` / component props — not a
- * library-managed `propsSchema` meta-edit loop.
+ * Host-owned widget parameters travel via `defaultOptions` / component props — not a
+ * path-level EditorUiSchema or library-managed `propsSchema` meta-edit loop.
  */
 export interface EditorRendererEntry<TComponent = unknown> {
   name: string;
@@ -115,41 +114,10 @@ export interface EditorRendererEntry<TComponent = unknown> {
   defaultOptions?: Record<string, unknown>;
 }
 
-/** Path-level UI directives for the schema editor. */
-export interface EditorUiSchemaNode {
-  /** Force a registered renderer by `name`. */
-  "ui:renderer"?: string;
-  "ui:readonly"?: boolean;
-  "ui:placeholder"?: string;
-  "ui:classNames"?: string;
-  "ui:options"?: Record<string, unknown>;
-  "ui:globalOptions"?: Record<string, unknown>;
-  /**
-   * When true, hide built-in title/description controls for this path.
-   * Custom key renderers should write them via `KeyInputContext.onUpdateMeta`.
-   */
-  "ui:hidePropertyMeta"?: boolean;
-}
-
-/** Recursive path-keyed UI definition decoupled from JSON Schema data structure. */
-export type EditorUiSchema = EditorUiSchemaNode & {
-  "*"?: EditorUiSchema;
-  [propertyName: string]:
-    | EditorUiSchema
-    | EditorUiSchemaNode[keyof EditorUiSchemaNode]
-    | undefined;
-};
-
 /** Theme pack: tokens + classes + ordered renderer contributions. */
 export interface EditorThemePreset<TComponent = unknown> {
   name?: string;
   tokens?: Record<string, string>;
   classes?: EditorThemeClasses;
   renderers?: EditorRendererEntry<TComponent>[];
-}
-
-/** Flattened row produced by `decompileUiSchemaToEntries()`. */
-export interface UiSchemaEntry {
-  path: string[];
-  directives: EditorUiSchemaNode;
 }

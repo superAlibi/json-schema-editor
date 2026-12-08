@@ -14,13 +14,11 @@ export {
   isSlot,
   NOT_APPLICABLE,
   not,
-  optionIs,
   or,
   pathEndsWith,
   rankWith,
   schemaHasRef,
   schemaTypeIs,
-  uiRendererIs,
   type ContextPredicate,
 } from "./testers.ts";
 export type {
@@ -29,19 +27,11 @@ export type {
   EditorSlot,
   EditorThemeClasses,
   EditorThemePreset,
-  EditorUiSchema,
-  EditorUiSchemaNode,
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
   RankedTester,
   TitleInputContext,
   TypeSelectorContext,
-  UiSchemaEntry,
 } from "./types.ts";
-export {
-  compileEntriesToUiSchema,
-  decompileUiSchemaToEntries,
-  mergeThemePresets,
-  resolveUiSchemaAtPath,
-} from "./uiSchema.ts";
+export { mergeThemePresets } from "./uiSchema.ts";

@@ -2,31 +2,23 @@
 import type { JSONSchema } from "@jse/core";
 import type { TitleInputContext } from "@jse/ui-schema";
 import { computed } from "vue";
-import {
-  dispatchAtPath,
-  resolvePathUiSchema,
-  useEditorRenderers,
-} from "../../composables/useEditorRenderers.ts";
+import { dispatchAtPath, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 
 const props = defineProps<TitleInputContext & { schema?: JSONSchema }>();
 const registry = useEditorRenderers();
 
-const uiNode = computed(() => resolvePathUiSchema(registry.value, props.path));
 const entry = computed(() =>
   dispatchAtPath(registry.value, {
     slot: "titleInput",
     path: props.path,
     schema: props.schema ?? { type: "object" },
     mode: props.mode,
-    uiNode: uiNode.value,
   }),
 );
 
-const effectiveDisabled = computed(() => Boolean(props.disabled || uiNode.value["ui:readonly"]));
-const effectivePlaceholder = computed(() => uiNode.value["ui:placeholder"] ?? props.placeholder);
 const effectiveUiOptions = computed(() =>
-  uiNode.value["ui:options"] || props.uiOptions
-    ? { ...(uiNode.value["ui:options"] ?? {}), ...(props.uiOptions ?? {}) }
+  entry.value?.defaultOptions || props.uiOptions
+    ? { ...(entry.value?.defaultOptions ?? {}), ...(props.uiOptions ?? {}) }
     : undefined,
 );
 </script>
@@ -38,8 +30,8 @@ const effectiveUiOptions = computed(() =>
     :model-value="modelValue"
     :path="path"
     :mode="mode"
-    :disabled="effectiveDisabled"
-    :placeholder="effectivePlaceholder"
+    :disabled="disabled"
+    :placeholder="placeholder"
     :ui-options="effectiveUiOptions"
     :on-update="onUpdate"
     :on-commit="onCommit"

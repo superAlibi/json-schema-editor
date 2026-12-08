@@ -1,5 +1,5 @@
 import type { ObjectJSONSchema } from "@jse/core";
-import { defineRendererEntry, isSlot, optionIs, rankWith } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
@@ -210,13 +210,13 @@ describe("Renderer registry extension points", () => {
     expect((latest.properties?.country as ObjectJSONSchema).oneOf).toHaveLength(25);
   });
 
-  it("optionIs(preset) oneOf importer does not replace typeSelector or show undefined chips", async () => {
-    const DictOneOfViaPreset = defineComponent({
-      name: "DictOneOfViaPreset",
+  it("slot-scoped oneOf importer does not replace typeSelector or show undefined chips", async () => {
+    const DictOneOfViaSlot = defineComponent({
+      name: "DictOneOfViaSlot",
       props: ["options", "valueType", "path", "schema", "readOnly", "uiOptions", "onUpdate"],
       setup(props) {
         return () =>
-          h("div", { "data-dict-oneof-via-preset": String(props.uiOptions?.preset ?? "") }, [
+          h("div", { "data-dict-oneof-via-slot": String(props.uiOptions?.preset ?? "") }, [
             ...(Array.isArray(props.options)
               ? props.options.map((opt: { const?: unknown; title?: string }, index: number) =>
                   h(
@@ -249,28 +249,23 @@ describe("Renderer registry extension points", () => {
         renderers: [
           defineRendererEntry({
             name: "dictOneOf",
-            renderer: DictOneOfViaPreset,
-            tester: rankWith(5, isSlot("oneOfInput"), optionIs("preset")),
+            renderer: DictOneOfViaSlot,
+            tester: rankWith(5, isSlot("oneOfInput")),
             defaultOptions: { preset: "countries" },
           }),
         ],
-        editorUiSchema: {
-          country: {
-            "ui:options": { preset: "countries" },
-          },
-        },
       },
     });
 
     const card = wrapper.find('[data-jse-property="country"]');
     // typeSelector stays the default dropdown (not replaced by dictOneOf)
     expect(card.find("[data-jse-type-trigger]").exists()).toBe(true);
-    expect(card.find("[data-dict-oneof-via-preset]").exists()).toBe(false);
+    expect(card.find("[data-dict-oneof-via-slot]").exists()).toBe(false);
 
     await card.find("[data-jse-expand-toggle]").trigger("click");
     await nextTick();
 
-    expect(card.find('[data-dict-oneof-via-preset="countries"]').exists()).toBe(true);
+    expect(card.find('[data-dict-oneof-via-slot="countries"]').exists()).toBe(true);
     expect(card.text()).toContain("China");
     expect(card.text()).toContain("United States");
     expect(card.text()).not.toMatch(/bad:/);

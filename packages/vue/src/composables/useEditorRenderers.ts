@@ -5,10 +5,8 @@ import {
   type EditorRendererEntry,
   type EditorSlot,
   type EditorThemePreset,
-  type EditorUiSchema,
   mergeRendererEntries,
   mergeThemePresets,
-  resolveUiSchemaAtPath,
 } from "@jse/ui-schema";
 import {
   type Component,
@@ -24,7 +22,6 @@ import {
 
 export interface ResolvedEditorRenderers {
   renderers: EditorRendererEntry<Component>[];
-  editorUiSchema?: EditorUiSchema;
   enableEnumType: boolean;
   disabledFieldTypes: readonly EditorFieldType[];
   /** Explicit prop; `undefined` means auto (hide when key renderer ≠ default). */
@@ -34,7 +31,6 @@ export interface ResolvedEditorRenderers {
 export interface ProvideEditorRenderersOptions {
   renderers?: MaybeRefOrGetter<EditorRendererEntry<Component>[] | undefined>;
   themePreset?: MaybeRefOrGetter<EditorThemePreset<Component> | undefined>;
-  editorUiSchema?: MaybeRefOrGetter<EditorUiSchema | undefined>;
   enableEnumType?: MaybeRefOrGetter<boolean>;
   disabledFieldTypes?: MaybeRefOrGetter<readonly EditorFieldType[] | undefined>;
   hidePropertyMeta?: MaybeRefOrGetter<boolean | undefined>;
@@ -79,7 +75,6 @@ export function provideEditorRenderers(
 
     return {
       renderers,
-      editorUiSchema: toValue(options.editorUiSchema) ?? parentVal?.editorUiSchema,
       enableEnumType:
         options.enableEnumType !== undefined
           ? toValue(options.enableEnumType)
@@ -110,19 +105,11 @@ export function useEditorRenderers(): ComputedRef<ResolvedEditorRenderers> {
   return inject(EditorRenderersKey, emptyRegistry);
 }
 
-export function resolvePathUiSchema(
-  registry: ResolvedEditorRenderers,
-  path: string[],
-) {
-  return resolveUiSchemaAtPath(registry.editorUiSchema, path);
-}
-
 export function dispatchAtPath(
   registry: ResolvedEditorRenderers,
-  ctx: Omit<EditorRenderContext, "uiNode"> & { uiNode?: EditorRenderContext["uiNode"] },
+  ctx: EditorRenderContext,
 ): EditorRendererEntry<Component> | undefined {
-  const uiNode = ctx.uiNode ?? resolvePathUiSchema(registry, ctx.path);
-  return dispatchRenderer(registry.renderers, { ...ctx, uiNode });
+  return dispatchRenderer(registry.renderers, ctx);
 }
 
 export function shouldHidePropertyMeta(
@@ -130,10 +117,6 @@ export function shouldHidePropertyMeta(
   path: string[],
   schema: JSONSchema = { type: "object" },
 ): boolean {
-  const uiNode = resolvePathUiSchema(registry, path);
-  if (typeof uiNode["ui:hidePropertyMeta"] === "boolean") {
-    return uiNode["ui:hidePropertyMeta"];
-  }
   if (typeof registry.hidePropertyMeta === "boolean") {
     return registry.hidePropertyMeta;
   }
@@ -142,7 +125,6 @@ export function shouldHidePropertyMeta(
     slot: "keyInput",
     path,
     schema,
-    uiNode,
   });
   return Boolean(keyEntry && keyEntry.name !== "defaultKeyInput");
 }

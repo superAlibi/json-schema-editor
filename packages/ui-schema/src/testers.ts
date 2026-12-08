@@ -50,21 +50,6 @@ export function schemaHasRef(): ContextPredicate {
   return (ctx) => isObjectSchema(ctx.schema) && typeof ctx.schema.$ref === "string";
 }
 
-/** Match `ui:options[key]`, or merely require the key when `value` is omitted. */
-export function optionIs(key: string, value?: unknown): ContextPredicate {
-  return (ctx) => {
-    const options = ctx.uiNode?.["ui:options"];
-    if (!options || typeof options !== "object") return false;
-    if (!(key in options)) return false;
-    if (value === undefined) return true;
-    return options[key] === value;
-  };
-}
-
-export function uiRendererIs(name: string): ContextPredicate {
-  return (ctx) => ctx.uiNode?.["ui:renderer"] === name;
-}
-
 export function pathEndsWith(...segments: string[]): ContextPredicate {
   return (ctx) => {
     if (ctx.path.length < segments.length) return false;

@@ -9,7 +9,6 @@ import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
-  type EditorUiSchema,
   mergeThemePresets,
 } from "@jse/ui-schema";
 import { type Component, computed, onBeforeUnmount, watch } from "vue";
@@ -34,7 +33,6 @@ const props = withDefaults(
     schema?: JSONSchema;
     readOnly?: boolean;
     renderers?: EditorRendererEntry<Component>[];
-    editorUiSchema?: EditorUiSchema;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
@@ -67,7 +65,6 @@ const mergedPreset = computed(() =>
 const shouldProvideRenderers = computed(
   () =>
     props.renderers !== undefined ||
-    props.editorUiSchema !== undefined ||
     props.themePreset?.renderers !== undefined ||
     props.enableEnumType !== undefined ||
     props.disabledFieldTypes !== undefined ||
@@ -79,7 +76,6 @@ if (shouldProvideRenderers.value) {
     defaultRenderers: () => defaultRenderers,
     renderers: () => props.renderers,
     themePreset: () => mergedPreset.value,
-    editorUiSchema: () => props.editorUiSchema,
     enableEnumType:
       props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
     disabledFieldTypes:
