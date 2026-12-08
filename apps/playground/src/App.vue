@@ -24,17 +24,22 @@ import { createNuxtUiEditorTheme } from "@jse/vue-nuxtui";
 import "@jse/vue-nuxtui/styles.css";
 import { createShadcnEditorTheme } from "@jse/vue-shadcn";
 import "@jse/vue-shadcn/styles.css";
-import { type Component, computed, ref } from "vue";
+import { type Component, computed, provide, ref, watch } from "vue";
 import DictKeySelect from "./components/DictKeySelect.vue";
 import DictOneOfImporter from "./components/DictOneOfImporter.vue";
 import LiveFormPreview from "./components/LiveFormPreview.vue";
 import PillTypeSelector from "./components/PillTypeSelector.vue";
+import {
+  PLAYGROUND_LOCALE_KEY,
+  type ShellLocale,
+  shellMessages,
+} from "./shellI18n.ts";
 
 type TabId = "schema" | "ui-loop" | "preview";
 type ThemeKey = "light" | "dark" | "indigo" | "emerald" | "shadcn" | "nuxtui";
 
 const activeTab = ref<TabId>("schema");
-const locale = ref<"zh" | "en">("zh");
+const locale = ref<ShellLocale>("zh");
 const themeKey = ref<ThemeKey>("light");
 
 const enableCustomKey = ref(true);
@@ -44,6 +49,16 @@ const showInferencer = ref(false);
 const showValidator = ref(false);
 
 provideTranslation(() => (locale.value === "zh" ? zh : en));
+provide(PLAYGROUND_LOCALE_KEY, locale);
+
+const shell = computed(() => shellMessages[locale.value]);
+watch(
+  shell,
+  (messages) => {
+    document.title = messages.documentTitle;
+  },
+  { immediate: true },
+);
 
 // 1. Business Data Schema (strictly pure JSON Schema — zero UI noise)
 const dataSchema = ref<JSONSchema>({
@@ -329,10 +344,10 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div>
           <h1 class="text-base font-bold tracking-tight">
-            @jse Monorepo Playground
+            {{ shell.appTitle }}
           </h1>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Data Schema (@jse/core) · UI Definition &amp; propsSchema (@jse/ui-schema) · Vue 3 View (@jse/vue)
+            {{ shell.appSubtitle }}
           </p>
         </div>
 
@@ -340,14 +355,14 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
           <select
             v-model="themeKey"
             class="jse-select w-auto text-xs"
-            aria-label="Theme preset"
+            :aria-label="shell.themeAria"
           >
-            <option value="light">Theme: Default Light</option>
-            <option value="dark">Theme: Dark</option>
-            <option value="indigo">Theme: Indigo Tailwind</option>
-            <option value="emerald">Theme: Emerald Tailwind</option>
-            <option value="shadcn">Theme: shadcn key/title inputs</option>
-            <option value="nuxtui">Theme: Nuxt UI key/title inputs</option>
+            <option value="light">{{ shell.themeLight }}</option>
+            <option value="dark">{{ shell.themeDark }}</option>
+            <option value="indigo">{{ shell.themeIndigo }}</option>
+            <option value="emerald">{{ shell.themeEmerald }}</option>
+            <option value="shadcn">{{ shell.themeShadcn }}</option>
+            <option value="nuxtui">{{ shell.themeNuxtui }}</option>
           </select>
 
           <button
@@ -363,7 +378,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             class="jse-btn jse-btn-secondary jse-btn-sm"
             @click="showInferencer = true"
           >
-            Infer from JSON
+            {{ shell.inferFromJson }}
           </button>
 
           <button
@@ -371,7 +386,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             class="jse-btn jse-btn-primary jse-btn-sm"
             @click="showValidator = true"
           >
-            Validate JSON
+            {{ shell.validateJson }}
           </button>
         </div>
       </div>
@@ -390,7 +405,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             "
             @click="activeTab = 'schema'"
           >
-            1. Schema Editor (Data Schema)
+            {{ shell.tabSchema }}
           </button>
           <button
             type="button"
@@ -404,7 +419,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             "
             @click="activeTab = 'ui-loop'"
           >
-            2. UI Definition &amp; propsSchema Closed Loop
+            {{ shell.tabUiLoop }}
           </button>
           <button
             type="button"
@@ -418,22 +433,22 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             "
             @click="activeTab = 'preview'"
           >
-            3. Live Form Preview (Zero-Storybook)
+            {{ shell.tabPreview }}
           </button>
         </nav>
 
         <div v-if="activeTab === 'schema'" class="flex flex-wrap items-center gap-3 text-xs">
           <label class="flex items-center gap-1.5 cursor-pointer">
             <input v-model="enableCustomKey" type="checkbox" />
-            <span>Custom <code>keyInput</code></span>
+            <span>{{ shell.customKeyInput }}</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
             <input v-model="enableCustomOneOf" type="checkbox" />
-            <span>Custom <code>oneOfInput</code> (25-item batch)</span>
+            <span>{{ shell.customOneOfInput }}</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer">
             <input v-model="enableCustomType" type="checkbox" />
-            <span>Custom <code>typeSelector</code></span>
+            <span>{{ shell.customTypeSelector }}</span>
           </label>
         </div>
       </div>
@@ -454,25 +469,21 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
       <!-- Tab 2: UI Definition & propsSchema Meta Closed Loop -->
       <section v-else-if="activeTab === 'ui-loop'" class="space-y-4">
         <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-xs text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
-          <strong>Closed-Loop Meta Demo:</strong>
-          Edit <code>DictKeySelect</code>'s <code>propsSchema</code> on the left (using our own <code>JsonSchemaEditor</code>)
-          or click <em>Extract via Vue Runtime Extractor</em> — then configure its <code>ui:options</code> in
-          <code>UiSchemaEditor</code> on the right (validated live against that <code>propsSchema</code>).
-          Switch back to Tab 1 to see your changes take effect immediately!
+          {{ shell.closedLoopBanner }}
         </div>
 
         <div class="grid gap-4 lg:grid-cols-2">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm font-semibold">
-                Step A: Edit <code>DictKeySelect.propsSchema</code>
+                {{ shell.stepATitle }}
               </h2>
               <button
                 type="button"
                 class="jse-btn jse-btn-secondary jse-btn-sm"
                 @click="runRuntimeExtractionMerge"
               >
-                Extract via Vue Runtime Extractor &amp; Merge
+                {{ shell.extractMerge }}
               </button>
             </div>
 
@@ -480,7 +491,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
               v-if="lastExtractionDiagnostics.length > 0"
               class="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
             >
-              <strong>Extractor diagnostics ({{ lastExtractionDiagnostics.length }}):</strong>
+              <strong>{{ shell.extractorDiagnostics }} ({{ lastExtractionDiagnostics.length }}):</strong>
               {{ lastExtractionDiagnostics.map((d) => `${d.propName} (${d.code})`).join(", ") }}
             </div>
 
@@ -495,7 +506,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
 
           <div class="space-y-4">
             <h2 class="text-sm font-semibold">
-              Step B: Configure <code>EditorUiSchema</code> (Validated by live <code>propsSchema</code>)
+              {{ shell.stepBTitle }}
             </h2>
             <UiSchemaEditor
               :schema="dataSchema"
@@ -505,9 +516,9 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
               @update:ui-schema="uiSchema = $event"
             />
 
-            <details class="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-              <summary class="cursor-pointer text-xs font-semibold">
-                Inspect Decompiled Pure-JSON Component Manifest &amp; EditorUiSchema
+            <details class="rounded-lg border border-slate-200 bg-white p-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+              <summary class="cursor-pointer text-xs font-semibold text-slate-900 dark:text-slate-100">
+                {{ shell.inspectManifest }}
               </summary>
               <div class="mt-2 grid gap-2 md:grid-cols-2">
                 <pre class="rounded bg-slate-900 p-2 text-[11px] text-slate-100 overflow-x-auto">{{ JSON.stringify(uiSchema, null, 2) }}</pre>

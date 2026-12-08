@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { isObjectSchema, type JSONSchema, type ObjectJSONSchema, validateJson } from "@jse/core";
-import { computed, ref, watch } from "vue";
+import { type ComputedRef, computed, inject, ref, type Ref, watch } from "vue";
+import {
+  PLAYGROUND_LOCALE_KEY,
+  type ShellLocale,
+  shellMessages,
+} from "../shellI18n.ts";
 
 const props = defineProps<{
   schema: JSONSchema;
 }>();
+
+const locale = inject<Ref<ShellLocale> | ComputedRef<ShellLocale>>(PLAYGROUND_LOCALE_KEY, ref("zh"));
+const shell = computed(() => shellMessages[locale.value]);
 
 const formData = ref<Record<string, unknown>>({});
 
@@ -66,13 +74,13 @@ const validation = computed(() => validateJson(serializedJson.value, props.schem
   <div class="grid gap-4 lg:grid-cols-2">
     <div class="jse-root">
       <div class="jse-toolbar">
-        <span class="jse-title">Live Form Preview (Props/JSON Schema Driven)</span>
-        <span class="jse-badge jse-badge-object">{{ rootProperties.length }} fields</span>
+        <span class="jse-title">{{ shell.previewTitle }}</span>
+        <span class="jse-badge jse-badge-object">{{ rootProperties.length }} {{ shell.previewFields }}</span>
       </div>
 
       <div class="jse-visual-body jse-stack">
         <p v-if="rootProperties.length === 0" class="jse-muted">
-          Add top-level properties in the Schema Editor to preview an interactive form here.
+          {{ shell.previewEmpty }}
         </p>
 
         <div v-for="field in rootProperties" :key="field.name" class="jse-field">

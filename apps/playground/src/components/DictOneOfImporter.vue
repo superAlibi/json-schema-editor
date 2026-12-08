@@ -2,7 +2,12 @@
 import type { OneOfOption } from "@jse/core";
 import type { OneOfInputContext } from "@jse/ui-schema";
 import { DefaultOneOfInput } from "@jse/vue";
-import { computed, ref, watch } from "vue";
+import { type ComputedRef, computed, inject, ref, type Ref, watch } from "vue";
+import {
+  PLAYGROUND_LOCALE_KEY,
+  type ShellLocale,
+  shellMessages,
+} from "../shellI18n.ts";
 
 const PRESETS: Record<string, { label: string; options: OneOfOption[] }> = {
   countries: {
@@ -59,6 +64,9 @@ const PRESETS: Record<string, { label: string; options: OneOfOption[] }> = {
 
 const props = defineProps<OneOfInputContext>();
 
+const locale = inject<Ref<ShellLocale> | ComputedRef<ShellLocale>>(PLAYGROUND_LOCALE_KEY, ref("zh"));
+const shell = computed(() => shellMessages[locale.value]);
+
 const configuredPresetKey = computed(() =>
   typeof props.uiOptions?.preset === "string" && props.uiOptions.preset in PRESETS
     ? props.uiOptions.preset
@@ -88,7 +96,7 @@ const applyPreset = (presetKey: string) => {
       class="flex flex-wrap items-center gap-1.5 rounded-md border border-dashed border-indigo-300 bg-indigo-50/50 p-2 dark:border-indigo-700 dark:bg-indigo-950/30"
     >
       <span class="text-xs font-medium text-indigo-700 dark:text-indigo-300">
-        Batch Dictionary Import:
+        {{ shell.batchDictionaryImport }}
       </span>
       <button
         v-for="(preset, key) in PRESETS"
