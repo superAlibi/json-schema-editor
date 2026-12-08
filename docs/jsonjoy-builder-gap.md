@@ -157,7 +157,7 @@ jsonjoy **更好**的地方，主要是：
 11. patternProperties UI。  
 12. 外部 `$ref` resolver。  
 13. 布局 slot（FieldFrame…）—— 仅当要做 design-system 白标时再挖。  
-14. **不要**为对齐而去掉 `propsSchema` / UiSchema 闭环——这是我方差异化优势。
+14. **不要**为对齐而去掉库内 `propsSchema` / `UiSchemaEditor` 元编辑能力——这是相对 jsonjoy 的差异化；但 **playground 不再演示** EditorUiSchema 闭环（推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文），见 [`usage.md` §4.6](./usage.md) / [`architecture.md` §3](./architecture.md)。
 
 ### 明确不建议
 

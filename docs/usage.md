@@ -300,9 +300,21 @@ const editorUiSchema = {
 
 **不再支持：** `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`。
 
-### 4.6 与 `UiSchemaEditor` / propsSchema
+### 4.6 推荐用法 vs `UiSchemaEditor` / propsSchema
 
-可选：用 `UiSchemaEditor` 可视化绑定路径 → renderer，并用 entry 的 `propsSchema` 生成/校验 `ui:options`。Playground 侧重第三方用法（页面自管自定义控件选项 + 注册 renderer），不再演示 propsSchema 编辑闭环。细节见 [`architecture.md` §3](./architecture.md)。
+**推荐（第三方 / playground 路径）**
+
+1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store，不要指望编辑器用 `EditorUiSchema` 回写再驱动组件）。
+2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发 `EditorRenderContext`（`modelValue`、`onUpdate`、`uiOptions`、slot 元数据）。
+3. 需要路径级提示时，可仍传精简的 `editorUiSchema`（如某字段的 `ui:options` / `ui:renderer`），但这是**宿主写入的配置**，不是「用另一个 Schema 编辑器编辑 propsSchema 再写回 registry」的闭环。
+
+**为何 playground 不再演示 EditorUiSchema 闭环**
+
+曾有的 `/ui-loop` 示例会用 `UiSchemaEditor` + entry `propsSchema` 可视化编辑 `ui:options` 并写回，容易把「元编辑 UI 定义」误当成常规集成方式。真实接入方几乎总是：**自管参数 → 注册 renderer → 吃框架上下文**。因此 playground 只保留 `/schema`、`/preview` 第三方式示例，不再演示该闭环。
+
+**可选能力（仍保留在库内）**
+
+`UiSchemaEditor`、entry 上的 `propsSchema`、`validateOptions` / manifest 仍可用，适合自建「UI 定义编辑器」产品；细节见 [`architecture.md` §3](./architecture.md)。不要把 playground 缺页理解成 API 已删除。
 
 ---
 
