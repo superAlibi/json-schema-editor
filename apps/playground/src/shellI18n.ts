@@ -51,8 +51,8 @@ const zh: ShellMessages = {
   customOneOfInput: "自定义 oneOfInput（25 项批量）",
   customTypeSelector: "自定义 typeSelector",
   closedLoopBanner:
-    "闭环 Meta 演示：在左侧用 JsonSchemaEditor 编辑 DictKeySelect 的 propsSchema，或点击「运行时提取并合并」；再在右侧 UiSchemaEditor 配置 ui:options（按该 propsSchema 实时校验）。切回 Tab 1 即可立即看到效果。",
-  stepATitle: "步骤 A：编辑 DictKeySelect.propsSchema",
+    "闭环 Meta 演示：左侧是 DictKeySelect 的「选项说明书」propsSchema（初始已带 prefix / catalogGroup / allowCustom 示例字段，不是空 Schema）。可继续手改，或点「运行时提取并合并」从组件 props 合并出更多项（如 placeholder）。右侧用这份说明书校验各路径的 ui:options。切回 Tab 1 即可看到控件行为变化。",
+  stepATitle: "步骤 A：编辑 DictKeySelect.propsSchema（含示例字段）",
   extractMerge: "运行时提取并合并",
   extractorDiagnostics: "提取诊断",
   stepBTitle: "步骤 B：配置 EditorUiSchema（由实时 propsSchema 校验）",
@@ -83,8 +83,8 @@ const en: ShellMessages = {
   customOneOfInput: "Custom oneOfInput (25-item batch)",
   customTypeSelector: "Custom typeSelector",
   closedLoopBanner:
-    "Closed-Loop Meta Demo: Edit DictKeySelect's propsSchema on the left (using our own JsonSchemaEditor) or click Extract via Vue Runtime Extractor — then configure its ui:options in UiSchemaEditor on the right (validated live against that propsSchema). Switch back to Tab 1 to see your changes take effect immediately!",
-  stepATitle: "Step A: Edit DictKeySelect.propsSchema",
+    "Closed-Loop Meta Demo: The left pane edits DictKeySelect's propsSchema (it starts with sample fields prefix / catalogGroup / allowCustom — not an empty schema). Edit by hand, or click Extract & Merge to pull more props from the component (e.g. placeholder). The right pane validates each path's ui:options against that propsSchema. Switch back to Tab 1 to see control behavior update.",
+  stepATitle: "Step A: Edit DictKeySelect.propsSchema (includes sample fields)",
   extractMerge: "Extract via Vue Runtime Extractor & Merge",
   extractorDiagnostics: "Extractor diagnostics",
   stepBTitle: "Step B: Configure EditorUiSchema (Validated by live propsSchema)",

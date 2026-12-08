@@ -153,7 +153,7 @@ const validationTree = computed(() => buildValidationTree(store.schema.value, t.
     <div :class="mergeThemeClass('jse-toolbar', theme.header)">
       <div class="jse-row-gap">
         <span class="jse-title">{{ t.schemaEditorEditModeVisual }}</span>
-        <span v-if="!readOnly" class="jse-muted">{{ t.visualEditorNoFieldsHint2 }}</span>
+        <span v-if="!readOnly && !hasFields" class="jse-muted">{{ t.visualEditorNoFieldsHint2 }}</span>
       </div>
       <AddFieldButton v-if="!readOnly" :path="[]" />
     </div>
