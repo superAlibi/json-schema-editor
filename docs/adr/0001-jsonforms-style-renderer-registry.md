@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted（修订：路径级 `EditorUiSchema` 已裁掉）
+Accepted（修订：路径级 `EditorUiSchema` / `ui:*` 已裁掉）
 
 ## Context
 
@@ -18,34 +18,46 @@ JSON Forms 用 `{ renderer, tester }[]`：tester 对上下文打分，最高分�
 
 本仓库仍在设计阶段，**不做旧 API 兼容**。
 
+## Product boundary（本仓）
+
+| 做 | 不做 |
+| --- | --- |
+| JSON Schema **编辑与生成** | Form UI Schema / 业务表单控件映射产品 |
+| 自定义插槽：`keyInput` / `titleInput` / `oneOfInput` / `typeSelector`（及预留 `field`） | 路径级 `editorUiSchema` / `ui:renderer` / `ui:options` 等 `ui:*` 指令 |
+| 宿主自管自定义控件状态与参数；框架只 provide/inject 渲染上下文 | `UiSchemaEditor` / entry `propsSchema` 元编辑闭环 |
+
+Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑器核心。
+
 ## Options considered
 
-- **A. 继续 RJSF named slots** — 已实现，但对「按能力匹配」弱。
-- **B. JSON Forms tester + rank（本决策）** — 注册为 entry 数组；dispatch 选最高 rank；早期曾附带路径级 `EditorUiSchema` 作宿主配置（后裁掉）。
-- **C. 仅 Vue provide/inject 组件 map** — 框架耦合，主题 rank 与跨框架复用弱。
+- **A. 继续 RJSF named slots** — 已实现，但对「按能力匹配」弱。**否决**（作为主模型）。
+- **B. JSON Forms tester + rank（本决策）** — 注册为 entry 数组；dispatch 选最高 rank。早期曾附带路径级 `EditorUiSchema` 作宿主配置；**路径层已裁掉**，只保留 registry + 插槽。
+- **C. 仅 Vue provide/inject 组件 map** — 框架耦合，主题 rank 与跨框架复用弱。**否决**。
+- **D. 路径级 `EditorUiSchema` + `ui:*` 强制/配参** — 易与 Form UI Schema 混淆，且与「宿主自管 + 插槽 rank」重复。**否决并删除**。
+- **E. 库内 propsSchema / UiSchemaEditor 元编辑** — Form UI 产品气味。**否决并删除**。
 
 ## Decision
 
 1. `@jse/ui-schema` 以 **`EditorRendererEntry { name, renderer, tester, defaultOptions? }`** 为唯一注册单元。
-2. Dispatch 输入为 **`EditorRenderContext`**（至少含 `slot`、`path`、`schema`、可选 `fieldType` / `mode`）。
+2. Dispatch 输入为 **`EditorRenderContext`**（至少含 `slot`、`path`、`schema`、可选 `fieldType` / `mode`）。**不含**路径解析出的 `uiNode`。
 3. Tester 返回 `number`；`-1`（`NOT_APPLICABLE`）表示不适用；适用者中 **rank 最大** 胜出；并列时 **后注册优先**。
-4. **不**暴露路径级 `editorUiSchema` / `ui:renderer` / `ui:options`；覆盖内置靠更高 rank（或 `pathEndsWith` 等路径 tester）。历史上的 `ui:keyWidget` 等命名槽位指令已删除。
+4. **不**暴露路径级 `editorUiSchema` / `ui:renderer` / `ui:options` / 相关 `ui:*`。覆盖内置靠更高 rank（路径细分可用 `pathEndsWith` 等 tester）。历史上的 `ui:keyWidget` 等命名槽位指令已删除。
 5. 主题包通过 **`renderers: EditorRendererEntry[]`** 贡献条目，不再提供 `registry.widgets|fields|templates` map。
-6. **宿主自管参数**：自定义控件状态与选项由宿主维护；框架只 provide/inject 渲染上下文，并可将 entry `defaultOptions` 传入组件 `uiOptions`。本仓不提供 `propsSchema` / `UiSchemaEditor` 元编辑闭环，也不做 Form UI Schema 产品。
-7. Vue 侧删除 `:components` 简写与 `#key-input` 等 scoped slot 覆盖；统一 `:renderers`（及 theme preset 内的 renderers）。
+6. **宿主自管参数**：自定义控件状态与选项由宿主维护；框架只 provide/inject 渲染上下文，并可将 entry `defaultOptions` 传入组件 `uiOptions`。
+7. Vue 侧删除 `:components` 简写、`#key-input` 等 scoped slot 覆盖、以及 `:editor-ui-schema`；统一 `:renderers`（及 theme preset 内的 renderers）。
 
 ## Rationale
 
-- 与 JSON Forms 心智模型对齐，降低自定义控件心智负担。
-- tester 组合子（`rankWith` / `and` / `or` / `isSlot` / …）比槽位表更可组合。
+- 与 JSON Forms 心智模型对齐（tester + rank），同时把「路径 UI Schema」从核心 API 拿掉，避免接入方当成 Form UI 产品。
+- tester 组合子（`rankWith` / `and` / `or` / `isSlot` / `pathEndsWith` / …）比槽位表或路径 `ui:*` 更可组合。
 - 设计阶段无迁移成本，直接切到目标 API 优于长期兼容层。
-- 本仓库产品范围是 JSON Schema 编辑与生成；路径 `EditorUiSchema` 与 Form UI 元编辑并进核心会误导接入方。
+- 本仓库产品范围是 JSON Schema 编辑与生成。
 
 ## Consequences
 
-- **更容易**：主题与业务自定义都变成数组展开；按 slot / schema 类型 / 路径段匹配。
+- **更容易**：主题与业务自定义都变成数组展开；按 slot / schema 类型 / 路径段 matcher 匹配；参数留在宿主。
 - **更难**：调用方需理解 tester/rank；调试时要看谁赢了 dispatch。
-- **破坏性**：`EditorRegistry` / `createComponentRegistry` / `ui:*Widget` / `:components`、路径 `editorUiSchema` / `ui:*`、以及 `UiSchemaEditor` / propsSchema 管线均已移出。
+- **破坏性（已落地）**：`EditorRegistry` / `createComponentRegistry` / `ui:*Widget` / `:components`、路径 `editorUiSchema` / `ui:*`、以及 `UiSchemaEditor` / propsSchema 管线均已移出。
 - **后续**：field editors（`StringEditor` 等）也应注册为 `slot: "field"` 的低 rank 默认条目，由 `TypeEditor` dispatch。
 
 ## Spec
