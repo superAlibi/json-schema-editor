@@ -5,7 +5,15 @@ const props = defineProps<TypeSelectorContext>();
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Field type">
+  <!--
+    Host-owned layout: cap width so pills wrap inside the visual panel.
+    Without max-width, flex-wrap prefers one long row and overflows .jse-property-actions.
+  -->
+  <div
+    class="flex min-w-0 max-w-[13.5rem] flex-wrap items-center justify-end gap-1"
+    role="radiogroup"
+    aria-label="Field type"
+  >
     <button
       v-for="opt in props.options"
       :key="opt"
