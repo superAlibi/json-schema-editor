@@ -2,7 +2,9 @@
 
 Interactive demos for `@jse/vue` + `@jse/vue-shadcn` + `@jse/vue-nuxtui`: themes, custom renderer registration, and live form preview.
 
-Each page is a **standalone third-party-style example**: its own sample data, renderer registration, and copy. Pages do not share editor state. Custom widget options stay in the page (or host app); the framework only supplies render context.
+Each page is a **standalone third-party-style example**: its own sample data, renderer registration, and copy. Pages do not share editor state.
+
+**Integration posture (intentional):** custom widgets own their state and parameters in the host page; the framework only **provide/inject**s render context at paint time. This app does **not** demo an `EditorUiSchema` / `propsSchema` closed editing loop (the old `/ui-loop` page was removed). Optional meta-editing APIs still live in `@jse/vue` — see [`docs/usage.md` §4.6](../../docs/usage.md).
 
 ## Run
 

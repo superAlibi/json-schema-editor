@@ -21,7 +21,7 @@ jse-monorepo/
 │   ├── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
 │   └── themes/        # （预留）更多第三方 UI 主题包（如 antd、naive）
 ├── apps/
-│   └── playground/    # @jse/playground — 交互演示（自定义控件、Tailwind 主题、propsSchema 闭环、实时表单预览）
+│   └── playground/    # @jse/playground — 交互演示（自定义控件、Tailwind 主题、实时表单预览；不演示 EditorUiSchema 元编辑闭环）
 └── docs/
     └── architecture.md
 ```
@@ -104,6 +104,18 @@ export interface EditorRendererEntry<TComponent = unknown> {
 
 一切使用同一种语言：**JSON Schema 描述业务数据；`EditorUiSchema` 选择 renderer 与选项；`propsSchema`（同样是 JSON Schema）描述并校验每个组件的选项。**
 
+### 推荐集成 vs 元编辑闭环（产品决策）
+
+上述闭环描述的是**库内可选能力**（`UiSchemaEditor`、entry `propsSchema`、`validateOptions` / manifest），不是默认接入姿势。
+
+| | 推荐（第三方 / playground） | 可选（自建 UI 定义编辑器） |
+| --- | --- | --- |
+| **参数与状态** | 自定义组件 / 宿主页面**自管** | 用 `propsSchema` + `UiSchemaEditor` 生成并校验 `ui:options` |
+| **框架职责** | 渲染时 **provide / inject** 下发 `EditorRenderContext` | 同左；另可编辑路径级 `EditorUiSchema` |
+| **playground** | 只演示 `/schema`、`/preview` | **不再**提供 `/ui-loop` 式 EditorUiSchema 闭环示例 |
+
+原因：常规集成几乎总是「自管参数 → 注册 renderer → 消费上下文」；把 propsSchema↔UiSchema 元编辑当成主路径，会误导接入方。API 未删；playground 有意不演示。见 [`usage.md` §4.6](./usage.md)。
+
 ---
 
 ## 4. 反编译组件与 UI 定义：Storybook 管线、降级规则与借用评估
@@ -177,7 +189,7 @@ StrictArgTypes
 - **源码核实证据（`storybook/package.json` v11.1.0-alpha.0 与 `@storybook/addon-docs/package.json`）**：
   - **公开 API 狭窄 vs. 不稳定内部**：`storybook` 的稳定公开入口仅限 `./preview-api`、`./manager-api`、`./theming`、`./test`、`./actions`、`./backgrounds`、`./viewport`、`./highlight`。几乎所有 docgen、component-meta、controls、docs 管道都在 **`./internal/*`**（`storybook/internal/docs-tools`、`storybook/internal/component-meta`、`storybook/internal/preview-api`、`storybook/internal/types`、`storybook/internal/components`），跨版本明确标为内部且不稳定。
   - **重度 React 与架构耦合**：Storybook 的 Manager、Controls 面板与 `@storybook/addon-docs/blocks` 硬依赖 **React + ReactDOM + Emotion（`@emotion/react`）+ MDX（`@mdx-js/react`）+ Manager/Preview iframe Channel IPC**。把它们嵌进 Vue 或 Solid 产品（或轻量无头 SDK）会拖入完整第二套 UI 框架、数兆字节包体积，以及脆弱的 iframe/channel 管道。
-- **明确建议**：直接在我们自己的 **`propsSchema`（JSON Schema）+ 轻量原生表单渲染器 + `@jse/core` 的 `validateJson`** 上构建 UI 定义编辑器与实时预览（已在 `@jse/vue` 的 `UiSchemaEditor` 与 `apps/playground` 的 `LiveFormPreview` 中实现）。这能提供真正的 JSON Schema 校验、零 React 锁定、极小包体积，以及完整的多框架可移植性。
+- **明确建议**：若要自建「UI 定义编辑器」，直接在我们自己的 **`propsSchema`（JSON Schema）+ 轻量原生表单渲染器 + `@jse/core` 的 `validateJson`** 上构建（`@jse/vue` 的 `UiSchemaEditor` 已实现选项表单；实时数据预览见 playground `LiveFormPreview`）。playground **不再**演示用 `UiSchemaEditor` 编辑 `EditorUiSchema` / `propsSchema` 的闭环；那是可选产品能力，不是默认 demo。这能提供真正的 JSON Schema 校验、零 React 锁定、极小包体积，以及完整的多框架可移植性。
 
 ### 4.4 市场格局：组件 Props 提取器与直出 JSON Schema 工具（已对照源码核实）
 
@@ -246,7 +258,7 @@ StrictArgTypes
 3. **Dispatch**：`ui:renderer` 强制按名；否则最高 rank 胜出，并列后注册优先。
 4. **路径 `EditorUiSchema`**：`ui:renderer`、`ui:options`、`ui:readonly`、`ui:placeholder`、`ui:classNames`、`ui:globalOptions`、`ui:hidePropertyMeta`、`"*"` 通配。
 5. **主题包**：`EditorThemePreset.renderers` 数组展开（如 `shadcnEditorTheme` / `nuxtUiEditorTheme`），不再提供 `registry.widgets` map。
-6. **propsSchema 闭环保留**：entry 可声明选项 schema，供 `UiSchemaEditor` / manifest / `validateOptions` 使用。
+6. **propsSchema 能力保留（非 playground 主 demo）**：entry 可声明选项 schema，供 `UiSchemaEditor` / manifest / `validateOptions` 使用；推荐集成仍是宿主自管参数 + provide/inject 上下文。
 
 | 方面 | JSON Forms | 本 Monorepo（`@jse/*`） |
 | --- | --- | --- |
