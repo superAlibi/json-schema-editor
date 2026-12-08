@@ -8,6 +8,7 @@ Register `{ name, renderer, tester, propsSchema? }` entries. Dispatch picks the 
 
 See:
 
+- [Usage guide](../../docs/usage.md)
 - [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md)
 - [Spec: renderer-registry](../../docs/specs/renderer-registry.md)
 

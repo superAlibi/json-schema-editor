@@ -28,6 +28,10 @@ UI field types are **not** 1:1 with every JSON Schema keyword:
 
 Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum`) → UI `enum` when `enableEnumType` is true; otherwise a combinator key wins. Gate product Choice with `:enable-enum-type="false"` without hiding combinators. Hide any types via `:disabled-field-types="['boolean','allOf']"` (default all enabled). `"ref"` (`$ref`) is available in type pickers.
 
+## Usage guide
+
+End-to-end integration (install, editing, custom `renderer` / `typeSelector`, attribution): **[`docs/usage.md`](./docs/usage.md)** (中文). Architecture and ADR/Spec remain the source of truth for design decisions.
+
 ## Quick Start (Vue 3)
 
 ```vue
@@ -112,7 +116,7 @@ const editorUiSchema = {
 />
 ```
 
-Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Force with `ui:renderer`. Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
+Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Force with `ui:renderer`. More examples (`typeSelector`, `oneOfInput`, `propsSchema`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
 
 ## Theming (`--jse-*` + Tailwind CSS)
 
@@ -147,7 +151,7 @@ pnpm build
 pnpm dev
 ```
 
-More detail: [`docs/architecture.md`](./docs/architecture.md), [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md), [`CHANGELOG.md`](./CHANGELOG.md).
+More detail: [`docs/usage.md`](./docs/usage.md), [`docs/architecture.md`](./docs/architecture.md), [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md), [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Attribution & License
 
