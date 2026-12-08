@@ -79,7 +79,7 @@ const navLinkClass = (active: boolean) =>
       </div>
 
       <nav
-        class="mx-auto flex max-w-7xl items-center gap-1 border-t border-slate-100 px-4 py-2 dark:border-slate-800"
+        class="mx-auto flex max-w-7xl flex-wrap items-center gap-1 border-t border-slate-100 px-4 py-2 dark:border-slate-800"
         aria-label="Playground demos"
       >
         <RouterLink
@@ -88,6 +88,27 @@ const navLinkClass = (active: boolean) =>
           :class="navLinkClass(route.path === '/schema')"
         >
           {{ shell.tabSchema }}
+        </RouterLink>
+        <RouterLink
+          to="/key-input"
+          :aria-current="route.path === '/key-input' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/key-input')"
+        >
+          {{ shell.tabKeyInput }}
+        </RouterLink>
+        <RouterLink
+          to="/one-of-input"
+          :aria-current="route.path === '/one-of-input' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/one-of-input')"
+        >
+          {{ shell.tabOneOfInput }}
+        </RouterLink>
+        <RouterLink
+          to="/type-selector"
+          :aria-current="route.path === '/type-selector' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/type-selector')"
+        >
+          {{ shell.tabTypeSelector }}
         </RouterLink>
         <RouterLink
           to="/preview"
