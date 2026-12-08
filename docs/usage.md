@@ -300,9 +300,9 @@ const editorUiSchema = {
 
 **不再支持：** `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`。
 
-### 4.6 与 `UiSchemaEditor` / propsSchema 闭环
+### 4.6 与 `UiSchemaEditor` / propsSchema
 
-可选：用 `UiSchemaEditor` 可视化绑定路径 → renderer，并用 entry 的 `propsSchema` 生成/校验 `ui:options`。Playground「ui-loop」页演示了用另一个 `JsonSchemaEditor` 编辑 `propsSchema` 再写回 registry 的闭环。细节见 [`architecture.md` §3](./architecture.md)。
+可选：用 `UiSchemaEditor` 可视化绑定路径 → renderer，并用 entry 的 `propsSchema` 生成/校验 `ui:options`。Playground 侧重第三方用法（页面自管自定义控件选项 + 注册 renderer），不再演示 propsSchema 编辑闭环。细节见 [`architecture.md` §3](./architecture.md)。
 
 ---
 

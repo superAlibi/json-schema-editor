@@ -90,13 +90,6 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabSchema }}
         </RouterLink>
         <RouterLink
-          to="/ui-loop"
-          :aria-current="route.path === '/ui-loop' ? 'page' : undefined"
-          :class="navLinkClass(route.path === '/ui-loop')"
-        >
-          {{ shell.tabUiLoop }}
-        </RouterLink>
-        <RouterLink
           to="/preview"
           :aria-current="route.path === '/preview' ? 'page' : undefined"
           :class="navLinkClass(route.path === '/preview')"

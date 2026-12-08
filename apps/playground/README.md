@@ -1,8 +1,8 @@
 # `@jse/playground`
 
-Interactive demos for `@jse/vue` + `@jse/vue-shadcn` + `@jse/vue-nuxtui` + the `propsSchema` / `EditorUiSchema` closed loop.
+Interactive demos for `@jse/vue` + `@jse/vue-shadcn` + `@jse/vue-nuxtui`: themes, custom renderer registration, and live form preview.
 
-Each page is a **standalone third-party-style example**: its own sample data, renderer registration, and copy. Pages do not share editor state.
+Each page is a **standalone third-party-style example**: its own sample data, renderer registration, and copy. Pages do not share editor state. Custom widget options stay in the page (or host app); the framework only supplies render context.
 
 ## Run
 
@@ -24,7 +24,6 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | --- | --- | --- |
 | `src/pages/index.vue` | `/` → redirects to `/schema` | — |
 | `src/pages/schema.vue` | `/schema` | Data schema editor + optional custom renderers |
-| `src/pages/ui-loop.vue` | `/ui-loop` | propsSchema ↔ EditorUiSchema closed loop |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
 Shell chrome only (locale / theme / nav) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
@@ -43,7 +42,6 @@ Shared helpers kept intentionally small:
 | Product Choice (labeled oneOf) | `/schema` sample fields `country`, `role` |
 | Combinator oneOf | `/schema` sample field `paymentMethod` |
 | Custom `keyInput` / batch `oneOfInput` | Toggles on `/schema` |
-| UI definition editor | `/ui-loop` |
 | Live form preview | `/preview` |
 
 No product API is defined here; this app only validates the packages.
