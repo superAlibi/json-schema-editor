@@ -25,4 +25,4 @@ import {
 } from "@jse/core";
 ```
 
-See root [`README.md`](../../README.md) and [`docs/architecture.md`](../../docs/architecture.md).
+See root [`README.md`](../../README.md), [`docs/usage.md`](../../docs/usage.md), and [`docs/architecture.md`](../../docs/architecture.md).

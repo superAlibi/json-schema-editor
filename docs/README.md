@@ -14,6 +14,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
+| [`usage.md`](./usage.md) | 安装、快速开始、编辑用法、自定义 renderer |
 | [`architecture.md`](./architecture.md) | 包拓扑与分层总览 |
 | [`adr/`](./adr/) | 架构决策记录 |
 | [`specs/`](./specs/) | 能力规格 |

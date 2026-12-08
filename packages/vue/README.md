@@ -34,6 +34,6 @@ const renderers = [
 
 Or use a theme pack: [`@jse/vue-shadcn`](../vue-shadcn) / [`@jse/vue-nuxtui`](../vue-nuxtui) via `:theme-preset`.
 
-See [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md) and [Spec](../../docs/specs/renderer-registry.md).
+Full integration guide: [`docs/usage.md`](../../docs/usage.md). Registry contract: [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md) and [Spec](../../docs/specs/renderer-registry.md).
 
 Styles: `@jse/vue/styles.css`, `@jse/vue/tokens.css`, `@jse/vue/tailwind.css`.

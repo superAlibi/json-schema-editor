@@ -7,6 +7,7 @@
 | 路径 | 回答什么 |
 | --- | --- |
 | [`docs/README.md`](./docs/README.md) | 文档怎么组织 |
+| [`docs/usage.md`](./docs/usage.md) | 安装 / 快速开始 / 编辑 / 自定义 renderer（集成方） |
 | [`docs/architecture.md`](./docs/architecture.md) | 系统全景（会随实现更新） |
 | [`docs/adr/`](./docs/adr/) | **为什么**这样定（决策，接受后不改写，只 supersede） |
 | [`docs/specs/`](./docs/specs/) | **系统现在怎样表现**（RFC 2119 需求） |
