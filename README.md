@@ -14,7 +14,7 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
-| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: themes, Choice vs combinator samples, custom renderers, `propsSchema` → `UiSchema` loop, live form preview. |
+| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: themes, Choice vs combinator samples, custom renderers, live form preview. |
 
 ## Field-type dual mode (important)
 

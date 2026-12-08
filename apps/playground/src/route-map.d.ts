@@ -52,13 +52,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/ui-loop': RouteRecordInfo<
-      '/ui-loop',
-      '/ui-loop',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
   }
 
   /**
@@ -91,14 +84,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/schema.vue': {
       routes:
         | '/schema'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/ui-loop.vue': {
-      routes:
-        | '/ui-loop'
       views:
         | never
       pathParamNames:

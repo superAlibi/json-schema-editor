@@ -53,7 +53,7 @@ export const initialDataSchema: JSONSchema = {
   required: ["userId", "country"],
 };
 
-/** Editable propsSchema for DictKeySelect (Component-as-Function closed loop). */
+/** Static propsSchema for DictKeySelect demo entry (host-owned options shape). */
 export const initialDictKeyPropsSchema: ObjectJSONSchema = {
   type: "object",
   title: "DictKeySelectOptions",
