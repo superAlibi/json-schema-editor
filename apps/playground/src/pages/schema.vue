@@ -1,23 +1,10 @@
 <script setup lang="ts">
-import { type JSONSchema } from "@jse/core";
-import {
-  defineRendererEntry,
-  type EditorRendererEntry,
-  isSlot,
-  rankWith,
-} from "@jse/ui-schema";
+import type { JSONSchema } from "@jse/core";
 import { JsonSchemaEditor, JsonValidator, SchemaInferencer } from "@jse/vue";
-import { type Component, computed, inject, ref } from "vue";
-import DictKeySelect from "../components/DictKeySelect.vue";
-import DictOneOfImporter from "../components/DictOneOfImporter.vue";
-import PillTypeSelector from "../components/PillTypeSelector.vue";
+import { computed, inject, ref } from "vue";
 import { initialDataSchema } from "../playground/sampleData.ts";
 import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
-import {
-  PLAYGROUND_LOCALE_KEY,
-  PLAYGROUND_THEME_KEY,
-  type ShellLocale,
-} from "../shellI18n.ts";
+import { PLAYGROUND_LOCALE_KEY, PLAYGROUND_THEME_KEY, type ShellLocale } from "../shellI18n.ts";
 
 const locale = inject(PLAYGROUND_LOCALE_KEY, ref<ShellLocale>("zh"));
 const themeKey = inject(PLAYGROUND_THEME_KEY, ref<ThemeKey>("light"));
@@ -25,72 +12,22 @@ const themeKey = inject(PLAYGROUND_THEME_KEY, ref<ThemeKey>("light"));
 const copy = computed(() =>
   locale.value === "zh"
     ? {
-        customKeyInput: "自定义 keyInput",
-        customOneOfInput: "自定义 oneOfInput（25 项批量）",
-        customTypeSelector: "自定义 typeSelector",
         inferFromJson: "从 JSON 推断",
         validateJson: "校验 JSON",
         blurb:
-          "独立示例：在本页注册自定义 renderer（插槽 + rank），编辑业务 data schema。与其它路由互不影响。",
+          "独立示例：默认 Schema 编辑器（无自定义插槽）。自定义 keyInput / oneOfInput / typeSelector 见各自路由。",
       }
     : {
-        customKeyInput: "Custom keyInput",
-        customOneOfInput: "Custom oneOfInput (25-item batch)",
-        customTypeSelector: "Custom typeSelector",
         inferFromJson: "Infer from JSON",
         validateJson: "Validate JSON",
         blurb:
-          "Standalone demo: register custom renderers via slot + rank and edit a business data schema on this page only.",
+          "Standalone demo: default schema editor (no custom slots). See separate routes for custom keyInput / oneOfInput / typeSelector.",
       },
 );
 
 const dataSchema = ref<JSONSchema>(structuredClone(initialDataSchema));
-
-const enableCustomKey = ref(true);
-const enableCustomOneOf = ref(true);
-const enableCustomType = ref(false);
 const showInferencer = ref(false);
 const showValidator = ref(false);
-
-const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
-  const entries: EditorRendererEntry<Component>[] = [];
-  if (enableCustomKey.value) {
-    entries.push(
-      defineRendererEntry({
-        name: "dictKey",
-        title: "Dict Key Selector",
-        description: "Selects property keys from a business dictionary catalog.",
-        defaultOptions: { catalogGroup: "user", allowCustom: true },
-        renderer: DictKeySelect,
-        tester: rankWith(5, isSlot("keyInput")),
-      }),
-    );
-  }
-  if (enableCustomOneOf.value) {
-    entries.push(
-      defineRendererEntry({
-        name: "dictOneOf",
-        title: "Dict OneOf Importer",
-        description: "Imports labeled oneOf dictionaries in a single atomic commit.",
-        defaultOptions: { preset: "countries" },
-        renderer: DictOneOfImporter,
-        tester: rankWith(5, isSlot("oneOfInput")),
-      }),
-    );
-  }
-  if (enableCustomType.value) {
-    entries.push(
-      defineRendererEntry({
-        name: "pillType",
-        title: "Pill Type Selector",
-        description: "Radio pill buttons for quick field type switching.",
-        renderer: PillTypeSelector,
-        tester: rankWith(5, isSlot("typeSelector")),
-      }),
-    );
-  }
-  return entries;
-});
 
 const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
 </script>
@@ -101,43 +38,25 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
       {{ copy.blurb }}
     </p>
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3 text-xs">
-        <label class="flex cursor-pointer items-center gap-1.5">
-          <input v-model="enableCustomKey" type="checkbox" />
-          <span>{{ copy.customKeyInput }}</span>
-        </label>
-        <label class="flex cursor-pointer items-center gap-1.5">
-          <input v-model="enableCustomOneOf" type="checkbox" />
-          <span>{{ copy.customOneOfInput }}</span>
-        </label>
-        <label class="flex cursor-pointer items-center gap-1.5">
-          <input v-model="enableCustomType" type="checkbox" />
-          <span>{{ copy.customTypeSelector }}</span>
-        </label>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="jse-btn jse-btn-secondary jse-btn-sm"
-          @click="showInferencer = true"
-        >
-          {{ copy.inferFromJson }}
-        </button>
-        <button
-          type="button"
-          class="jse-btn jse-btn-primary jse-btn-sm"
-          @click="showValidator = true"
-        >
-          {{ copy.validateJson }}
-        </button>
-      </div>
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <button
+        type="button"
+        class="jse-btn jse-btn-secondary jse-btn-sm"
+        @click="showInferencer = true"
+      >
+        {{ copy.inferFromJson }}
+      </button>
+      <button
+        type="button"
+        class="jse-btn jse-btn-primary jse-btn-sm"
+        @click="showValidator = true"
+      >
+        {{ copy.validateJson }}
+      </button>
     </div>
 
     <JsonSchemaEditor
       :schema="dataSchema"
-      :renderers="customRenderers"
       :theme-preset="activeThemePreset"
       @update:schema="dataSchema = $event"
     />

@@ -124,7 +124,7 @@ In the demo:
 
 - Theme select → **shadcn key/title inputs** swaps default `JseInput` for `@jse/vue-shadcn`.
 - Sample fields: `country` / `role` = labeled Choice; `paymentMethod` = combinator `oneOf`.
-- Toggles for custom `keyInput` / batch `oneOfInput` / pill `typeSelector`, plus live preview.
+- Separate routes for custom `keyInput` / batch `oneOfInput` / pill `typeSelector`, plus live preview.
 
 See [`apps/playground/README.md`](./apps/playground/README.md).
 

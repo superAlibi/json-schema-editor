@@ -38,6 +38,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/key-input': RouteRecordInfo<
+      '/key-input',
+      '/key-input',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/one-of-input': RouteRecordInfo<
+      '/one-of-input',
+      '/one-of-input',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/preview': RouteRecordInfo<
       '/preview',
       '/preview',
@@ -48,6 +62,13 @@ declare module 'vue-router/auto-routes' {
     '/schema': RouteRecordInfo<
       '/schema',
       '/schema',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/type-selector': RouteRecordInfo<
+      '/type-selector',
+      '/type-selector',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -73,6 +94,22 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/key-input.vue': {
+      routes:
+        | '/key-input'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/one-of-input.vue': {
+      routes:
+        | '/one-of-input'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/preview.vue': {
       routes:
         | '/preview'
@@ -84,6 +121,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/schema.vue': {
       routes:
         | '/schema'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/type-selector.vue': {
+      routes:
+        | '/type-selector'
       views:
         | never
       pathParamNames:

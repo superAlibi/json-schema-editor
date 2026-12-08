@@ -25,7 +25,10 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | File | Path | What it demos |
 | --- | --- | --- |
 | `src/pages/index.vue` | `/` → redirects to `/schema` | — |
-| `src/pages/schema.vue` | `/schema` | Data schema editor + optional custom renderers |
+| `src/pages/schema.vue` | `/schema` | Default data schema editor (infer / validate) |
+| `src/pages/key-input.vue` | `/key-input` | Custom `keyInput` slot (`DictKeySelect`) |
+| `src/pages/one-of-input.vue` | `/one-of-input` | Custom `oneOfInput` slot (`DictOneOfImporter`) |
+| `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
 Shell chrome only (locale / theme / nav) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
@@ -43,7 +46,9 @@ Shared helpers kept intentionally small:
 | Default vs shadcn / Nuxt UI key/title inputs | Theme select → **shadcn** or **Nuxt UI key/title inputs** |
 | Product Choice (labeled oneOf) | `/schema` sample fields `country`, `role` |
 | Combinator oneOf | `/schema` sample field `paymentMethod` |
-| Custom `keyInput` / batch `oneOfInput` | Toggles on `/schema` |
+| Custom `keyInput` | `/key-input` |
+| Custom batch `oneOfInput` | `/one-of-input` |
+| Custom pill `typeSelector` | `/type-selector` |
 | Live form preview | `/preview` |
 
 No product API is defined here; this app only validates the packages.
