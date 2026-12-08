@@ -2,6 +2,10 @@
 @import "@jse/vue/styles.css";
 @import "@jse/vue/tailwind.css";
 
+/* Match App.vue theme toggle (class on root), not OS prefers-color-scheme.
+ * Otherwise dark:bg-* can apply while text stays slate-900 → black-on-black. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Custom Tailwind theme presets via --jse-* semantic CSS tokens */
 .theme-indigo {
   --jse-bg: #ffffff;

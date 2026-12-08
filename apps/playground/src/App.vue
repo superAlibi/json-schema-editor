@@ -516,8 +516,8 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
               @update:ui-schema="uiSchema = $event"
             />
 
-            <details class="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-              <summary class="cursor-pointer text-xs font-semibold">
+            <details class="rounded-lg border border-slate-200 bg-white p-3 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+              <summary class="cursor-pointer text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {{ shell.inspectManifest }}
               </summary>
               <div class="mt-2 grid gap-2 md:grid-cols-2">
