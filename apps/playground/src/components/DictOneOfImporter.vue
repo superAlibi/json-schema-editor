@@ -72,7 +72,7 @@ const applyPreset = (presetKey: string) => {
 </script>
 
 <template>
-  <div class="jse-stack">
+  <div class="jse-stack" style="min-width: 0; max-width: 100%;" data-jse-role="dict-oneof-importer">
     <div
       v-if="!readOnly"
       class="flex flex-wrap items-center gap-1.5 rounded-md border border-dashed border-indigo-300 bg-indigo-50/50 p-2 dark:border-indigo-700 dark:bg-indigo-950/30"

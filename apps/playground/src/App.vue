@@ -221,15 +221,16 @@ const runRuntimeExtractionMerge = () => {
   handleDictKeyPropsSchemaUpdate(merged);
 };
 
-// 3. Independent UI Definition (EditorUiSchema) — force by name when needed
+// 3. Independent UI Definition (EditorUiSchema)
+// Slot-specific oneOf importers MUST NOT use path-level `ui:renderer` — that force
+// ignores testers and also replaces typeSelector/keyInput/etc. at the same path.
+// Match via tester (`isSlot("oneOfInput")` + `optionIs("preset")`) and ui:options only.
 const uiSchema = ref<EditorUiSchema>({
   "ui:options": { catalogGroup: "user", allowCustom: true },
   country: {
-    "ui:renderer": "dictOneOf",
     "ui:options": { preset: "countries" },
   },
   role: {
-    "ui:renderer": "dictOneOf",
     "ui:options": { preset: "roles" },
   },
 });
@@ -240,7 +241,16 @@ const effectiveUiSchema = computed<EditorUiSchema>(() => {
     for (const key of Object.keys(raw)) {
       const child = raw[key];
       if (child && typeof child === "object" && !Array.isArray(child)) {
-        delete (child as EditorUiSchema)["ui:renderer"];
+        const options = (child as EditorUiSchema)["ui:options"];
+        if (options && typeof options === "object" && !Array.isArray(options) && "preset" in options) {
+          const nextOptions = { ...options };
+          delete nextOptions.preset;
+          if (Object.keys(nextOptions).length === 0) {
+            delete (child as EditorUiSchema)["ui:options"];
+          } else {
+            (child as EditorUiSchema)["ui:options"] = nextOptions;
+          }
+        }
       }
     }
   }
