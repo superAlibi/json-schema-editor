@@ -130,4 +130,56 @@ describe("createRendererRegistry", () => {
 
     expect(registry.decompileToManifest()[0]?.name).toBe("dictKey");
   });
+
+  it("decompileToManifest clones Vue-like reactive Proxy propsSchema", () => {
+    const propsSchema = new Proxy(
+      {
+        type: "object",
+        title: "DictKeySelectOptions",
+        properties: {
+          catalogGroup: { type: "string" },
+        },
+        required: ["catalogGroup"],
+      },
+      {
+        get(target, prop, receiver) {
+          return Reflect.get(target, prop, receiver);
+        },
+      },
+    );
+
+    // Mimic browsers: structuredClone rejects many Proxies
+    expect(() => structuredClone(propsSchema)).toThrow();
+
+    const registry = createRendererRegistry({
+      initial: [
+        defineRendererEntry({
+          name: "dictKey",
+          renderer: {},
+          tester: rankWith(5, isSlot("keyInput")),
+          propsSchema: propsSchema as never,
+          defaultOptions: new Proxy(
+            { catalogGroup: "user" },
+            {
+              get(target, prop, receiver) {
+                return Reflect.get(target, prop, receiver);
+              },
+            },
+          ) as never,
+        }),
+      ],
+    });
+
+    const manifest = registry.decompileToManifest();
+    expect(manifest).toHaveLength(1);
+    expect(manifest[0]?.propsSchema).toEqual({
+      type: "object",
+      title: "DictKeySelectOptions",
+      properties: {
+        catalogGroup: { type: "string" },
+      },
+      required: ["catalogGroup"],
+    });
+    expect(manifest[0]?.defaultOptions).toEqual({ catalogGroup: "user" });
+  });
 });

@@ -4,6 +4,7 @@ import {
   type SchemaValidator,
   type ValidationResult,
 } from "@jse/core";
+import { cloneJson } from "./cloneJson.ts";
 import { resolveComponentPropsSchema } from "./decompiler.ts";
 import { dispatchRenderer } from "./dispatch.ts";
 import type {
@@ -111,7 +112,7 @@ export function createRendererRegistry<TComponent = unknown>(
       if (!current) return false;
       entries[index] = {
         ...current,
-        propsSchema: structuredClone(propsSchema),
+        propsSchema: cloneJson(propsSchema),
       };
       return true;
     },
@@ -127,7 +128,7 @@ export function createRendererRegistry<TComponent = unknown>(
         description: entry.description,
         propsSchema: getEffectivePropsSchema(entry),
         ...(entry.defaultOptions
-          ? { defaultOptions: structuredClone(entry.defaultOptions) }
+          ? { defaultOptions: cloneJson(entry.defaultOptions) }
           : {}),
       }));
     },

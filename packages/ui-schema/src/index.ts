@@ -1,3 +1,4 @@
+export { cloneJson } from "./cloneJson.ts";
 export {
   docgenPropsToJsonSchema,
   mergePropsSchemas,
