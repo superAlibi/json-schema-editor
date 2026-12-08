@@ -9,8 +9,19 @@ copy, and anti-loop store design) from:
    Licensed under the MIT License.
 
 2. jsonjoy-builder (https://github.com/lovasoa/jsonjoy-builder)
+   git@github.com:lovasoa/jsonjoy-builder.git
    Copyright (c) 2025 Ophir LOJKINE
    Licensed under the MIT License.
+
+UI-layer design in this repository also references:
+
+3. JSON Forms (https://github.com/eclipsesource/jsonforms)
+   git@github.com:eclipsesource/jsonforms.git
+   EclipseSource — renderer registry model (`tester` + `rank`)
+
+4. react-jsonschema-form (https://github.com/rjsf-team/react-jsonschema-form)
+   git@github.com:rjsf-team/react-jsonschema-form.git
+   RJSF Team — UI Schema / widgets / fields patterns
 
 Substantial architectural changes in this repository include:
 - Splitting framework-agnostic schema logic into `@jse/core`
