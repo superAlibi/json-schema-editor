@@ -7,6 +7,14 @@ import type {
   ValidationResult,
 } from "@jse/core";
 
+/** Patch payload for schema.title / schema.description owned by a key widget. */
+export interface KeyInputMetaPatch {
+  /** Pass `""` to clear. Omit to leave unchanged. */
+  title?: string;
+  /** Pass `""` to clear. Omit to leave unchanged. */
+  description?: string;
+}
+
 /** Framework-agnostic context passed to property-key input widgets. */
 export interface KeyInputContext {
   modelValue: string;
@@ -16,7 +24,17 @@ export interface KeyInputContext {
   disabled?: boolean;
   placeholder?: string;
   uiOptions?: Record<string, unknown>;
+  /** Current `schema.title` (empty string when unset). */
+  title?: string;
+  /** Current `schema.description` (empty string when unset). */
+  description?: string;
   onUpdate: (newKey: string) => void;
+  /**
+   * Let a custom key widget write `title` / `description` itself.
+   * When the host hides built-in title/description UI (`hidePropertyMeta`),
+   * this is the supported way to update those fields.
+   */
+  onUpdateMeta?: (meta: KeyInputMetaPatch) => void;
   onCommit?: () => void;
   onCancel?: () => void;
 }
@@ -86,6 +104,11 @@ export interface EditorUiSchemaNode<TComponent = unknown> {
   "ui:classNames"?: string;
   "ui:options"?: Record<string, unknown>;
   "ui:globalOptions"?: Record<string, unknown>;
+  /**
+   * When true, hide built-in title/description controls for this path.
+   * Custom key widgets should write them via `KeyInputContext.onUpdateMeta`.
+   */
+  "ui:hidePropertyMeta"?: boolean;
 }
 
 /** Recursive path-keyed UI definition decoupled from JSON Schema data structure. */

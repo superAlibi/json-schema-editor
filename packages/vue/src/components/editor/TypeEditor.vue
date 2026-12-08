@@ -13,6 +13,7 @@ import CombinatorEditor from "./types/CombinatorEditor.vue";
 import NumberEditor from "./types/NumberEditor.vue";
 import ObjectEditor from "./types/ObjectEditor.vue";
 import OneOfEditor from "./types/OneOfEditor.vue";
+import RefEditor from "./types/RefEditor.vue";
 import StringEditor from "./types/StringEditor.vue";
 
 const props = withDefaults(
@@ -109,6 +110,15 @@ const customFieldComponent = computed(() => registry.value.fields[resolvedType.v
   />
   <ArrayEditor
     v-else-if="resolvedType === 'array'"
+    :read-only="readOnly"
+    :schema="schema"
+    :path="path"
+    :validation-node="validationNode"
+    :depth="depth"
+    @change="emit('change', $event)"
+  />
+  <RefEditor
+    v-else-if="resolvedType === 'ref'"
     :read-only="readOnly"
     :schema="schema"
     :path="path"

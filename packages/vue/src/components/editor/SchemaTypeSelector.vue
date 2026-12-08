@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EditorFieldType } from "@jse/core";
+import { type EditorFieldType, listEditorFieldTypes } from "@jse/core";
 import { computed } from "vue";
 import { useEditorComponents } from "../../composables/useEditorComponents.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
@@ -21,68 +21,54 @@ const emit = defineEmits<{
 const t = useTranslation();
 const registry = useEditorComponents();
 
-const typeOptions = computed<TypeOption[]>(() => {
-  const options: TypeOption[] = [
-    {
-      id: "string",
-      label: t.value.fieldTypeTextLabel,
-      description: t.value.fieldTypeTextDescription,
-    },
-    {
-      id: "number",
-      label: t.value.fieldTypeNumberLabel,
-      description: t.value.fieldTypeNumberDescription,
-    },
-    {
-      id: "integer",
-      label: t.value.fieldTypeIntegerLabel,
-      description: t.value.fieldTypeIntegerDescription,
-    },
-    {
-      id: "boolean",
-      label: t.value.fieldTypeBooleanLabel,
-      description: t.value.fieldTypeBooleanDescription,
-    },
-    {
-      id: "object",
-      label: t.value.fieldTypeObjectLabel,
-      description: t.value.fieldTypeObjectDescription,
-    },
-    {
-      id: "array",
-      label: t.value.fieldTypeArrayLabel,
-      description: t.value.fieldTypeArrayDescription,
-    },
-  ];
-
-  if (registry.value.enableEnumType) {
-    options.splice(4, 0, {
-      id: "enum",
-      label: t.value.fieldTypeEnumLabel,
-      description: t.value.fieldTypeEnumDescription,
-    });
+const labelFor = (id: EditorFieldType): { label: string; description: string } => {
+  switch (id) {
+    case "string":
+      return { label: t.value.fieldTypeTextLabel, description: t.value.fieldTypeTextDescription };
+    case "number":
+      return {
+        label: t.value.fieldTypeNumberLabel,
+        description: t.value.fieldTypeNumberDescription,
+      };
+    case "integer":
+      return {
+        label: t.value.fieldTypeIntegerLabel,
+        description: t.value.fieldTypeIntegerDescription,
+      };
+    case "boolean":
+      return {
+        label: t.value.fieldTypeBooleanLabel,
+        description: t.value.fieldTypeBooleanDescription,
+      };
+    case "enum":
+      return { label: t.value.fieldTypeEnumLabel, description: t.value.fieldTypeEnumDescription };
+    case "object":
+      return {
+        label: t.value.fieldTypeObjectLabel,
+        description: t.value.fieldTypeObjectDescription,
+      };
+    case "array":
+      return { label: t.value.fieldTypeArrayLabel, description: t.value.fieldTypeArrayDescription };
+    case "oneOf":
+      return { label: t.value.fieldTypeOneOfLabel, description: t.value.fieldTypeOneOfDescription };
+    case "anyOf":
+      return { label: t.value.fieldTypeAnyOfLabel, description: t.value.fieldTypeAnyOfDescription };
+    case "allOf":
+      return { label: t.value.fieldTypeAllOfLabel, description: t.value.fieldTypeAllOfDescription };
+    case "ref":
+      return { label: t.value.fieldTypeRefLabel, description: t.value.fieldTypeRefDescription };
+    default:
+      return { label: id, description: "" };
   }
+};
 
-  options.push(
-    {
-      id: "oneOf",
-      label: t.value.fieldTypeOneOfLabel,
-      description: t.value.fieldTypeOneOfDescription,
-    },
-    {
-      id: "anyOf",
-      label: t.value.fieldTypeAnyOfLabel,
-      description: t.value.fieldTypeAnyOfDescription,
-    },
-    {
-      id: "allOf",
-      label: t.value.fieldTypeAllOfLabel,
-      description: t.value.fieldTypeAllOfDescription,
-    },
-  );
-
-  return options;
-});
+const typeOptions = computed<TypeOption[]>(() =>
+  listEditorFieldTypes({
+    enableEnumType: registry.value.enableEnumType,
+    disabledFieldTypes: registry.value.disabledFieldTypes,
+    includeNull: false,
+  }).map((id) => ({ id, ...labelFor(id) })),
+);
 </script>
 
 <template>
@@ -93,13 +79,13 @@ const typeOptions = computed<TypeOption[]>(() => {
       type="button"
       role="radio"
       :aria-checked="modelValue === type.id"
+      :title="type.description"
       class="jse-type-card"
-      :class="{ 'is-selected': modelValue === type.id }"
+      :class="{ 'jse-type-card-active': modelValue === type.id }"
       :data-jse-selector-type="type.id"
       @click="emit('update:modelValue', type.id)"
     >
       <span class="jse-type-card-title">{{ type.label }}</span>
-      <span class="jse-type-card-desc">{{ type.description }}</span>
     </button>
   </div>
 </template>

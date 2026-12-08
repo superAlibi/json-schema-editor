@@ -1,6 +1,6 @@
 # `@jse/playground`
 
-Interactive demo for `@jse/vue` + `@jse/vue-shadcn` + the `propsSchema` / `EditorUiSchema` closed loop.
+Interactive demo for `@jse/vue` + `@jse/vue-shadcn` + `@jse/vue-nuxtui` + the `propsSchema` / `EditorUiSchema` closed loop.
 
 ## Run
 
@@ -18,7 +18,7 @@ Open `http://127.0.0.1:5173/` (or the printed Network URL).
 
 | Feature | Where |
 | --- | --- |
-| Default vs shadcn key/title inputs | Theme select → **shadcn key/title inputs** |
+| Default vs shadcn / Nuxt UI key/title inputs | Theme select → **shadcn** or **Nuxt UI key/title inputs** |
 | Product Choice (labeled oneOf) | Sample fields `country`, `role` |
 | Combinator oneOf | Sample field `paymentMethod` (object branches) |
 | Custom `keyInput` / batch `oneOfInput` | Header toggles |

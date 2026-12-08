@@ -93,4 +93,32 @@ describe("enum choice, combinator oneOf & Integer support", () => {
     expect(card.find('[data-jse-type-option="enum"]').exists()).toBe(false);
     expect(card.find('[data-jse-type-option="oneOf"]').exists()).toBe(true);
   });
+
+  it("hides only types listed in disabledFieldTypes and exposes ref", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            count: { type: "integer" },
+          },
+        },
+        disabledFieldTypes: ["boolean", "allOf"],
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="count"]');
+    await card.find("[data-jse-type-trigger]").trigger("click");
+    await nextTick();
+
+    expect(card.find('[data-jse-type-option="integer"]').exists()).toBe(true);
+    expect(card.find('[data-jse-type-option="boolean"]').exists()).toBe(false);
+    expect(card.find('[data-jse-type-option="allOf"]').exists()).toBe(false);
+    expect(card.find('[data-jse-type-option="ref"]').exists()).toBe(true);
+
+    await card.find('[data-jse-type-option="ref"]').trigger("click");
+    await nextTick();
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(latest.properties?.count).toEqual({ $ref: "" });
+  });
 });

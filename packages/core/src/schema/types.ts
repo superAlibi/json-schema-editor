@@ -119,12 +119,63 @@ export type SchemaType = (typeof simpleTypes)[number];
  * Field type choices exposed by visual editor controls.
  * - `"enum"`: product enumeration → labeled `oneOf` of `{ const, title?, description? }`
  * - `"oneOf" | "anyOf" | "allOf"`: true JSON Schema combinators (jsonjoy-builder style)
+ * - `"ref"`: `$ref` pointer (jsonjoy-builder style)
  */
-export type EditorFieldType = SchemaType | "enum" | "oneOf" | "anyOf" | "allOf";
+export type EditorFieldType = SchemaType | "enum" | "oneOf" | "anyOf" | "allOf" | "ref";
+
+/** Canonical order for type pickers (Add Field / TypeDropdown). */
+export const ALL_EDITOR_FIELD_TYPES: readonly EditorFieldType[] = [
+  "string",
+  "number",
+  "integer",
+  "boolean",
+  "enum",
+  "object",
+  "array",
+  "null",
+  "oneOf",
+  "anyOf",
+  "allOf",
+  "ref",
+] as const;
 
 export type CombinatorKind = "oneOf" | "anyOf" | "allOf";
 
 export type OneOfValueType = "string" | "number" | "integer" | "boolean" | "mixed";
+
+/** Gate which editor field types appear in selectors. Default = all enabled. */
+export interface FieldTypeGateOptions {
+  /** When false, hides product `"enum"` (legacy flag; prefer `disabledFieldTypes`). Default true. */
+  enableEnumType?: boolean;
+  /** Explicitly disable these types. Unlisted types stay enabled. Default `[]`. */
+  disabledFieldTypes?: readonly EditorFieldType[];
+}
+
+export interface ListEditorFieldTypesOptions extends FieldTypeGateOptions {
+  /** Include `"null"` (TypeDropdown). Default true. */
+  includeNull?: boolean;
+}
+
+/** Whether a type should appear in selectors given gate options. */
+export function isEditorFieldTypeEnabled(
+  type: EditorFieldType,
+  options: FieldTypeGateOptions = {},
+): boolean {
+  if (options.disabledFieldTypes?.includes(type)) return false;
+  if (type === "enum" && options.enableEnumType === false) return false;
+  return true;
+}
+
+/** Ordered list of enabled editor field types for pickers. */
+export function listEditorFieldTypes(
+  options: ListEditorFieldTypesOptions = {},
+): EditorFieldType[] {
+  const includeNull = options.includeNull ?? true;
+  return ALL_EDITOR_FIELD_TYPES.filter((type) => {
+    if (type === "null" && !includeNull) return false;
+    return isEditorFieldTypeEnabled(type, options);
+  });
+}
 
 /** Labeled const branch used by the product enum (choice) editor path. */
 export interface OneOfOption {
@@ -146,6 +197,8 @@ export interface NewField {
   oneOfOptions?: OneOfOption[];
   /** Underlying value type when creating an enum (choice) field (defaults to "string"). */
   oneOfValueType?: OneOfValueType;
+  /** `$ref` URI when creating a `"ref"` field (defaults to empty string). */
+  ref?: string;
 }
 
 export interface SchemaPropertyItem {

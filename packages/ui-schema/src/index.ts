@@ -28,6 +28,7 @@ export type {
   EditorUiSchemaNode,
   EditorWidgets,
   KeyInputContext,
+  KeyInputMetaPatch,
   OneOfInputContext,
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,

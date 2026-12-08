@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EditorFieldType } from "@jse/core";
+import { type EditorFieldType, listEditorFieldTypes } from "@jse/core";
 import { computed } from "vue";
 import {
   resolvePathUiSchema,
@@ -27,24 +27,13 @@ const uiNode = computed(() => resolvePathUiSchema(registry.value, props.path));
 const resolvedWidget = computed(() => resolveTypeWidget(registry.value, props.path));
 const effectiveReadOnly = computed(() => Boolean(props.readOnly || uiNode.value["ui:readonly"]));
 
-const typeOptions = computed<EditorFieldType[]>(() => {
-  const base: EditorFieldType[] = [
-    "string",
-    "number",
-    "integer",
-    "boolean",
-    "object",
-    "array",
-    "null",
-    "oneOf",
-    "anyOf",
-    "allOf",
-  ];
-  if (registry.value.enableEnumType) {
-    base.splice(4, 0, "enum");
-  }
-  return base;
-});
+const typeOptions = computed<EditorFieldType[]>(() =>
+  listEditorFieldTypes({
+    enableEnumType: registry.value.enableEnumType,
+    disabledFieldTypes: registry.value.disabledFieldTypes,
+    includeNull: true,
+  }),
+);
 
 const handleUpdate = (nextType: EditorFieldType) => {
   emit("update:modelValue", nextType);

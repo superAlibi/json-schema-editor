@@ -21,18 +21,31 @@ const effectiveUiOptions = computed(() =>
     : undefined,
 );
 
+const forwarded = computed(
+  (): KeyInputContext => ({
+    modelValue: props.modelValue,
+    path: props.path,
+    mode: props.mode,
+    existingKeys: props.existingKeys,
+    disabled: effectiveDisabled.value,
+    placeholder: effectivePlaceholder.value,
+    uiOptions: effectiveUiOptions.value,
+    title: props.title,
+    description: props.description,
+    onUpdate: props.onUpdate,
+    onUpdateMeta: props.onUpdateMeta,
+    onCommit: props.onCommit,
+    onCancel: props.onCancel,
+  }),
+);
+
 const SlotRenderer = defineComponent({
   name: "KeyInputSlotRenderer",
   setup() {
     return () => {
       const slot = registry.value.keyInputSlot;
       if (slot) {
-        return slot({
-          ...props,
-          disabled: effectiveDisabled.value,
-          placeholder: effectivePlaceholder.value,
-          uiOptions: effectiveUiOptions.value,
-        });
+        return slot(forwarded.value);
       }
       return null;
     };
@@ -45,28 +58,34 @@ const SlotRenderer = defineComponent({
   <component
     v-else-if="resolvedWidget"
     :is="resolvedWidget"
-    :model-value="modelValue"
-    :path="path"
-    :mode="mode"
-    :existing-keys="existingKeys"
-    :disabled="effectiveDisabled"
-    :placeholder="effectivePlaceholder"
-    :ui-options="effectiveUiOptions"
-    :on-update="onUpdate"
-    :on-commit="onCommit"
-    :on-cancel="onCancel"
+    :model-value="forwarded.modelValue"
+    :path="forwarded.path"
+    :mode="forwarded.mode"
+    :existing-keys="forwarded.existingKeys"
+    :disabled="forwarded.disabled"
+    :placeholder="forwarded.placeholder"
+    :ui-options="forwarded.uiOptions"
+    :title="forwarded.title"
+    :description="forwarded.description"
+    :on-update="forwarded.onUpdate"
+    :on-update-meta="forwarded.onUpdateMeta"
+    :on-commit="forwarded.onCommit"
+    :on-cancel="forwarded.onCancel"
   />
   <DefaultKeyInput
     v-else
-    :model-value="modelValue"
-    :path="path"
-    :mode="mode"
-    :existing-keys="existingKeys"
-    :disabled="effectiveDisabled"
-    :placeholder="effectivePlaceholder"
-    :ui-options="effectiveUiOptions"
-    :on-update="onUpdate"
-    :on-commit="onCommit"
-    :on-cancel="onCancel"
+    :model-value="forwarded.modelValue"
+    :path="forwarded.path"
+    :mode="forwarded.mode"
+    :existing-keys="forwarded.existingKeys"
+    :disabled="forwarded.disabled"
+    :placeholder="forwarded.placeholder"
+    :ui-options="forwarded.uiOptions"
+    :title="forwarded.title"
+    :description="forwarded.description"
+    :on-update="forwarded.onUpdate"
+    :on-update-meta="forwarded.onUpdateMeta"
+    :on-commit="forwarded.onCommit"
+    :on-cancel="forwarded.onCancel"
   />
 </template>

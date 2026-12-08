@@ -15,9 +15,11 @@ jse-monorepo/
 │   ├── core/          # @jse/core — 纯 JSON Schema 领域（零 UI/框架依赖）
 │   ├── ui-schema/     # @jse/ui-schema — 框架无关的 UI 定义、Registry、propsSchema 与反编译契约
 │   ├── vue/           # @jse/vue — Vue 3 视图组件、UiSchemaEditor、--jse-* 样式、Tailwind 预设
+│   ├── vue-shadcn/    # @jse/vue-shadcn — shadcn 风格 key/title 主题包
+│   ├── vue-nuxtui/    # @jse/vue-nuxtui — Nuxt UI 风格 key/title 主题包
 │   ├── react/         # （预留）@jse/react — 未来 React 18/19 适配器
 │   ├── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
-│   └── themes/        # （预留）未来第三方 UI 主题包（如 antd、naive、shadcn）
+│   └── themes/        # （预留）更多第三方 UI 主题包（如 antd、naive）
 ├── apps/
 │   └── playground/    # @jse/playground — 交互演示（自定义控件、Tailwind 主题、propsSchema 闭环、实时表单预览）
 └── docs/
@@ -50,7 +52,7 @@ jse-monorepo/
 | --- | --- | --- | --- |
 | **数据 Schema 层** | `@jse/core` | 描述数据结构与约束。UI 字段类型包括 `string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及双模式 **`enum`（带标签的 Choice oneOf）** 与组合子 **`oneOf` / `anyOf` / `allOf`**。 | 标准 JSON Schema（`JSONSchema`） |
 | **UI 定义层** | `@jse/ui-schema` | 描述某路径由哪个 UI 组件渲染、组件选项（`ui:options`）、只读覆盖（`ui:readonly`）与样式（`ui:classNames`）。 | `EditorUiSchema` |
-| **视图与主题层** | `@jse/vue`、`@jse/vue-shadcn`（以及未来的 `@jse/react` / `@jse/solid` / 主题包） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
+| **视图与主题层** | `@jse/vue`、`@jse/vue-shadcn`、`@jse/vue-nuxtui`（以及未来的 `@jse/react` / `@jse/solid` / 主题包） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
 - **仅按路径关联**：`EditorUiSchema` 严格通过 schema 路径段引用字段（例如 `["country"]`、`["profile", "role"]`，或 `"*"` 通配符）。
@@ -278,7 +280,7 @@ StrictArgTypes
 2. **原子批量 Choice 更新**：`DefaultOneOfInput` 与自定义 `oneOfInput` widget 都以完整带标签选项数组调用 `onUpdate(newOptions)`，执行 **单次** `store.updateProperty(...)` 提交。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
 3. **双模式 + Integer**：`EditorFieldType = SchemaType | "enum" | "oneOf" | "anyOf" | "allOf"`。UI `enum` 是产品 Choice（带标签的 `oneOf`）；UI 组合子共用 `CombinatorEditor`。用 `enableEnumType`（默认 `true`）门控 Choice。类型下拉也暴露 `integer`。
 4. **属性行 key + title**：内联重命名与 `schema.title` 编辑（jsonschema-builder-vue 风格），均经 `keyInput` / `titleInput` 扩展点路由。
-5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖可访问原语（`JseButton`、`JseInput`、`JseNumberInput`、`JseSelect`、`JseSwitch`、`JseBadge`、`JseChip`、`JseDialog`），经 `--jse-*` token 样式化，并带内置可编辑 JSON 源码面板。可选 `@jse/vue-shadcn` 用于验证自定义 key/title widget。
+5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖可访问原语（`JseButton`、`JseInput`、`JseNumberInput`、`JseSelect`、`JseSwitch`、`JseBadge`、`JseChip`、`JseDialog`），经 `--jse-*` token 样式化，并带内置可编辑 JSON 源码面板。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 用于验证自定义 key/title widget。
 
 jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放）见 [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md)。
 
@@ -290,7 +292,7 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 
 1. **纯 CSS 变量（`@jse/vue/tokens.css`）**：覆盖 `--jse-bg`、`--jse-fg`、`--jse-border`、`--jse-accent`、`--jse-danger`、`--jse-radius-*`，或切换 `.dark` / `[data-theme="dark"]`。无需 Tailwind。
 2. **Tailwind CSS v4 预设（`@jse/vue/tailwind.css`）**：将 `--color-jse-*` 映射进 Tailwind 的 `@theme` 块，使消费者可写 `bg-jse-accent`、`border-jse-border` 等，并传入 `:theme="{ root: 'rounded-2xl shadow-lg', header: 'bg-indigo-50' }"`（经 `tailwind-merge` 安全合并）。
-3. **完整 RJSF 风格主题包（`:theme-preset`）**：传入组合了 `tokens`、`classes` 与自定义 `registry` widgets/templates/fields 的 `EditorThemePreset<Component>`（包括 `@jse/vue-shadcn` 的 `shadcnEditorTheme`）。
+3. **完整 RJSF 风格主题包（`:theme-preset`）**：传入组合了 `tokens`、`classes` 与自定义 `registry` widgets/templates/fields 的 `EditorThemePreset<Component>`（包括 `@jse/vue-shadcn` 的 `shadcnEditorTheme`、`@jse/vue-nuxtui` 的 `nuxtUiEditorTheme`）。
 
 ---
 

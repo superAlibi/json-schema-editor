@@ -2,7 +2,9 @@
 
 This directory is reserved for additional composable theme packs built on top of `@jse/ui-schema`'s `EditorThemePreset<TComponent>` contract (inspired by `@rjsf/antd`, `@rjsf/mui`, and `@rjsf/shadcn`).
 
-**Shipped first theme pack:** [`@jse/vue-shadcn`](../vue-shadcn) — shadcn-styled `keyInput` + `titleInput` widgets for verifying the custom-input extension path.
+**Shipped theme packs:**
+- [`@jse/vue-shadcn`](../vue-shadcn) — shadcn-styled `keyInput` + `titleInput`
+- [`@jse/vue-nuxtui`](../vue-nuxtui) — Nuxt UI-styled `keyInput` + `titleInput`
 
 ## Creating a Theme Pack
 

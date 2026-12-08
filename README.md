@@ -10,9 +10,10 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | [`@jse/ui-schema`](./packages/ui-schema) | Independent, framework-agnostic UI Definition layer: `EditorUiSchema`, `createUiSchemaStore`, `ComponentDefinition` with explicit `propsSchema`, component registry, `propsSchema` option validation, theme presets, and optional decompiler adapters. |
 | [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), independent UI definition editor (`UiSchemaEditor`), dependency-free primitives, `--jse-*` semantic CSS tokens, Tailwind CSS v4 preset, and default fallbacks. |
 | [`@jse/vue-shadcn`](./packages/vue-shadcn) | Custom shadcn/ui-styled `keyInput` + `titleInput` theme pack used to verify the extension points outside the default `@jse/vue` primitives. |
+| [`@jse/vue-nuxtui`](./packages/vue-nuxtui) | Nuxt UI-styled `keyInput` + `titleInput` theme pack (emerald primary, outline ring) without requiring Nuxt / `@nuxt/ui`. |
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
-| `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); first shipped pack is `@jse/vue-shadcn`. |
+| `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
 | [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: default vs shadcn key/title inputs, Choice vs combinator samples, custom widgets, `propsSchema` → `UiSchema` loop, live form preview. |
 
 ## Field-type dual mode (important)
@@ -25,7 +26,7 @@ UI field types are **not** 1:1 with every JSON Schema keyword:
 | **`oneOf` / `anyOf` / `allOf`** | True combinators (arbitrary branch schemas), jsonjoy-builder style | `CombinatorEditor` |
 | `string` / `number` / `integer` / … | Ordinary typed schemas | type editors |
 
-Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum`) → UI `enum` when `enableEnumType` is true; otherwise a combinator key wins. Gate product Choice with `:enable-enum-type="false"` without hiding combinators.
+Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum`) → UI `enum` when `enableEnumType` is true; otherwise a combinator key wins. Gate product Choice with `:enable-enum-type="false"` without hiding combinators. Hide any types via `:disabled-field-types="['boolean','allOf']"` (default all enabled). `"ref"` (`$ref`) is available in type pickers.
 
 ## Quick Start (Vue 3)
 
@@ -94,6 +95,7 @@ Property rows follow jsonschema-builder-vue: inline **key** and **schema.title**
 
 Fallbacks: `DefaultKeyInput`, `DefaultTitleInput`, `DefaultOneOfInput`, `TypeDropdown`.  
 Slots `#key-input`, `#title-input`, `#oneof-input` take highest precedence.  
+When `components.keyInput` / `#key-input` is set, built-in title/description controls hide by default; the custom key widget writes them via `KeyInputContext.onUpdateMeta({ title, description })` (override with `:hide-property-meta="false"` or `ui:hidePropertyMeta`).  
 Shadcn pack: `@jse/vue-shadcn` → `shadcnEditorTheme`.
 
 ### 2. Independent UI Definition (`:registry` + `:editor-ui-schema`)
@@ -132,6 +134,7 @@ const editorUiSchema = {
 - **Plain CSS**: Import `@jse/vue/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`).
 - **Tailwind CSS v4**: Import `@jse/vue/tailwind.css` and pass `:theme` / `:theme-preset`.
 - **shadcn widgets**: Import `@jse/vue-shadcn/styles.css` and pass `:theme-preset="shadcnEditorTheme"`.
+- **Nuxt UI widgets**: Import `@jse/vue-nuxtui/styles.css` and pass `:theme-preset="nuxtUiEditorTheme"`.
 
 ## Playground
 

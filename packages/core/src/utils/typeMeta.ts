@@ -31,6 +31,8 @@ export function getTypeLabel(t: Translation, type: EditorFieldType): string {
       return t.schemaTypeAnyOf;
     case "allOf":
       return t.schemaTypeAllOf;
+    case "ref":
+      return t.schemaTypeRef;
   }
 }
 
@@ -58,5 +60,7 @@ export function getTypeBadgeClass(type: EditorFieldType): string {
       return "jse-type-anyof";
     case "allOf":
       return "jse-type-allof";
+    case "ref":
+      return "jse-type-ref";
   }
 }

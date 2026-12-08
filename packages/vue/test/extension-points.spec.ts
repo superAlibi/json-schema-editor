@@ -14,7 +14,10 @@ const CustomKeyPicker = defineComponent({
     "existingKeys",
     "disabled",
     "placeholder",
+    "title",
+    "description",
     "onUpdate",
+    "onUpdateMeta",
     "onCommit",
     "onCancel",
   ],
@@ -27,6 +30,10 @@ const CustomKeyPicker = defineComponent({
             type: "button",
             "data-pick-key": "user_id",
             onClick: () => {
+              props.onUpdateMeta?.({
+                title: "User ID",
+                description: "Unique user identifier",
+              });
               props.onUpdate("user_id");
               if (props.mode === "rename") {
                 props.onCommit?.();
@@ -36,6 +43,7 @@ const CustomKeyPicker = defineComponent({
           "Pick user_id",
         ),
         h("span", { "data-existing-count": String(props.existingKeys?.length ?? 0) }),
+        h("span", { "data-meta-title": String(props.title ?? "") }),
       ]);
   },
 });
@@ -98,7 +106,7 @@ const CustomBatchOneOfImporter = defineComponent({
 });
 
 describe("Extension points (keyInput, titleInput & oneOfInput)", () => {
-  it("falls back to default key, title, and oneOf inputs when no custom components are supplied", async () => {
+  it("falls back to default key, title, description, and oneOf inputs when no custom components are supplied", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -107,6 +115,7 @@ describe("Extension points (keyInput, titleInput & oneOfInput)", () => {
             status: {
               type: "string",
               title: "Status",
+              description: "Workflow state",
               oneOf: [{ const: "draft", title: "Draft" }],
             },
           },
@@ -124,9 +133,27 @@ describe("Extension points (keyInput, titleInput & oneOfInput)", () => {
     await nextTick();
     expect(wrapper.find('[data-jse-role="default-title-input"]').exists()).toBe(true);
 
-    // Expand oneOf property -> should render DefaultOneOfInput
+    // Description lives in the expanded detail form (not the compact row)
+    expect(
+      wrapper.find('[data-jse-property="status"] [data-jse-property-description]').exists(),
+    ).toBe(false);
+
     await wrapper.find('[data-jse-property="status"] [data-jse-expand-toggle]').trigger("click");
     await nextTick();
+
+    const descInput = wrapper.find(
+      '[data-jse-property="status"] [data-jse-property-description-input]',
+    );
+    expect(descInput.exists()).toBe(true);
+    await descInput.setValue("Updated workflow state");
+    await descInput.trigger("blur");
+    await nextTick();
+
+    const afterDesc = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect((afterDesc.properties?.status as ObjectJSONSchema).description).toBe(
+      "Updated workflow state",
+    );
+
     expect(wrapper.find('[data-jse-role="default-oneof-input"]').exists()).toBe(true);
 
     // Add a new oneOf value manually
@@ -165,18 +192,31 @@ describe("Extension points (keyInput, titleInput & oneOfInput)", () => {
     const renamePicker = wrapper.find('[data-custom-key-picker="rename"]');
     expect(renamePicker.exists()).toBe(true);
 
+    // Custom keyInput auto-hides built-in title/description controls
+    expect(wrapper.find('[data-jse-property="legacy_id"] [data-jse-property-title]').exists()).toBe(
+      false,
+    );
+    expect(
+      wrapper.find('[data-jse-property="legacy_id"] [data-jse-property-description]').exists(),
+    ).toBe(false);
+
     await renamePicker.find('[data-pick-key="user_id"]').trigger("click");
     await nextTick();
 
     const renamed = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
-    expect(renamed.properties?.user_id).toEqual({ type: "string" });
+    expect(renamed.properties?.user_id).toEqual({
+      type: "string",
+      title: "User ID",
+      description: "Unique user identifier",
+    });
     expect(renamed.properties?.legacy_id).toBeUndefined();
 
-    // 2. Add field dialog
+    // 2. Add field dialog — built-in title/description fields stay hidden
     await wrapper.find("[data-jse-add-field-trigger]").trigger("click");
     await nextTick();
     const createPicker = document.body.querySelector('[data-custom-key-picker="create"]');
     expect(createPicker).not.toBeNull();
+    expect(document.body.querySelector("[data-jse-add-field-description]")).toBeNull();
 
     // Verify markRaw prevented Vue's reactive component warning
     const reactiveComponentWarnings = warnSpy.mock.calls.filter((args) =>

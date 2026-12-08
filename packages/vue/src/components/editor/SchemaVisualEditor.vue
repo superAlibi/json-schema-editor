@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { buildValidationTree, isObjectSchema, type JSONSchema } from "@jse/core";
+import {
+  buildValidationTree,
+  type EditorFieldType,
+  isObjectSchema,
+  type JSONSchema,
+} from "@jse/core";
 import {
   type EditorRegistry,
   type EditorThemeClasses,
@@ -39,11 +44,15 @@ const props = withDefaults(
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
+    disabledFieldTypes?: EditorFieldType[];
+    hidePropertyMeta?: boolean;
   }>(),
   {
     schema: undefined,
     readOnly: false,
     enableEnumType: undefined,
+    disabledFieldTypes: undefined,
+    hidePropertyMeta: undefined,
   },
 );
 
@@ -67,12 +76,20 @@ const mergedPreset = computed(() =>
   ),
 );
 
+const resolvedHidePropertyMeta = computed(() => {
+  if (props.hidePropertyMeta !== undefined) return props.hidePropertyMeta;
+  if (props.components?.keyInput || slots["key-input"]) return true;
+  return undefined;
+});
+
 if (
   props.components !== undefined ||
   props.registry !== undefined ||
   props.editorUiSchema !== undefined ||
   props.themePreset?.registry !== undefined ||
   props.enableEnumType !== undefined ||
+  props.disabledFieldTypes !== undefined ||
+  props.hidePropertyMeta !== undefined ||
   slots["key-input"] ||
   slots["title-input"] ||
   slots["oneof-input"]
@@ -83,6 +100,12 @@ if (
     editorUiSchema: () => props.editorUiSchema,
     enableEnumType:
       props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
+    disabledFieldTypes:
+      props.disabledFieldTypes !== undefined ? () => props.disabledFieldTypes : undefined,
+    hidePropertyMeta:
+      resolvedHidePropertyMeta.value !== undefined
+        ? () => Boolean(resolvedHidePropertyMeta.value)
+        : undefined,
     keyInputSlot: () => slots["key-input"],
     titleInputSlot: () => slots["title-input"],
     oneOfInputSlot: () => slots["oneof-input"],

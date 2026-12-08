@@ -1,3 +1,4 @@
+import type { EditorFieldType } from "@jse/core";
 import {
   type EditorRegistry,
   type EditorUiSchema,
@@ -46,6 +47,14 @@ export interface ResolvedEditorRegistry {
   titleInputSlot?: Slot<TitleInputContext>;
   oneOfInputSlot?: Slot<OneOfInputContext>;
   enableEnumType: boolean;
+  /** Types to hide from selectors. Default `[]` (all enabled). */
+  disabledFieldTypes: readonly EditorFieldType[];
+  /**
+   * When true, hide built-in title/description UI; custom key widgets write them
+   * via `KeyInputContext.onUpdateMeta`. Auto-enabled when app provides `components.keyInput`
+   * or `#key-input` (theme-only key widgets do not flip this).
+   */
+  hidePropertyMeta: boolean;
 }
 
 export interface ProvideEditorRegistryOptions {
@@ -56,6 +65,8 @@ export interface ProvideEditorRegistryOptions {
   titleInputSlot?: () => Slot<TitleInputContext> | undefined;
   oneOfInputSlot?: () => Slot<OneOfInputContext> | undefined;
   enableEnumType?: MaybeRefOrGetter<boolean>;
+  disabledFieldTypes?: MaybeRefOrGetter<readonly EditorFieldType[] | undefined>;
+  hidePropertyMeta?: MaybeRefOrGetter<boolean | undefined>;
 }
 
 export const EditorComponentsKey: InjectionKey<ComputedRef<ResolvedEditorRegistry>> =
@@ -141,6 +152,14 @@ export function provideEditorComponents(
         options?.enableEnumType !== undefined
           ? toValue(options.enableEnumType)
           : (parentVal?.enableEnumType ?? true),
+      disabledFieldTypes:
+        options?.disabledFieldTypes !== undefined
+          ? (toValue(options.disabledFieldTypes) ?? [])
+          : (parentVal?.disabledFieldTypes ?? []),
+      hidePropertyMeta:
+        options?.hidePropertyMeta !== undefined
+          ? Boolean(toValue(options.hidePropertyMeta))
+          : (parentVal?.hidePropertyMeta ?? false),
     };
   });
 
@@ -153,6 +172,8 @@ const defaultRegistry = computed<ResolvedEditorRegistry>(() => ({
   templates: {},
   fields: {},
   enableEnumType: true,
+  disabledFieldTypes: [],
+  hidePropertyMeta: false,
 }));
 
 export function useEditorComponents(): ComputedRef<ResolvedEditorRegistry> {
@@ -200,4 +221,16 @@ export function resolveTypeWidget(
   const uiNode = resolveUiSchemaAtPath<Component>(registry.editorUiSchema, path);
   const fromUi = resolveWidgetRef<Component>(uiNode["ui:typeWidget"], registry, "typeSelector");
   return toRawComponent(fromUi ?? registry.widgets.typeSelector);
+}
+
+/** Whether built-in title/description controls should be hidden for this path. */
+export function shouldHidePropertyMeta(
+  registry: ResolvedEditorRegistry,
+  path: string[],
+): boolean {
+  const uiNode = resolveUiSchemaAtPath<Component>(registry.editorUiSchema, path);
+  if (typeof uiNode["ui:hidePropertyMeta"] === "boolean") {
+    return uiNode["ui:hidePropertyMeta"];
+  }
+  return registry.hidePropertyMeta;
 }
