@@ -120,4 +120,29 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     expect(emitted?.length).toBe(1);
     expect((emitted?.[0]?.[0] as ObjectJSONSchema).required).toEqual(["active"]);
   });
+
+  it("shows the empty-fields toolbar hint only when the schema has no properties", async () => {
+    const empty = mount(SchemaVisualEditor, {
+      props: { schema: { type: "object", properties: {} } },
+    });
+    expect(empty.find(".jse-toolbar .jse-muted").exists()).toBe(true);
+    expect(empty.find(".jse-empty").exists()).toBe(true);
+    empty.unmount();
+
+    const populated = mount(SchemaVisualEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            prefix: { type: "string" },
+            catalogGroup: { type: "string" },
+          },
+        },
+      },
+    });
+    expect(populated.find(".jse-toolbar .jse-muted").exists()).toBe(false);
+    expect(populated.find(".jse-empty").exists()).toBe(false);
+    expect(populated.find('[data-jse-property="prefix"]').exists()).toBe(true);
+    populated.unmount();
+  });
 });
