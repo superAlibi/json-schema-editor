@@ -13,13 +13,7 @@ import { type Component, computed, inject, ref } from "vue";
 import DictKeySelect from "../components/DictKeySelect.vue";
 import DictOneOfImporter from "../components/DictOneOfImporter.vue";
 import PillTypeSelector from "../components/PillTypeSelector.vue";
-import {
-  dictOneOfPropsSchema,
-  initialDataSchema,
-  initialDictKeyPropsSchema,
-  initialUiSchema,
-  pillTypePropsSchema,
-} from "../playground/sampleData.ts";
+import { initialDataSchema, initialUiSchema } from "../playground/sampleData.ts";
 import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
 import {
   PLAYGROUND_LOCALE_KEY,
@@ -54,7 +48,6 @@ const copy = computed(() =>
 
 const dataSchema = ref<JSONSchema>(structuredClone(initialDataSchema));
 const uiSchema = ref<EditorUiSchema>(structuredClone(initialUiSchema));
-const dictKeyPropsSchema = structuredClone(initialDictKeyPropsSchema);
 
 const enableCustomKey = ref(true);
 const enableCustomOneOf = ref(true);
@@ -70,7 +63,6 @@ const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
         name: "dictKey",
         title: "Dict Key Selector",
         description: "Selects property keys from a business dictionary catalog.",
-        propsSchema: dictKeyPropsSchema,
         defaultOptions: { catalogGroup: "user", allowCustom: true },
         renderer: DictKeySelect,
         tester: rankWith(5, isSlot("keyInput")),
@@ -83,7 +75,6 @@ const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
         name: "dictOneOf",
         title: "Dict OneOf Importer",
         description: "Imports labeled oneOf dictionaries in a single atomic commit.",
-        propsSchema: dictOneOfPropsSchema,
         defaultOptions: { preset: "countries" },
         renderer: DictOneOfImporter,
         tester: rankWith(5, isSlot("oneOfInput"), optionIs("preset")),
@@ -96,7 +87,6 @@ const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
         name: "pillType",
         title: "Pill Type Selector",
         description: "Radio pill buttons for quick field type switching.",
-        propsSchema: pillTypePropsSchema,
         renderer: PillTypeSelector,
         tester: rankWith(5, isSlot("typeSelector")),
       }),

@@ -1,22 +1,10 @@
-import type { ObjectJSONSchema } from "@jse/core";
-import {
-  createRendererRegistry,
-  defineRendererEntry,
-  isSlot,
-  mergePropsSchemas,
-  rankWith,
-} from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
-import {
-  createVueRuntimePropsExtractor,
-  JsonSchemaEditor,
-  UiSchemaEditor,
-  vueComponentMetaToPropsSchema,
-} from "../src/index.ts";
+import { JsonSchemaEditor } from "../src/index.ts";
 
-describe("Renderer UI layer, UiSchemaEditor, and Vue PropsSchema Extractors", () => {
+describe("Renderer UI layer (path ui + custom keyInput)", () => {
   const CustomDictKey = defineComponent({
     name: "CustomDictKey",
     props: {
@@ -27,7 +15,6 @@ describe("Renderer UI layer, UiSchemaEditor, and Vue PropsSchema Extractors", ()
       prefix: { type: String, default: "fld_" },
       allowCustom: { type: Boolean, default: true },
       maxLength: { type: Number, required: true },
-      onInternalHook: { type: Function },
     },
     setup(props) {
       return () =>
@@ -74,64 +61,5 @@ describe("Renderer UI layer, UiSchemaEditor, and Vue PropsSchema Extractors", ()
     );
     expect(reactiveWarnings).toHaveLength(0);
     warnSpy.mockRestore();
-  });
-
-  it("UiSchemaEditor binds ui:renderer and validates options via propsSchema", async () => {
-    const registry = createRendererRegistry({
-      initial: [
-        defineRendererEntry({
-          name: "dictKey",
-          renderer: CustomDictKey,
-          tester: rankWith(5, isSlot("keyInput")),
-          propsSchema: {
-            type: "object",
-            properties: {
-              prefix: { type: "string" },
-              allowCustom: { type: "boolean" },
-            },
-            required: ["prefix"],
-          },
-          defaultOptions: { allowCustom: true },
-        }),
-      ],
-    });
-
-    const wrapper = mount(UiSchemaEditor, {
-      props: {
-        schema: {
-          type: "object",
-          properties: { country: { type: "string" } },
-        } satisfies ObjectJSONSchema,
-        uiSchema: {},
-        rendererRegistry: registry,
-      },
-    });
-
-    expect(wrapper.find("[data-jse-ui-schema-editor]").exists()).toBe(true);
-  });
-
-  it("runtime extractor + mergePropsSchemas keeps explicit overrides", () => {
-    const extractor = createVueRuntimePropsExtractor();
-    const extracted = extractor.extractPropsSchema(CustomDictKey);
-    expect(extracted).not.toBeNull();
-
-    const merged = mergePropsSchemas(extracted!.schema, {
-      type: "object",
-      properties: {
-        prefix: { type: "string", minLength: 2 },
-      },
-    });
-
-    expect(merged.properties?.prefix).toMatchObject({ type: "string", minLength: 2 });
-    expect(merged.properties?.allowCustom).toBeDefined();
-  });
-
-  it("vueComponentMetaToPropsSchema maps docgen-like metadata", () => {
-    const result = vueComponentMetaToPropsSchema([
-      { name: "label", type: "string", required: true },
-      { name: "count", type: "number" },
-    ]);
-    expect(result.schema.properties?.label).toEqual({ type: "string" });
-    expect(result.schema.required).toContain("label");
   });
 });

@@ -25,7 +25,6 @@ export {
 } from "@jse/core";
 
 export type {
-  DocgenPropDescriptor,
   EditorRenderContext,
   EditorRendererEntry,
   EditorSlot,
@@ -36,30 +35,21 @@ export type {
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
-  PropsSchemaDiagnostic,
-  PropsSchemaExtractionResult,
-  PropsSchemaExtractor,
   RankedTester,
-  RendererManifestItem,
   RendererRegistry,
   TitleInputContext,
   TypeSelectorContext,
   UiSchemaEntry,
-  UiSchemaStore,
-  UiSchemaValidationIssue,
 } from "@jse/ui-schema";
 export {
   and,
   compileEntriesToUiSchema,
   createRendererRegistry,
-  createUiSchemaStore,
   decompileUiSchemaToEntries,
   defineRendererEntry,
   dispatchRenderer,
-  docgenPropsToJsonSchema,
   fieldTypeIs,
   isSlot,
-  mergePropsSchemas,
   mergeRendererEntries,
   mergeThemePresets,
   NOT_APPLICABLE,
@@ -67,7 +57,6 @@ export {
   or,
   pathEndsWith,
   rankWith,
-  resolveComponentPropsSchema,
   resolveUiSchemaAtPath,
   schemaTypeIs,
 } from "@jse/ui-schema";
@@ -106,7 +95,6 @@ export { default as JseInput } from "./components/primitives/JseInput.vue";
 export { default as JseNumberInput } from "./components/primitives/JseNumberInput.vue";
 export { default as JseSelect } from "./components/primitives/JseSelect.vue";
 export { default as JseSwitch } from "./components/primitives/JseSwitch.vue";
-export { default as UiSchemaEditor } from "./components/ui-schema/UiSchemaEditor.vue";
 
 export type {
   ProvideEditorRenderersOptions,
@@ -139,10 +127,4 @@ export {
   TranslationKey,
   useTranslation,
 } from "./composables/useTranslation.ts";
-export {
-  createVueRuntimePropsExtractor,
-  type VueComponentMetaProperty,
-  type VueComponentMetaSchema,
-  vueComponentMetaToPropsSchema,
-} from "./extractors/vuePropsExtractor.ts";
 export { createDefaultEditorRenderers } from "./renderers/defaultRenderers.ts";

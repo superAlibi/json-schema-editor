@@ -1,9 +1,4 @@
 export { cloneJson } from "./cloneJson.ts";
-export {
-  docgenPropsToJsonSchema,
-  mergePropsSchemas,
-  resolveComponentPropsSchema,
-} from "./decompiler.ts";
 export { dispatchRenderer, mergeRendererEntries } from "./dispatch.ts";
 export {
   type CreateRendererRegistryOptions,
@@ -11,11 +6,6 @@ export {
   defineRendererEntry,
   type RendererRegistry,
 } from "./registry.ts";
-export {
-  createUiSchemaStore,
-  type UiSchemaListener,
-  type UiSchemaStore,
-} from "./store.ts";
 export {
   always,
   and,
@@ -34,7 +24,6 @@ export {
   type ContextPredicate,
 } from "./testers.ts";
 export type {
-  DocgenPropDescriptor,
   EditorRenderContext,
   EditorRendererEntry,
   EditorSlot,
@@ -45,16 +34,10 @@ export type {
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
-  PropsSchemaDiagnostic,
-  PropsSchemaExtractionResult,
-  PropsSchemaExtractor,
-  PropsSchemaSource,
   RankedTester,
-  RendererManifestItem,
   TitleInputContext,
   TypeSelectorContext,
   UiSchemaEntry,
-  UiSchemaValidationIssue,
 } from "./types.ts";
 export {
   compileEntriesToUiSchema,

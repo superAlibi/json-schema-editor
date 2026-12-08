@@ -1,7 +1,7 @@
-import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import type { JSONSchema } from "@jse/core";
 import type { EditorUiSchema } from "@jse/ui-schema";
 
-/** Tab 1 sample: pure business data schema (no UI noise). */
+/** Sample: pure business data schema (no Form UI noise). */
 export const initialDataSchema: JSONSchema = {
   type: "object",
   title: "UserProfile",
@@ -53,62 +53,8 @@ export const initialDataSchema: JSONSchema = {
   required: ["userId", "country"],
 };
 
-/** Static propsSchema for DictKeySelect demo entry (host-owned options shape). */
-export const initialDictKeyPropsSchema: ObjectJSONSchema = {
-  type: "object",
-  title: "DictKeySelectOptions",
-  description: "Configurable ui:options for DictKeySelect widget",
-  properties: {
-    prefix: {
-      type: "string",
-      description: "Optional key prefix prepended to catalog selections (e.g. usr_)",
-    },
-    catalogGroup: {
-      type: "string",
-      oneOf: [
-        { const: "user", title: "User" },
-        { const: "commerce", title: "Commerce" },
-        { const: "geo", title: "Geo" },
-      ],
-      description: "Business dictionary group",
-    },
-    allowCustom: {
-      type: "boolean",
-      default: true,
-      description: "Allow typing arbitrary keys outside the catalog",
-    },
-  },
-  required: ["catalogGroup"],
-  additionalProperties: false,
-};
-
-export const dictOneOfPropsSchema: ObjectJSONSchema = {
-  type: "object",
-  title: "DictOneOfImporterOptions",
-  properties: {
-    preset: {
-      type: "string",
-      oneOf: [
-        { const: "countries", title: "Countries" },
-        { const: "roles", title: "Roles" },
-        { const: "httpStatus", title: "HTTP Status" },
-      ],
-      description: "Highlighted preset dictionary button",
-    },
-  },
-  additionalProperties: false,
-};
-
-export const pillTypePropsSchema: ObjectJSONSchema = {
-  type: "object",
-  title: "PillTypeSelectorOptions",
-  properties: {
-    dense: { type: "boolean", default: false, description: "Compact pill spacing" },
-  },
-  additionalProperties: false,
-};
-
 /**
+ * Host-written path UI hints for the schema editor (not a Form UI Schema product).
  * Slot-specific oneOf importers MUST NOT use path-level `ui:renderer` — that force
  * ignores testers and also replaces typeSelector/keyInput/etc. at the same path.
  * Match via tester (`isSlot("oneOfInput")` + `optionIs("preset")`) and ui:options only.

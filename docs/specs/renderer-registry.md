@@ -12,7 +12,7 @@ Define how schema-editor UI pieces are registered and selected at a path.
 - **Renderer**: framework component that edits one editor concern.
 - **Slot**: concern kind — `keyInput` | `titleInput` | `oneOfInput` | `typeSelector` | `field`.
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
-- **Entry**: `{ name, renderer, tester, propsSchema?, defaultOptions?, title?, description? }`.
+- **Entry**: `{ name, renderer, tester, defaultOptions?, title?, description? }`.
 
 ## Requirements
 
@@ -20,8 +20,8 @@ Define how schema-editor UI pieces are registered and selected at a path.
 
 1. The system MUST accept an ordered list of `EditorRendererEntry` values as the renderer set.
 2. Theme presets MUST contribute via `renderers` arrays merged left-to-right (later entries appended after earlier ones).
-3. Each entry MUST have a unique `name` within a registry used for manifest / forced selection; duplicate names MUST make the later entry win for `get(name)` and `ui:renderer` forcing.
-4. An entry MAY declare `propsSchema` describing its `ui:options`. When present, `validateOptions(name, options)` MUST validate against that schema.
+3. Each entry MUST have a unique `name` within a registry used for forced selection; duplicate names MUST make the later entry win for `get(name)` and `ui:renderer` forcing.
+4. Host-owned widget parameters travel via `ui:options` / component props. The library MUST NOT require or meta-edit a `propsSchema` on entries.
 
 ### Context
 
