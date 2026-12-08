@@ -168,7 +168,7 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 
 ### 4.1 心智模型
 
-1. 用 `defineRendererEntry` 声明 `{ name, renderer, tester, propsSchema? }`。
+1. 用 `defineRendererEntry` 声明 `{ name, renderer, tester, defaultOptions? }`。
 2. `tester` 对 `EditorRenderContext` 打分；`-1` 不适用；**最高 rank 胜出**；并列时**后注册优先**。
 3. 路径 `EditorUiSchema` 可用 `"ui:renderer": "<entry.name>"` **按名强制**，忽略 tester。
 4. 内置 defaults 通常为 rank `1`；主题包 rank `2`；应用覆盖建议 `≥ 5`。
@@ -180,7 +180,7 @@ import { defineRendererEntry, isSlot, rankWith, optionIs, and } from "@jse/ui-sc
 // 也可从 @jse/vue 再导出导入
 ```
 
-### 4.2 自定义 `keyInput`（含 `propsSchema`）
+### 4.2 自定义 `keyInput`（宿主自管参数）
 
 ```ts
 import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
@@ -193,25 +193,11 @@ const customRenderers = [
     title: "Dict Key Selector",
     renderer: markRaw(DictKeySelect),
     tester: rankWith(5, isSlot("keyInput")),
-    propsSchema: {
-      type: "object",
-      properties: {
-        prefix: { type: "string" },
-        catalogGroup: {
-          type: "string",
-          oneOf: [
-            { const: "user", title: "User" },
-            { const: "commerce", title: "Commerce" },
-          ],
-        },
-        allowCustom: { type: "boolean", default: true },
-      },
-      required: ["catalogGroup"],
-    },
     defaultOptions: { catalogGroup: "user", allowCustom: true },
   }),
 ];
 
+// 宿主写入的路径提示（不是 Form UI Schema 元编辑产品）
 const editorUiSchema = {
   "ui:options": { catalogGroup: "user", allowCustom: true },
   // 可选：强制某路径使用该 entry
@@ -242,12 +228,7 @@ const typeRenderers = [
     name: "pillType",
     renderer: markRaw(PillTypeSelector),
     tester: rankWith(5, isSlot("typeSelector")),
-    propsSchema: {
-      type: "object",
-      properties: {
-        dense: { type: "boolean", default: false },
-      },
-    },
+    defaultOptions: { dense: false },
   }),
 ];
 ```
@@ -292,7 +273,7 @@ const editorUiSchema = {
 | 指令 | 作用 |
 | --- | --- |
 | `ui:renderer` | 按 entry `name` 强制选用 |
-| `ui:options` | 传给组件；有 `propsSchema` 时可被校验 |
+| `ui:options` | 传给组件（宿主配置；库不校验 propsSchema） |
 | `ui:readonly` / `ui:placeholder` / `ui:classNames` | 路径 UX |
 | `ui:globalOptions` | 全局选项 |
 | `ui:hidePropertyMeta` | 隐藏内置 title/description 控件 |
@@ -300,21 +281,13 @@ const editorUiSchema = {
 
 **不再支持：** `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`。
 
-### 4.6 推荐用法 vs `UiSchemaEditor` / propsSchema
+### 4.6 推荐用法（本仓唯一主路径）
 
-**推荐（第三方 / playground 路径）**
-
-1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store，不要指望编辑器用 `EditorUiSchema` 回写再驱动组件）。
+1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store）。
 2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发 `EditorRenderContext`（`modelValue`、`onUpdate`、`uiOptions`、slot 元数据）。
-3. 需要路径级提示时，可仍传精简的 `editorUiSchema`（如某字段的 `ui:options` / `ui:renderer`），但这是**宿主写入的配置**，不是「用另一个 Schema 编辑器编辑 propsSchema 再写回 registry」的闭环。
+3. 需要路径级提示时，可传精简的 `editorUiSchema`（如某字段的 `ui:options` / `ui:renderer`）——这是**宿主写入的配置**。
 
-**为何 playground 不再演示 EditorUiSchema 闭环**
-
-曾有的 `/ui-loop` 示例会用 `UiSchemaEditor` + entry `propsSchema` 可视化编辑 `ui:options` 并写回，容易把「元编辑 UI 定义」误当成常规集成方式。真实接入方几乎总是：**自管参数 → 注册 renderer → 吃框架上下文**。因此 playground 只保留 `/schema`、`/preview` 第三方式示例，不再演示该闭环。
-
-**可选能力（仍保留在库内）**
-
-`UiSchemaEditor`、entry 上的 `propsSchema`、`validateOptions` / manifest 仍可用，适合自建「UI 定义编辑器」产品；细节见 [`architecture.md` §3](./architecture.md)。不要把 playground 缺页理解成 API 已删除。
+本仓库**已移除** `UiSchemaEditor` / entry `propsSchema` / docgen extractors 元编辑管线。Form UI Schema 与表单控件映射若需要，后续另开 apps/ 或独立仓，勿与核心 Schema 编辑混为一谈。见 [`architecture.md` §3](./architecture.md)。
 
 ---
 
@@ -326,7 +299,7 @@ const editorUiSchema = {
 | --- | --- | --- |
 | [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) | Vue 侧 schema store 不变量、属性行 key + title UX | 抽成 `@jse/core`；无 PrimeVue 强依赖 |
 | [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) | 组合子编辑、相关编辑行为 | Vue 适配 + 产品 Choice / 组合子双模式 |
-| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | **renderer registry：`tester` + `rank`** | 用于 schema **编辑器**控件，并附加 `propsSchema` |
+| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | **renderer registry：`tester` + `rank`** | 用于 schema **编辑器**控件（非 Form 运行时） |
 | [`rjsf-team/react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form) | 早期 UI Schema / widgets 思路 | **已切换**为 JSON Forms 风格 registry；勿按 RJSF widget map 集成 |
 
 缺口跟踪：[`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md)。决策背景：[ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md)。
@@ -338,7 +311,7 @@ const editorUiSchema = {
 | 文档 | 内容 |
 | --- | --- |
 | [根 README](../README.md) | 包一览、快速示例、Attribution |
-| [`architecture.md`](./architecture.md) | 分层、propsSchema、主题、多框架规划 |
+| [`architecture.md`](./architecture.md) | 分层、推荐集成、主题、多框架规划 |
 | [`specs/renderer-registry.md`](./specs/renderer-registry.md) | Registry 行为需求 |
 | [`apps/playground/README.md`](../apps/playground/README.md) | 交互演示入口 |
 | [`packages/vue/README.md`](../packages/vue/README.md) | Vue 包短说明 |

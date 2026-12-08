@@ -98,88 +98,25 @@ describe("tester + dispatch", () => {
 });
 
 describe("createRendererRegistry", () => {
-  it("validates ui:options via propsSchema and decompiles manifest", () => {
+  it("registers, lists by slot, and dispatches", () => {
     const registry = createRendererRegistry({
       initial: [
         defineRendererEntry({
           name: "dictKey",
-          renderer: {},
+          renderer: { kind: "key" },
           tester: rankWith(5, isSlot("keyInput")),
-          propsSchema: {
-            type: "object",
-            properties: {
-              catalogGroup: {
-                type: "string",
-                oneOf: [{ const: "user" }, { const: "geo" }],
-              },
-            },
-            required: ["catalogGroup"],
-          },
         }),
       ],
     });
 
-    expect(registry.validateOptions("dictKey", { catalogGroup: "user" }).valid).toBe(true);
-    expect(registry.validateOptions("dictKey", { catalogGroup: "nope" }).valid).toBe(false);
-
-    const issues = registry.validateUiSchema({
-      "ui:renderer": "dictKey",
-      "ui:options": { catalogGroup: "geo" },
-    });
-    expect(issues).toHaveLength(0);
-
-    expect(registry.decompileToManifest()[0]?.name).toBe("dictKey");
-  });
-
-  it("decompileToManifest clones Vue-like reactive Proxy propsSchema", () => {
-    const propsSchema = new Proxy(
-      {
-        type: "object",
-        title: "DictKeySelectOptions",
-        properties: {
-          catalogGroup: { type: "string" },
-        },
-        required: ["catalogGroup"],
-      },
-      {
-        get(target, prop, receiver) {
-          return Reflect.get(target, prop, receiver);
-        },
-      },
-    );
-
-    // Mimic browsers: structuredClone rejects many Proxies
-    expect(() => structuredClone(propsSchema)).toThrow();
-
-    const registry = createRendererRegistry({
-      initial: [
-        defineRendererEntry({
-          name: "dictKey",
-          renderer: {},
-          tester: rankWith(5, isSlot("keyInput")),
-          propsSchema: propsSchema as never,
-          defaultOptions: new Proxy(
-            { catalogGroup: "user" },
-            {
-              get(target, prop, receiver) {
-                return Reflect.get(target, prop, receiver);
-              },
-            },
-          ) as never,
-        }),
-      ],
-    });
-
-    const manifest = registry.decompileToManifest();
-    expect(manifest).toHaveLength(1);
-    expect(manifest[0]?.propsSchema).toEqual({
-      type: "object",
-      title: "DictKeySelectOptions",
-      properties: {
-        catalogGroup: { type: "string" },
-      },
-      required: ["catalogGroup"],
-    });
-    expect(manifest[0]?.defaultOptions).toEqual({ catalogGroup: "user" });
+    expect(registry.get("dictKey")?.name).toBe("dictKey");
+    expect(registry.listBySlot("keyInput").map((e) => e.name)).toEqual(["dictKey"]);
+    expect(
+      registry.dispatch({
+        slot: "keyInput",
+        path: ["x"],
+        schema: { type: "string" },
+      })?.name,
+    ).toBe("dictKey");
   });
 });

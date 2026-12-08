@@ -65,7 +65,7 @@
 | 组合子（UI `oneOf`/`anyOf`/`allOf`） | jsonjoy 风格：`CombinatorEditor` + 默认 `string|number` / `object` 分支 |
 | 判定 | `deriveEditorFieldType`：const-only oneOf / legacy `enum` → `"enum"`；否则有 `oneOf`/`anyOf`/`allOf` → 对应组合子 |
 | 门控 | `enableEnumType`（默认 true）隐藏产品枚举，不影响组合子 |
-| 扩展点 | `keyInput` / `titleInput` / `oneOfInput` / `typeSelector` + `EditorUiSchema` + `propsSchema` 闭环 |
+| 扩展点 | `keyInput` / `titleInput` / `oneOfInput` / `typeSelector` + 路径 `EditorUiSchema`（宿主自管参数） |
 | 主题验证包 | `@jse/vue-shadcn`（`shadcnEditorTheme` 替换 key/title 输入） |
 | 源码编辑 | 简易 textarea/JSON 面板，**无 Monaco** |
 | `$defs` / `$ref` | 类型层有字段，**无 Definitions 编辑 UI / RefEditor** |
@@ -84,7 +84,7 @@
 | F | **类型切换** | 切到 combinator 时清掉其它 combinator/`type`，写入默认分支数组 | **已对齐** `convertFieldType` / `DEFAULT_COMBINATOR_SCHEMAS` | **P0 已关闭** |
 | G | **根节点为 combinator** | 支持 | 假定根多为 object + properties | 缺口 |
 | H | **JSON 源编辑** | Monaco | 轻量面板 | 体验差距 |
-| I | **主题 / 扩展** | CSS vars + component/slot registry | `--jse-*` + renderer registry (tester+rank) / UiSchema / propsSchema | **我方在元编辑上更强**；jsonjoy 在布局 slot 上更细 |
+| I | **主题 / 扩展** | CSS vars + component/slot registry | `--jse-*` + renderer registry (tester+rank) / 路径 UiSchema | **我方扩展模型更强**；jsonjoy 在布局 slot 上更细 |
 | J | **推理** | 混合类型 → oneOf；同质 → enum | 同质可选值 → labeled oneOf | 偏好一致于我方；对标不同 |
 | K | **框架** | React | Vue 优先 monorepo | 不移植组件源码，移植**模型与交互** |
 | L | **patternProperties** | 有编辑路径 | 弱/无 | 次优先 |
@@ -157,11 +157,11 @@ jsonjoy **更好**的地方，主要是：
 11. patternProperties UI。  
 12. 外部 `$ref` resolver。  
 13. 布局 slot（FieldFrame…）—— 仅当要做 design-system 白标时再挖。  
-14. **不要**为对齐而去掉库内 `propsSchema` / `UiSchemaEditor` 元编辑能力——这是相对 jsonjoy 的差异化；但 **playground 不再演示** EditorUiSchema 闭环（推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文），见 [`usage.md` §4.6](./usage.md) / [`architecture.md` §3](./architecture.md)。
+14. **已裁剪**：库内 `propsSchema` / `UiSchemaEditor` 元编辑已移出本仓（本仓只做 JSON Schema 编辑与生成；Form UI 另轨）。保留 renderer registry + 路径 `EditorUiSchema` + 自定义插槽；推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文，见 [`usage.md` §4.6](./usage.md) / [`architecture.md` §3](./architecture.md)。
 
 ### 明确不建议
 
-- 整包替换为 jsonjoy-builder（React、无 Vue monorepo、无 propsSchema 元编辑）。  
+- 整包替换为 jsonjoy-builder（React、无 Vue monorepo）。  
 - 把产品 Choice 全部改回裸 `enum`（违反 `preferences.md`）。  
 - 在未区分 Choice vs Combinator 前，把当前 `OneOfEditor` 硬改成任意分支编辑器（会毁掉字典导入 / label 体验）。
 

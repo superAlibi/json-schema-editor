@@ -7,8 +7,8 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | Package | Description |
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
-| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic UI Definition layer: `EditorUiSchema`, renderer registry (`defineRendererEntry` + testers), optional `propsSchema`, theme presets, decompiler adapters. |
-| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), `UiSchemaEditor`, dependency-free primitives, `--jse-*` tokens, Tailwind v4 preset, default renderers. |
+| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic editor UI layer: path `EditorUiSchema`, renderer registry (`defineRendererEntry` + testers), theme presets. |
+| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), dependency-free primitives, `--jse-*` tokens, Tailwind v4 preset, default renderers. |
 | [`@jse/vue-shadcn`](./packages/vue-shadcn) | shadcn-styled `keyInput` / `titleInput` theme pack (`renderers` rank 2). |
 | [`@jse/vue-nuxtui`](./packages/vue-nuxtui) | Nuxt UI-styled `keyInput` / `titleInput` theme pack without requiring Nuxt / `@nuxt/ui`. |
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
@@ -91,16 +91,11 @@ const customRenderers = [
     name: "catalogKey",
     renderer: markRaw(DictKeySelect),
     tester: rankWith(5, isSlot("keyInput")),
-    propsSchema: {
-      type: "object",
-      properties: {
-        prefix: { type: "string" },
-        allowCustom: { type: "boolean" },
-      },
-    },
+    defaultOptions: { prefix: "biz_", allowCustom: true },
   }),
 ];
 
+// Host-written path hints (not a Form UI Schema product)
 const editorUiSchema = {
   "ui:renderer": "catalogKey", // optional force-by-name
   "ui:options": { prefix: "biz_", allowCustom: true },
@@ -116,7 +111,7 @@ const editorUiSchema = {
 />
 ```
 
-Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Force with `ui:renderer`. More examples (`typeSelector`, `oneOfInput`, `propsSchema`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
+Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Force with `ui:renderer`. Custom widgets own their parameters; the editor only provide/injects render context. More examples (`typeSelector`, `oneOfInput`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
 
 ## Theming (`--jse-*` + Tailwind CSS)
 
@@ -136,7 +131,7 @@ In the demo:
 
 - Theme select → **shadcn key/title inputs** swaps default `JseInput` for `@jse/vue-shadcn`.
 - Sample fields: `country` / `role` = labeled Choice; `paymentMethod` = combinator `oneOf`.
-- Toggles for custom `keyInput` / batch `oneOfInput` / pill `typeSelector`, plus UI-definition and live preview tabs.
+- Toggles for custom `keyInput` / batch `oneOfInput` / pill `typeSelector`, plus live preview.
 
 See [`apps/playground/README.md`](./apps/playground/README.md).
 

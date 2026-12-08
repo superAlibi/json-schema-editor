@@ -1,9 +1,11 @@
 # 架构指南
 
-本 monorepo 实现一个可扩展、与框架无关的 JSON Schema 编辑器，围绕两大架构支柱：
+本 monorepo 实现一个可扩展、与框架无关的 **JSON Schema 编辑器与生成器**，围绕两大架构支柱：
 
 1. **无头核心 vs. 视图适配器**（借鉴 `gcasotti/jsonschema-builder-vue` 的不可变 store 不变量，并从 Vue/PrimeVue 中抽离）。
-2. **数据 Schema 与 UI 定义的严格分离**（`schema` + `EditorUiSchema` + JSON Forms 风格 renderer registry + Theme，并扩展为 **组件即函数的 `propsSchema` 闭环**）。
+2. **数据 Schema 与编辑器 UI 扩展点分离**（`schema` + 路径级 `EditorUiSchema` + JSON Forms 风格 renderer registry + Theme）。自定义控件参数与状态由**宿主自管**；框架只 provide/inject 渲染上下文。
+
+> **产品范围：** 本仓库不做 Form UI Schema / 业务表单控件映射产品，也不提供用编辑器回写 `propsSchema` 的元编辑闭环。那类能力若需要，后续另开 apps/ 或独立仓。
 
 ---
 
@@ -13,15 +15,15 @@
 jse-monorepo/
 ├── packages/
 │   ├── core/          # @jse/core — 纯 JSON Schema 领域（零 UI/框架依赖）
-│   ├── ui-schema/     # @jse/ui-schema — 框架无关的 UI 定义、Registry、propsSchema 与反编译契约
-│   ├── vue/           # @jse/vue — Vue 3 视图组件、UiSchemaEditor、--jse-* 样式、Tailwind 预设
+│   ├── ui-schema/     # @jse/ui-schema — 路径 EditorUiSchema、renderer registry、ThemePreset
+│   ├── vue/           # @jse/vue — Vue 3 视图组件、--jse-* 样式、Tailwind 预设、默认 renderers
 │   ├── vue-shadcn/    # @jse/vue-shadcn — shadcn 风格 key/title 主题包
 │   ├── vue-nuxtui/    # @jse/vue-nuxtui — Nuxt UI 风格 key/title 主题包
 │   ├── react/         # （预留）@jse/react — 未来 React 18/19 适配器
 │   ├── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
 │   └── themes/        # （预留）更多第三方 UI 主题包（如 antd、naive）
 ├── apps/
-│   └── playground/    # @jse/playground — 交互演示（自定义控件、Tailwind 主题、实时表单预览；不演示 EditorUiSchema 元编辑闭环）
+│   └── playground/    # @jse/playground — 第三方集成式演示（自定义控件 + 自管参数）
 └── docs/
     └── architecture.md
 ```
@@ -32,7 +34,7 @@ jse-monorepo/
 @jse/core  （纯 JSON Schema：类型、操作、store、校验、推断、i18n）
     ▲
     │ （types + validateJson + cn）
-@jse/ui-schema  （EditorUiSchema、UiSchemaStore、renderer registry + propsSchema、ThemePreset、Decompiler）
+@jse/ui-schema  （EditorUiSchema、renderer registry + testers、ThemePreset）
     ▲
     ├─────────────────┬─────────────────┐
     │                 │                 │
@@ -44,208 +46,51 @@ jse-monorepo/
 
 ---
 
-## 2. 严格分离：数据 Schema vs. UI 定义
+## 2. 严格分离：数据 Schema vs. 编辑器路径 UI
 
-本仓库的核心设计规则是：**编辑 JSON Schema** 与 **定义 UI 如何渲染它** 是完全独立的两层：
+本仓库的核心设计规则是：**编辑 JSON Schema** 与 **编辑器控件如何匹配路径** 是独立的两层（注意：这不是「业务 Form UI Schema」产品）：
 
 | 层级 | 包 | 职责 | 产物 |
 | --- | --- | --- | --- |
 | **数据 Schema 层** | `@jse/core` | 描述数据结构与约束。UI 字段类型包括 `string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及双模式 **`enum`（带标签的 Choice oneOf）** 与组合子 **`oneOf` / `anyOf` / `allOf`**。 | 标准 JSON Schema（`JSONSchema`） |
-| **UI 定义层** | `@jse/ui-schema` | 描述某路径由哪个 UI 组件渲染、组件选项（`ui:options`）、只读覆盖（`ui:readonly`）与样式（`ui:classNames`）。 | `EditorUiSchema` |
-| **视图与主题层** | `@jse/vue`、`@jse/vue-shadcn`、`@jse/vue-nuxtui`（以及未来的 `@jse/react` / `@jse/solid` / 主题包） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
+| **编辑器 UI 定义层** | `@jse/ui-schema` | 路径级提示：哪个 renderer、`ui:options`、只读与样式等。 | `EditorUiSchema` |
+| **视图与主题层** | `@jse/vue`、主题包（及未来 react/solid） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
 - **仅按路径关联**：`EditorUiSchema` 严格通过 schema 路径段引用字段（例如 `["country"]`、`["profile", "role"]`，或 `"*"` 通配符）。
-- **独立的 store 与编辑器**：
-  - `createSchemaStore(initialSchema)` 管理数据 schema（由 `JsonSchemaEditor` / `SchemaVisualEditor` 编辑）。
-  - `createUiSchemaStore(initialUiSchema)` 管理 UI 定义（由 `UiSchemaEditor` 编辑）。
+- **Store**：`createSchemaStore(initialSchema)` 管理数据 schema（由 `JsonSchemaEditor` / `SchemaVisualEditor` 编辑）。路径 `EditorUiSchema` 由宿主持有并传入，库不提供独立的 UI Schema 元编辑 store。
 
 ---
 
-## 3. 组件即函数与 `propsSchema` 闭环
-
-无论用 Vue、React 还是 SolidJS 实现，每个 UI 组件都像一个函数：
+## 3. 推荐集成：宿主自管 + provide/inject
 
 ```text
-Component: (InputProps) => UI
-```
-
-因为 `InputProps`（在我们这里是经 `ui:options` 传入的配置参数）本身就是结构化的 JSON 值，**每个已注册组件都可以声明自己的 `propsSchema: JSONSchema`**：
-
-```ts
-export interface EditorRendererEntry<TComponent = unknown> {
-  name: string;
-  renderer: TComponent;
-  tester: RankedTester;
-  title?: string;
-  description?: string;
-  /** 描述该 renderer 可接受的 `ui:options` 的 JSON Schema。 */
-  propsSchema?: JSONSchema;
-  defaultOptions?: Record<string, unknown>;
-}
-```
-
-### 闭环如何工作
-
-```text
-1. Renderer entry 声明可选 `propsSchema`（标准 JSON Schema）
+宿主页面 / 业务 store
+  ├─ 自管自定义控件参数与状态
+  ├─ defineRendererEntry({ name, renderer, tester, defaultOptions? })
+  └─ 可选写入精简 editorUiSchema（ui:options / ui:renderer）
         │
         ▼
-2. `JsonSchemaEditor` 可检视/编辑该 `propsSchema` 本身
+JsonSchemaEditor
+  └─ provideEditorRenderers → dispatch（tester+rank / ui:renderer）
         │
         ▼
-3. `UiSchemaEditor` 将 renderer 绑定到路径（`ui:renderer` + `ui:options`），
-   由 `propsSchema` 生成选项表单，经 `validateJson` 校验
-        │
-        ▼
-4. 渲染时 `dispatchRenderer`（或 `ui:renderer` 强制）选出 entry，
-   把已校验的 `uiOptions` 传入组件。
+自定义组件只消费注入的 EditorRenderContext（modelValue、onUpdate、uiOptions…）
 ```
 
-一切使用同一种语言：**JSON Schema 描述业务数据；`EditorUiSchema` 选择 renderer 与选项；`propsSchema`（同样是 JSON Schema）描述并校验每个组件的选项。**
-
-### 推荐集成 vs 元编辑闭环（产品决策）
-
-上述闭环描述的是**库内可选能力**（`UiSchemaEditor`、entry `propsSchema`、`validateOptions` / manifest），不是默认接入姿势。
-
-| | 推荐（第三方 / playground） | 可选（自建 UI 定义编辑器） |
+| | 本仓库（推荐 / 唯一主路径） | 后续另轨（不在本仓） |
 | --- | --- | --- |
-| **参数与状态** | 自定义组件 / 宿主页面**自管** | 用 `propsSchema` + `UiSchemaEditor` 生成并校验 `ui:options` |
-| **框架职责** | 渲染时 **provide / inject** 下发 `EditorRenderContext` | 同左；另可编辑路径级 `EditorUiSchema` |
-| **playground** | 只演示 `/schema`、`/preview` | **不再**提供 `/ui-loop` 式 EditorUiSchema 闭环示例 |
+| **参数与状态** | 自定义组件 / 宿主**自管** | Form UI Schema / 表单控件映射产品 |
+| **框架职责** | 渲染时 **provide / inject** 下发上下文 | — |
+| **playground** | `/schema`、`/preview` 第三方集成示例 | — |
 
-原因：常规集成几乎总是「自管参数 → 注册 renderer → 消费上下文」；把 propsSchema↔UiSchema 元编辑当成主路径，会误导接入方。API 未删；playground 有意不演示。见 [`usage.md` §4.6](./usage.md)。
+见 [`usage.md` §4.6](./usage.md)。
 
 ---
 
-## 4. 反编译组件与 UI 定义：Storybook 管线、降级规则与借用评估
+## 4. （已移出）propsSchema 元编辑 / 反编译管线
 
-用户常已有 Vue/React/Solid 组件，希望自动提取 `propsSchema`（把组件「反编译」为 schema），或把 UI registry 序列化为可编辑的清单（manifest）。
-
-### 4.1 提取策略评估
-
-| 策略 | 工作方式 | 优点 | 缺点 / 风险 | 结论 |
-| --- | --- | --- | --- | --- |
-| **1. 注册时显式 `propsSchema`（主路径）** | 组件作者在 `defineRendererEntry(...)` 中提供 `propsSchema: ObjectJSONSchema`（或从 Zod 转换）。 | 100% 框架无关，浏览器运行时零构建插件即可用，支持完整 JSON Schema 约束（`enum`、`minLength`、`pattern`、`minimum`、`required`、defaults）。 | 每个已注册 renderer 需手写或生成一次 schema。 | **主事实源（显式始终优先）** |
-| **2. 构建时静态 docgen（`vue-component-meta`、`react-docgen-typescript` 等）** | 在 CLI/Vite 构建时运行独立的 MIT 许可 AST / TypeScript Language Service 提取器，产出 `DocgenPropDescriptor[]` → `docgenPropsToJsonSchema()`。 | 保留 TypeScript 接口、跨文件类型、字面量联合/枚举、JSDoc 描述与默认值，无需手写样板。 | 仅 Node/编译器侧（不能在浏览器运行时跑）；非 JSON 类型（回调、插槽、复杂泛型）必须优雅降级。 | **推荐辅助管线（`@jse/vue` 已实现适配器）** |
-| **3. 运行时元数据提取（回退）** | 检视运行时组件元数据（如 Vue `comp.props` 构造类型 `String`/`Number`/`Boolean`/`Array`/`Object`、`required`、`default`）。 | 零构建步骤；可在浏览器与 playground 中对现有 Options API / 运行时 props 的 Vue 组件即时工作。 | 纯 TypeScript 的 `defineProps<T>()` 在运行时会丢失联合/枚举/接口细节；现代纯 TS 的 React/Solid 不可用。 | **可选运行时回退（`@jse/vue` 中实现为 `createVueRuntimePropsExtractor`）** |
-
-### 4.2 Storybook 静态分析管线如何工作（已对照源码核实）
-
-检视 `storybookjs/storybook`（v11.x）、`vuejs/language-tools`、`vue-styleguidist`、`reactjs/react-docgen`、`styleguidist/react-docgen-typescript` 以及 `solidjs-community/storybook` 后，可见一致的三阶段管线：
-
-```text
-源码 SFC / TSX
-  │  1. 构建/服务端 Docgen 插件（如 vue3-vite 的 vue-component-meta 插件）
-  │     运行 createVueComponentMetaChecker(tsconfig) -> 注入 Component.__docgenInfo
-  ▼
-__docgenInfo（PropertyMeta / DocgenInfo）
-  │  2. 框架 Renderer 的 extractArgTypes（如 code/renderers/vue3/.../extractArgTypes.ts）
-  │     将 PropertyMetaSchema 映射为 SBType（string | number | boolean | enum | array | object | union | other）
-  │     并产出 StrictArgTypes（table.type、table.defaultValue、type、options）
-  ▼
-StrictArgTypes
-  │  3. Core Enhancer inferControls（code/core/src/preview-api/modules/store/inferControls.ts）
-  │     将 SBType 映射为 Control 控件：
-  │       string -> text（或经正则匹配为 color/date）
-  │       number -> number | boolean -> boolean
-  │       oneOf/literal -> radio（≤ 5 个值）或 select（> 5 个值）
-  │       array / object -> 原始 JSON 的 'object' 编辑器
-  │       function / symbol -> null（禁用 control）
-```
-
-> **2026 年 Storybook 架构转向**：官方 Storybook 10/11 文档将构建侧 `reactDocgen` / `reactDocgenTypescriptOptions` 标为 **已弃用（计划在 Storybook 12 移除）**，改为优先使用 Storybook 服务端 **Component Meta** 提取器（`vue-component-meta`、React Component Meta、Solid Component Meta）。
-
-### 4.3 能否借用 Storybook 的能力？三层评估
-
-以下版本、许可证与导出均已直接对照各包的 `package.json` 与源码核实：
-
-#### 第一层：复用 Storybook 底层提取库作为我们的提取器实现
-
-| 库 | 源仓库与核实版本 | 许可证 | 可独立使用（无 Storybook）？ | 维护状态 | 框架覆盖与限制 |
-| --- | --- | --- | --- | --- | --- |
-| **`vue-component-meta`** | `vuejs/language-tools`（`packages/component-meta`，`v3.3.14`） | **MIT** | **是**（Node/TS API，经 `@volar/typescript` + `@vue/language-core`） | **活跃（官方 Vue 工具链）** | **Vue 3（最佳选择）**：完整支持 `<script setup lang="ts">`、跨文件导入接口、TS 枚举（v3.3.9+ 产出 `kind: 'literal'` 运行时值）、JSDoc 标签、事件/插槽。启动较重（TS Language Service）。 |
-| **`vue-docgen-api`** | `vue-styleguidist/vue-styleguidist`（`v4.79.2`） | **MIT** | **是**（AST，经 `@vue/compiler-sfc` + `@babel/parser` + `recast`） | 活跃（维护节奏） | **Vue 2/3**：比 TS Language Service 更轻更快；适合 Options API 与简单 `<script setup>`，对跨文件复杂 TS 泛型/交叉类型较弱。 |
-| **`react-docgen`** | `reactjs/react-docgen`（`v8.0.4`） | **MIT** | **是**（Babel AST，经 `@babel/core` + `@babel/traverse`） | 活跃 | **React**：AST 提取很快；对跨文件 TypeScript 接口与复杂类型别名不完整。 |
-| **`react-docgen-typescript`** | `styleguidist/react-docgen-typescript`（`v2.4.0`） | **MIT** | **是**（TypeScript Compiler API，peer `typescript >= 4.3`） | 节奏较慢 / 旧的 devDeps | **React**：跨文件与 TS 联合类型准确，大型代码库较慢；在 Storybook 11+ 内部正被 React Component Meta 取代。 |
-| **SolidJS（`storybook-solidjs-vite`）** | `solidjs-community/storybook`（`v10.7.2`） | **MIT** | **不能作为独立 docgen 库** | 活跃（社区） | **SolidJS**：v10 放弃 `react-docgen-typescript`，改用内部 TS Language Service 提取器（「Solid component-meta」）注入 `__docgenInfo`。尚无主导的独立 `solid-docgen-api` npm 包——对 `@jse/solid` 而言，薄封装 TS Compiler API 适配器是最干净的独立路径。 |
-
-- **结论（第一层）**：**强烈推荐（采纳）**。
-- **理由**：所有核心提取库均为 MIT，可完全独立于 Storybook 运行，浏览器包零运行时体积。把它们包在 `@jse/ui-schema` 的 `PropsSchemaExtractor` + `docgenPropsToJsonSchema()` 适配器之后，可让 `@jse/vue` 采用 `vue-component-meta`（并辅以 `createVueRuntimePropsExtractor` 作浏览器零构建回退），同时保持 `@jse/ui-schema` 100% 框架无关。
-- **风险**：TS Language Service 提取器（`vue-component-meta`、`react-docgen-typescript`）需要 Node + `tsconfig.json`（仅构建/CLI 步骤），在超大仓库上若不按文件缓存，可能拖慢开发启动。
-
-#### 第二层：把 Storybook 本身用作本 monorepo 的组件开发与预览工作台
-
-- **结论（第二层）**：**可选 / 补充（在扩展多框架包时推荐作为仅开发用工作区工具，不作运行时依赖）**。
-- **理由**：Storybook 很适合作为 `@jse/vue`（以及未来 `@jse/react` / `@jse/solid`）原语与 widget 的隔离开发/文档沙箱。其 `argTypes` 自动推断 + Controls 面板便于维护者快速可视化检视 props 与状态。
-- **Storybook Controls 能否直接校验我们的 `propsSchema`？** **部分可以，但有重要缺口**：
-  - Controls 可交互验证基本 prop 类型（`string`、`number`、`boolean`、简单字面量/`oneOf` 联合）。
-  - 但 `StrictArgTypes` 是 **Storybook 专用 UI 元数据格式，不是 JSON Schema**：它不强制 JSON Schema 校验关键字（`minLength`、`pattern`、`minimum`、`additionalProperties: false`、嵌套对象 `required`），复杂 `object`/`array` props 在 Controls 中会降级为原始 JSON 文本域。
-- **风险**：跨 Vue + React + Solid 维护 Storybook 配置会增加 devDependency 重量与 Vite/Storybook 版本耦合；因此 `vitest` + `apps/playground` 仍是我们校验 `propsSchema` 的权威验证环。
-
-#### 第三层：把 Storybook 运行时或 Controls UI 嵌入产品（作为 UI 定义实时预览器）
-
-- **结论（第三层）**：**强烈不推荐（拒绝）**。
-- **源码核实证据（`storybook/package.json` v11.1.0-alpha.0 与 `@storybook/addon-docs/package.json`）**：
-  - **公开 API 狭窄 vs. 不稳定内部**：`storybook` 的稳定公开入口仅限 `./preview-api`、`./manager-api`、`./theming`、`./test`、`./actions`、`./backgrounds`、`./viewport`、`./highlight`。几乎所有 docgen、component-meta、controls、docs 管道都在 **`./internal/*`**（`storybook/internal/docs-tools`、`storybook/internal/component-meta`、`storybook/internal/preview-api`、`storybook/internal/types`、`storybook/internal/components`），跨版本明确标为内部且不稳定。
-  - **重度 React 与架构耦合**：Storybook 的 Manager、Controls 面板与 `@storybook/addon-docs/blocks` 硬依赖 **React + ReactDOM + Emotion（`@emotion/react`）+ MDX（`@mdx-js/react`）+ Manager/Preview iframe Channel IPC**。把它们嵌进 Vue 或 Solid 产品（或轻量无头 SDK）会拖入完整第二套 UI 框架、数兆字节包体积，以及脆弱的 iframe/channel 管道。
-- **明确建议**：若要自建「UI 定义编辑器」，直接在我们自己的 **`propsSchema`（JSON Schema）+ 轻量原生表单渲染器 + `@jse/core` 的 `validateJson`** 上构建（`@jse/vue` 的 `UiSchemaEditor` 已实现选项表单；实时数据预览见 playground `LiveFormPreview`）。playground **不再**演示用 `UiSchemaEditor` 编辑 `EditorUiSchema` / `propsSchema` 的闭环；那是可选产品能力，不是默认 demo。这能提供真正的 JSON Schema 校验、零 React 锁定、极小包体积，以及完整的多框架可移植性。
-
-### 4.4 市场格局：组件 Props 提取器与直出 JSON Schema 工具（已对照源码核实）
-
-以下版本、许可证、维护状态与输出格式均已直接对照各项目的 `package.json`、README 与提交历史核实（截至 2026 年 12 月）：
-
-| 框架 / 范围 | 工具 | 核实版本 | 许可证 | 维护活跃度 | 输出格式 | TypeScript 支持 | 转到我们 `propsSchema` 的转换成本 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **Vue** | **`vue-component-meta`**（`vuejs/language-tools`） | `3.3.14` | **MIT** | **非常活跃**（官方 Vue 工具链） | 自定义 `ComponentMeta` / `PropertyMeta` 树（`schema.kind`：`enum`（上游）/`literal`/`array`/`object`/`event`） | **完整**（Volar + TS Language Service；`<script setup lang="ts">`、跨文件导入、TS 枚举） | 低–中（需薄映射器 `vueComponentMetaToPropsSchema` -> JSON Schema；已在 `@jse/vue` 实现） |
-| **Vue** | **`vue-docgen-api`**（`vue-styleguidist`） | `4.79.2` | **MIT** | 活跃（维护） | 自定义 `ComponentDoc` JSON | 部分（`@vue/compiler-sfc` + `@babel/parser`；跨文件 TS 类型/泛型较弱） | 中（需适配器 + 跨文件类型手工修正） |
-| **React** | **`react-docgen`**（`reactjs/react-docgen`） | `8.0.4` | **MIT** | **活跃** | 自定义 `Documentation` JSON | 部分（Babel AST；快，但对跨文件 TS 接口与工具类型不完整） | 中（自定义 AST -> JSON Schema 映射器） |
-| **React** | **`react-docgen-typescript`**（`styleguidist`） | `2.4.0` | **MIT** | 节奏较慢（peer `ts >= 4.3`） | 自定义 `ComponentDoc` JSON | **强**（TS Compiler API；解析跨文件接口与联合，较慢） | 中（自定义 `PropItem` -> JSON Schema 映射器；在 Storybook 11+ 构建路径中已弃用） |
-| **SolidJS** | **无成熟独立 docgen 包**（`storybook-solidjs-vite` `10.7.2` 内嵌 `solid-component-meta`） | N/A | MIT（Storybook 插件） | 社区（与 Storybook 耦合） | `__docgenInfo`（Storybook 内部） | 仅在 Storybook 插件内完整 | 若试图从 Storybook 提取则高；**改用 `ts-morph` / TS Compiler API + `ts-json-schema-generator`** |
-| **框架无关（TS -> JSON Schema）** | **`ts-json-schema-generator`**（`vega/ts-json-schema-generator`） | `2.0.0` | **MIT** | **非常活跃**（Node `>=22`，TS `>=5.9 <7`） | **直接输出标准 JSON Schema Draft-07** | **完整**（TS AST + 编译器；接口、类型别名、泛型、字面量联合、JSDoc `@minimum`/`@pattern`/`@default`） | **极低（近零）** — 直接产出 JSON Schema！只需剥离/跳过非 JSON 的回调/插槽键 |
-| **框架无关（TS -> JSON Schema）** | **`typescript-json-schema`**（`YousefED/typescript-json-schema`） | `0.68.0` | **BSD-3-Clause** | **维护模式**（README 推荐 `ts-json-schema-generator`） | **直接输出标准 JSON Schema Draft-07** | 强（TS `~5.9.3`，基于类型层次；复杂类型别名弱于 Vega 生成器） | 极低，但更推荐 `ts-json-schema-generator`（MIT + 积极开发） |
-| **框架无关（TS AST）** | **`ts-morph`**（`dsherret/ts-morph`） | `28.0.0` | **MIT** | **非常活跃**（TS `~6.0.2`） | TypeScript AST / Symbol API（不是 schema） | **完整**（封装 TS Compiler API） | 基础工具：在 Solid/React/TS 文件中定位组件 props 类型符号，再交给 `ts-json-schema-generator` |
-| **Web Components** | **`@custom-elements-manifest/analyzer`**（`open-wc/custom-elements-manifest`） | `0.11.0` | **MIT** | 活跃（`typescript ~5.4.2`） | `custom-elements.json`（CEM v1.0.0，**不是** JSON Schema） | 适合 Custom Elements / Lit / Stencil；**不适合** Vue SFC、React FC 或 Solid FC | 非 WC 框架成本高（仅在增加 Web Components 支持时有用） |
-
-#### 哪条路径转到我们的 `propsSchema` 转换成本最低？
-
-1. **直出 JSON Schema 路径（`ts-json-schema-generator` v2.0.0，MIT）— 整体转换成本最低**：
-   - 只要 widget 把可配置选项定义为 TypeScript 接口/类型（例如 `export interface DictKeyOptions { prefix?: string; catalogGroup: "user" | "commerce" | "geo"; allowCustom?: boolean }`），**`ts-json-schema-generator`** 就会直接产出可用的 **JSON Schema Draft-07**，并包含 JSDoc 约束（`@minLength`、`@pattern`、`@minimum`、`@default`、`@description`）——**无需中间 docgen-to-JSON-Schema 翻译**，且在 React、Solid、Vue 间 **100% 框架无关**！
-   - 注意：若指向含框架回调（`onUpdate: () => void`）或 `JSX.Element`/`VNode` 的原始组件 props，这些非 JSON 字段必须排除（例如通过 `@ignore` JSDoc 标签，或薄后过滤 / `Omit<Props, ContextKeys>`）。
-2. **按框架推荐的提取器矩阵**：
-   - **Vue（`@jse/vue`）**：
-     - *主路径*：显式 `propsSchema`（或对导出的 `UiOptions` TS 接口跑 `ts-json-schema-generator`）。
-     - *SFC 提取*：**`vue-component-meta`**（`v3.3.14`，MIT），经我们的 `vueComponentMetaToPropsSchema()` 适配器（处理 `.vue` `<script setup lang="ts">` 的 `defineProps<T>()` + `withDefaults()`）。
-     - *零构建浏览器回退*：`createVueRuntimePropsExtractor()`（已在 `@jse/vue` 实现）。
-   - **React（`@jse/react`）**：
-     - *主路径*：对导出的 `Props` / `UiOptions` 接口使用 **`ts-json-schema-generator`**（转换成本最低）。
-     - *内联/未导出 FC props 的回退*：**`react-docgen-typescript`**（`v2.4.0`，MIT）或 `ts-morph` + `ts-json-schema-generator`。
-   - **SolidJS（`@jse/solid`）** *（目前无成熟独立 docgen 工具）*：
-     - *自建轻量提取器*：用 **`ts-morph`（v28.0.0，MIT）**（或原始 TS Compiler API）解析 `Component<P>` / `(props: P) => JSX.Element` 的第一个参数类型，再直接喂给 **`ts-json-schema-generator`** 产出 JSON Schema。
-   - **Web Components（可选未来）**：`@custom-elements-manifest/analyzer`（`v0.11.0`，MIT）配合 CEM 属性到 JSON Schema 的适配器。
-
-### 4.5 非 JSON Schema 类型的降级规则（`docgenPropsToJsonSchema`）
-
-静态与运行时组件 props 常包含没有直接 JSON Schema 对应物的 TypeScript/框架构造。`@jse/ui-schema` 的 `docgenPropsToJsonSchema()` 强制确定性降级，并产出结构化的 `PropsSchemaDiagnostic` 条目：
-
-| 源组件 Prop 类型 | 产出的 JSON Schema | 诊断码 | 处理策略 |
-| --- | --- | --- | --- |
-| `string`、`number`、`integer`、`boolean` | `{ type: "..." }`（+ `default`、`description`） | *（无）* | 直接映射；存在 `defaultValue` 时可选。 |
-| 字面量联合 / TS 枚举（如 `"a" \| "b"`） | `{ type: "string", oneOf: [{ const: "a", title: "a" }, { const: "b", title: "b" }] }` | *（无）* | 将字面量保留为带标签的 oneOf 分支（对齐 `vue-component-meta` 的 `kind: "literal"`）。 |
-| 类型化数组 / 嵌套接口 | `{ type: "array", items: ... }` / `{ type: "object", properties: ... }` | *（无）* | 递归转换。 |
-| 回调 / 函数（`(v: string) => void`） | **省略** | `skipped-function` | 函数是运行时行为，不是可序列化的 `ui:options` JSON（对齐 Storybook `inferControls` 返回 `null`）。 |
-| 插槽 / VNode / 可渲染物（`VNode`、`ReactNode`） | **省略** | `skipped-slot` | 结构性渲染 props 由 registry/templates 管理，不是 JSON 选项。 |
-| 内部/上下文 props（`modelValue`、`onUpdate`、`$attrs`） | **省略** | `skipped-internal` | 过滤掉，使 `propsSchema` 只暴露作者可配置的 `ui:options`。 |
-| 混合联合（如 `string \| number`） | `{ oneOf: [{ type: "string" }, { type: "number" }] }` | `union-degraded` | 对 JSON 兼容分支产出 `oneOf`；丢弃函数分支。 |
-| 复杂泛型 / 交叉（`Record<K, Promise<T>>`） | `{ description: "Unmapped type: ..." }`（无约束） | `generic-erased` / `opaque-type` | 安全回退；作者可通过显式 `propsSchema` 细化。 |
-
-**优先级规则（`mergePropsSchemas(extracted, explicit)`）**：手写显式 `propsSchema` **始终按属性覆盖**提取的元数据，使团队既能用 docgen 快速启动，又能完全控制校验规则（`pattern`、`minLength`、`minimum`、`oneOf`）。
-
-### 4.6 `@jse/ui-schema` 中的反编译与适配器接口
-
-1. **`PropsSchemaExtractor<TComponent>`**：框架无关的适配器契约（`extractPropsSchema(component): PropsSchemaExtractionResult | null`），搭配 `docgenPropsToJsonSchema()` 与 `mergePropsSchemas(extracted, explicit)`。
-2. **`decompileToManifest()`**：从 `RendererRegistry` 剥离框架相关组件引用，产出纯 JSON 的 `RendererManifestItem[]`（`name`、`title`、`description`、`propsSchema`、`defaultOptions`），可安全序列化或供远程构建器消费。
-3. **`decompileUiSchemaToEntries(uiSchema)` / `compileEntriesToUiSchema(entries)`**：嵌套 `EditorUiSchema` 树与扁平路径表行之间的无损往返，便于可视化编辑。
+历史上曾规划 `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest，用于「用 Schema 编辑器编辑 UI 选项」闭环。**已从本仓库移除**：本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。路径级 `EditorUiSchema` 与 renderer registry **保留**为编辑器扩展点。
 
 ---
 
@@ -254,16 +99,16 @@ StrictArgTypes
 自定义控件注册已从 RJSF 命名槽位表切换为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md) 与 [Spec](./specs/renderer-registry.md)）。
 
 1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（UI 定义 + dispatch）→ `@jse/vue` / 主题包。
-2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, propsSchema? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `optionIs` 等组合子。
+2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, defaultOptions? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `optionIs` 等组合子。
 3. **Dispatch**：`ui:renderer` 强制按名；否则最高 rank 胜出，并列后注册优先。
 4. **路径 `EditorUiSchema`**：`ui:renderer`、`ui:options`、`ui:readonly`、`ui:placeholder`、`ui:classNames`、`ui:globalOptions`、`ui:hidePropertyMeta`、`"*"` 通配。
 5. **主题包**：`EditorThemePreset.renderers` 数组展开（如 `shadcnEditorTheme` / `nuxtUiEditorTheme`），不再提供 `registry.widgets` map。
-6. **propsSchema 能力保留（非 playground 主 demo）**：entry 可声明选项 schema，供 `UiSchemaEditor` / manifest / `validateOptions` 使用；推荐集成仍是宿主自管参数 + provide/inject 上下文。
+6. **宿主自管参数**：不经库内 `propsSchema` 元编辑；选项经 `ui:options` / 组件 props 由宿主写入。
 
 | 方面 | JSON Forms | 本 Monorepo（`@jse/*`） |
 | --- | --- | --- |
 | **主要目标** | 由 JSON Schema + UI Schema 渲染 **数据表单**。 | 可视化 **编写/编辑 JSON Schema 本身**。 |
-| **注册** | `{ renderer, tester }[]` | 同左，并附加可选 `propsSchema`。 |
+| **注册** | `{ renderer, tester }[]` | 同左（编辑器控件扩展）。 |
 | **强制选用** | UI Schema `options` / 更高 rank | `ui:renderer: "<entry.name>"` 或更高 rank。 |
 
 ---
@@ -296,13 +141,12 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 
 ### React 适配器（`packages/react`）
 
-- **Store 绑定**：用 React 18+ 的 `useSyncExternalStore(store.subscribe, store.getSnapshot)` 包装 `createSchemaStore` 与 `createUiSchemaStore`。
-- **Renderer registry 与 `editorUiSchema`**：经 `React.createContext` 提供 `EditorRendererEntry[]` 与 `EditorUiSchema`。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`resolveUiSchemaAtPath`、`mergeRendererEntries`。
-- **反编译器**：可选实现由 `react-docgen-typescript` 在构建时支撑的 `PropsSchemaExtractor`（仍优先显式 `propsSchema`）。
+- **Store 绑定**：用 React 18+ 的 `useSyncExternalStore(store.subscribe, store.getSnapshot)` 包装 `createSchemaStore`。
+- **Renderer registry 与 `editorUiSchema`**：经 `React.createContext` 提供 `EditorRendererEntry[]` 与宿主持有的 `EditorUiSchema`。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`resolveUiSchemaAtPath`、`mergeRendererEntries`。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。
 
 ### SolidJS 适配器（`packages/solid`）
 
-- **Store 绑定**：用 `createSignal` + `store.subscribe(...)` + `onCleanup(unsubscribe)` 包装 `createSchemaStore` 与 `createUiSchemaStore`。
-- **Renderer registry 与 `editorUiSchema`**：经 `createContext` / `useContext` 提供 `renderers` 与 `EditorUiSchema`，用 `<Dynamic component={dispatched()} {...ctx} />` 渲染。
+- **Store 绑定**：用 `createSignal` + `store.subscribe(...)` + `onCleanup(unsubscribe)` 包装 `createSchemaStore`。
+- **Renderer registry 与 `editorUiSchema`**：经 `createContext` / `useContext` 提供 `renderers` 与宿主持有的 `EditorUiSchema`，用 `<Dynamic component={dispatched()} {...ctx} />` 渲染。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。

@@ -1,10 +1,8 @@
 import type {
   EditorFieldType,
   JSONSchema,
-  ObjectJSONSchema,
   OneOfOption,
   OneOfValueType,
-  ValidationResult,
 } from "@jse/core";
 
 /** Patch payload for schema.title / schema.description owned by a key renderer. */
@@ -104,7 +102,9 @@ export interface EditorRenderContext {
 export type RankedTester = (ctx: EditorRenderContext) => number;
 
 /**
- * Single registration unit (JSON Forms renderer entry + optional propsSchema).
+ * Single registration unit (JSON Forms–style renderer entry).
+ * Host-owned widget parameters travel via `ui:options` / component props — not a
+ * library-managed `propsSchema` meta-edit loop.
  */
 export interface EditorRendererEntry<TComponent = unknown> {
   name: string;
@@ -112,8 +112,6 @@ export interface EditorRendererEntry<TComponent = unknown> {
   tester: RankedTester;
   title?: string;
   description?: string;
-  /** JSON Schema describing configurable `ui:options`. */
-  propsSchema?: ObjectJSONSchema;
   defaultOptions?: Record<string, unknown>;
 }
 
@@ -150,79 +148,8 @@ export interface EditorThemePreset<TComponent = unknown> {
   renderers?: EditorRendererEntry<TComponent>[];
 }
 
-/** Anything that can resolve a propsSchema (explicit or via extractor). */
-export interface PropsSchemaSource<TComponent = unknown> {
-  name: string;
-  propsSchema?: ObjectJSONSchema;
-  component: TComponent;
-}
-
-/** Pure-JSON serializable manifest entry (no component functions). */
-export interface RendererManifestItem {
-  name: string;
-  title?: string;
-  description?: string;
-  propsSchema: ObjectJSONSchema;
-  defaultOptions?: Record<string, unknown>;
-}
-
-/** Flattened editable row produced by `decompileUiSchemaToEntries()`. */
+/** Flattened row produced by `decompileUiSchemaToEntries()`. */
 export interface UiSchemaEntry {
   path: string[];
   directives: EditorUiSchemaNode;
-}
-
-/** Diagnostic emitted when static/runtime extraction encounters non-JSON-Schema types. */
-export interface PropsSchemaDiagnostic {
-  propName: string;
-  code:
-    | "skipped-function"
-    | "skipped-slot"
-    | "skipped-internal"
-    | "opaque-type"
-    | "union-degraded"
-    | "generic-erased";
-  rawType?: string;
-  message: string;
-}
-
-export interface PropsSchemaExtractionResult {
-  schema: ObjectJSONSchema;
-  diagnostics: PropsSchemaDiagnostic[];
-}
-
-export interface DocgenPropDescriptor {
-  name: string;
-  description?: string;
-  required?: boolean;
-  defaultValue?: unknown;
-  kind:
-    | "string"
-    | "number"
-    | "integer"
-    | "boolean"
-    | "oneOf"
-    | "array"
-    | "object"
-    | "union"
-    | "function"
-    | "slot"
-    | "unknown";
-  oneOfValues?: unknown[];
-  items?: Omit<DocgenPropDescriptor, "name">;
-  unionMembers?: Array<Omit<DocgenPropDescriptor, "name">>;
-  properties?: DocgenPropDescriptor[];
-  rawType?: string;
-  internal?: boolean;
-}
-
-export interface PropsSchemaExtractor<TComponent = unknown> {
-  readonly framework: string;
-  extractPropsSchema(component: TComponent): PropsSchemaExtractionResult | null;
-}
-
-export interface UiSchemaValidationIssue {
-  path: string[];
-  widgetName: string;
-  result: ValidationResult;
 }

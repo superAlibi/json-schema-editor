@@ -1,11 +1,9 @@
-# @jse/react (Reserved)
+# `@jse/react` (reserved)
 
-Future React 18/19 view adapter on `@jse/core` + `@jse/ui-schema`.
+Future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`.
 
-Planned highlights:
-- `useSyncExternalStore` for `SchemaStore` / `UiSchemaStore`.
-- Provide renderer entries + `EditorUiSchema` through React Context; dispatch via `dispatchRenderer` / `ui:renderer`.
-- Optional build-time `PropsSchemaExtractor` (`react-docgen-typescript`), behind explicit `propsSchema`.
-- Share `--jse-*` tokens and `EditorThemePreset.renderers`.
+Planned shape:
 
-See [`../../docs/architecture.md`](../../docs/architecture.md) and [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md).
+- Wrap `createSchemaStore` with `useSyncExternalStore`.
+- Provide renderer entries + host-owned `editorUiSchema` via React context.
+- Reuse `--jse-*` tokens / Tailwind preset.

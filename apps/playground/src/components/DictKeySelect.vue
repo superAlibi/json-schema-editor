@@ -90,8 +90,7 @@ const CATALOG_GROUPS: Record<string, CatalogEntry[]> = {
   ],
 };
 
-// Runtime props declared alongside KeyInputContext so createVueRuntimePropsExtractor()
-// can also demonstrate automatic runtime extraction + explicit merge in the playground.
+// Host-owned optional props (plus ui:options) — framework does not meta-edit them.
 const props = defineProps<
   KeyInputContext & {
     prefix?: string;

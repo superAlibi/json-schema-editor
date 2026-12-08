@@ -1,10 +1,14 @@
 # `@jse/ui-schema`
 
-Framework-agnostic **UI Definition** layer: path-scoped `EditorUiSchema`, JSON Forms–style renderer registry (`tester` + `rank`), optional `propsSchema`, and theme presets.
+Framework-agnostic **editor UI** layer: path-scoped `EditorUiSchema`, JSON Forms–style renderer registry (`tester` + `rank`), and theme presets.
+
+This package is for **schema-editor** extension points — not a Form UI Schema / business-form product.
 
 ## Renderer registry
 
-Register `{ name, renderer, tester, propsSchema? }` entries. Dispatch picks the highest tester rank (`-1` = not applicable); ties prefer later entries. Force by name with `ui:renderer`.
+Register `{ name, renderer, tester, defaultOptions? }` entries. Dispatch picks the highest tester rank (`-1` = not applicable); ties prefer later entries. Force by name with `ui:renderer`.
+
+Host-owned widget parameters travel via `ui:options` / component props. The library provide/injects render context only.
 
 See:
 
@@ -17,7 +21,7 @@ See:
 | Directive | Role |
 | --- | --- |
 | `ui:renderer` | Force renderer by `name` |
-| `ui:options` | Options validated against entry `propsSchema` |
+| `ui:options` | Options passed to the component (host-written) |
 | `ui:readonly` / `ui:placeholder` / `ui:classNames` | Path UX overrides |
 | `ui:hidePropertyMeta` | Hide built-in title/description controls |
 

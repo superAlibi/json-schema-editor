@@ -1,11 +1,9 @@
-# @jse/solid (Reserved)
+# `@jse/solid` (reserved)
 
-Future SolidJS view adapter on `@jse/core` + `@jse/ui-schema`.
+Future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`.
 
-Planned highlights:
-- `createSignal` + `onCleanup(store.subscribe(...))` for stores.
-- Provide renderer entries + `EditorUiSchema` through Solid Context; `<Dynamic>` for dispatched renderers.
-- Optional build-time `PropsSchemaExtractor`, behind explicit `propsSchema`.
-- Share `--jse-*` tokens and `EditorThemePreset.renderers`.
+Planned shape:
 
-See [`../../docs/architecture.md`](../../docs/architecture.md) and [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md).
+- Wrap `createSchemaStore` with signals + `store.subscribe`.
+- Provide renderer entries + host-owned `editorUiSchema` via context; render with `<Dynamic>`.
+- Reuse `--jse-*` tokens / Tailwind preset.
