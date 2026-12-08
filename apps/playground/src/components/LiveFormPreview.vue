@@ -1,18 +1,29 @@
 <script setup lang="ts">
 import { isObjectSchema, type JSONSchema, type ObjectJSONSchema, validateJson } from "@jse/core";
-import { type ComputedRef, computed, inject, ref, type Ref, watch } from "vue";
+import { computed, inject, ref, watch } from "vue";
 import {
   PLAYGROUND_LOCALE_KEY,
   type ShellLocale,
-  shellMessages,
 } from "../shellI18n.ts";
 
 const props = defineProps<{
   schema: JSONSchema;
 }>();
 
-const locale = inject<Ref<ShellLocale> | ComputedRef<ShellLocale>>(PLAYGROUND_LOCALE_KEY, ref("zh"));
-const shell = computed(() => shellMessages[locale.value]);
+const locale = inject(PLAYGROUND_LOCALE_KEY, ref<ShellLocale>("zh"));
+const labels = computed(() =>
+  locale.value === "zh"
+    ? {
+        previewTitle: "实时表单预览（Props / JSON Schema 驱动）",
+        previewFields: "个字段",
+        previewEmpty: "在本页 sample schema 中添加顶层属性后，可在此预览交互表单。",
+      }
+    : {
+        previewTitle: "Live Form Preview (Props/JSON Schema Driven)",
+        previewFields: "fields",
+        previewEmpty: "Add top-level properties to this page's sample schema to preview an interactive form.",
+      },
+);
 
 const formData = ref<Record<string, unknown>>({});
 
@@ -74,13 +85,13 @@ const validation = computed(() => validateJson(serializedJson.value, props.schem
   <div class="grid gap-4 lg:grid-cols-2">
     <div class="jse-root">
       <div class="jse-toolbar">
-        <span class="jse-title">{{ shell.previewTitle }}</span>
-        <span class="jse-badge jse-badge-object">{{ rootProperties.length }} {{ shell.previewFields }}</span>
+        <span class="jse-title">{{ labels.previewTitle }}</span>
+        <span class="jse-badge jse-badge-object">{{ rootProperties.length }} {{ labels.previewFields }}</span>
       </div>
 
       <div class="jse-visual-body jse-stack">
         <p v-if="rootProperties.length === 0" class="jse-muted">
-          {{ shell.previewEmpty }}
+          {{ labels.previewEmpty }}
         </p>
 
         <div v-for="field in rootProperties" :key="field.name" class="jse-field">
