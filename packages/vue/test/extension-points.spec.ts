@@ -1,5 +1,5 @@
 import type { ObjectJSONSchema } from "@jse/core";
-import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, optionIs, rankWith } from "@jse/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
@@ -208,6 +208,73 @@ describe("Renderer registry extension points", () => {
 
     const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect((latest.properties?.country as ObjectJSONSchema).oneOf).toHaveLength(25);
+  });
+
+  it("optionIs(preset) oneOf importer does not replace typeSelector or show undefined chips", async () => {
+    const DictOneOfViaPreset = defineComponent({
+      name: "DictOneOfViaPreset",
+      props: ["options", "valueType", "path", "schema", "readOnly", "uiOptions", "onUpdate"],
+      setup(props) {
+        return () =>
+          h("div", { "data-dict-oneof-via-preset": String(props.uiOptions?.preset ?? "") }, [
+            ...(Array.isArray(props.options)
+              ? props.options.map((opt: { const?: unknown; title?: string }, index: number) =>
+                  h(
+                    "span",
+                    { "data-oneof-chip": String(index) },
+                    typeof opt === "object" && opt && "title" in opt
+                      ? String(opt.title)
+                      : `bad:${String(opt)}`,
+                  ),
+                )
+              : []),
+          ]);
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            country: {
+              type: "string",
+              oneOf: [
+                { const: "CN", title: "China" },
+                { const: "US", title: "United States" },
+              ],
+            },
+          },
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "dictOneOf",
+            renderer: DictOneOfViaPreset,
+            tester: rankWith(5, isSlot("oneOfInput"), optionIs("preset")),
+            defaultOptions: { preset: "countries" },
+          }),
+        ],
+        editorUiSchema: {
+          country: {
+            "ui:options": { preset: "countries" },
+          },
+        },
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="country"]');
+    // typeSelector stays the default dropdown (not replaced by dictOneOf)
+    expect(card.find("[data-jse-type-trigger]").exists()).toBe(true);
+    expect(card.find("[data-dict-oneof-via-preset]").exists()).toBe(false);
+
+    await card.find("[data-jse-expand-toggle]").trigger("click");
+    await nextTick();
+
+    expect(card.find('[data-dict-oneof-via-preset="countries"]').exists()).toBe(true);
+    expect(card.text()).toContain("China");
+    expect(card.text()).toContain("United States");
+    expect(card.text()).not.toMatch(/bad:/);
+    expect(card.text()).not.toMatch(/undefined/);
   });
 
   it("custom title renderer updates schema.title", async () => {

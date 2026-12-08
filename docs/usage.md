@@ -277,12 +277,11 @@ defineRendererEntry({
 });
 ```
 
-路径绑定示例：
+路径绑定示例（用 `ui:options` 触发 tester；**不要**对仅服务单一 slot 的 entry 写路径级 `ui:renderer`，否则会忽略 tester，把同一路径上的 `typeSelector` 等也强行换成该组件）：
 
 ```ts
 const editorUiSchema = {
   country: {
-    "ui:renderer": "dictOneOf",
     "ui:options": { preset: "countries" },
   },
 };

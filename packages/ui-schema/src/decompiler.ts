@@ -1,4 +1,5 @@
 import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import { cloneJson } from "./cloneJson.ts";
 import type {
   DocgenPropDescriptor,
   PropsSchemaDiagnostic,
@@ -225,10 +226,10 @@ export function mergePropsSchemas(
     return { type: "object", properties: {} };
   }
   if (!extracted) {
-    return structuredClone(explicit as ObjectJSONSchema);
+    return cloneJson(explicit as ObjectJSONSchema);
   }
   if (!explicit) {
-    return structuredClone(extracted);
+    return cloneJson(extracted);
   }
 
   const mergedProperties: Record<string, JSONSchema> = {};
@@ -236,7 +237,7 @@ export function mergePropsSchemas(
   const explicitProps = explicit.properties ?? {};
 
   for (const [key, propSchema] of Object.entries(extractedProps)) {
-    mergedProperties[key] = structuredClone(propSchema);
+    mergedProperties[key] = cloneJson(propSchema);
   }
 
   for (const [key, explicitProp] of Object.entries(explicitProps)) {
@@ -247,11 +248,11 @@ export function mergePropsSchemas(
       } else {
         mergedProperties[key] = {
           ...existing,
-          ...structuredClone(explicitProp),
+          ...cloneJson(explicitProp),
         };
       }
     } else {
-      mergedProperties[key] = structuredClone(explicitProp);
+      mergedProperties[key] = cloneJson(explicitProp);
     }
   }
 
@@ -261,8 +262,8 @@ export function mergePropsSchemas(
   ]);
 
   return {
-    ...structuredClone(extracted),
-    ...structuredClone(explicit),
+    ...cloneJson(extracted),
+    ...cloneJson(explicit),
     type: "object",
     properties: mergedProperties,
     ...(requiredSet.size > 0 ? { required: Array.from(requiredSet) } : {}),

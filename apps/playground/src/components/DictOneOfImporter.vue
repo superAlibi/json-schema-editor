@@ -2,7 +2,7 @@
 import type { OneOfOption } from "@jse/core";
 import type { OneOfInputContext } from "@jse/ui-schema";
 import { DefaultOneOfInput } from "@jse/vue";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
 const PRESETS: Record<string, { label: string; options: OneOfOption[] }> = {
   countries: {
@@ -59,20 +59,30 @@ const PRESETS: Record<string, { label: string; options: OneOfOption[] }> = {
 
 const props = defineProps<OneOfInputContext>();
 
-const defaultPresetKey = computed(() =>
-  typeof props.uiOptions?.preset === "string" ? props.uiOptions.preset : "countries",
+const configuredPresetKey = computed(() =>
+  typeof props.uiOptions?.preset === "string" && props.uiOptions.preset in PRESETS
+    ? props.uiOptions.preset
+    : "countries",
 );
+
+/** Last applied preset — drives primary button highlight after click. */
+const activePresetKey = ref(configuredPresetKey.value);
+
+watch(configuredPresetKey, (next) => {
+  activePresetKey.value = next;
+});
 
 const applyPreset = (presetKey: string) => {
   const preset = PRESETS[presetKey];
   if (!preset) return;
   // Atomic single-commit replacement (avoids hitting store maxCommitsPerBatch = 10)
   props.onUpdate(preset.options.map((option) => ({ ...option })));
+  activePresetKey.value = presetKey;
 };
 </script>
 
 <template>
-  <div class="jse-stack">
+  <div class="jse-stack" style="min-width: 0; max-width: 100%;" data-jse-role="dict-oneof-importer">
     <div
       v-if="!readOnly"
       class="flex flex-wrap items-center gap-1.5 rounded-md border border-dashed border-indigo-300 bg-indigo-50/50 p-2 dark:border-indigo-700 dark:bg-indigo-950/30"
@@ -85,7 +95,9 @@ const applyPreset = (presetKey: string) => {
         :key="key"
         type="button"
         class="jse-btn jse-btn-sm"
-        :class="key === defaultPresetKey ? 'jse-btn-primary' : 'jse-btn-secondary'"
+        :class="key === activePresetKey ? 'jse-btn-primary' : 'jse-btn-secondary'"
+        :aria-pressed="key === activePresetKey"
+        :data-jse-dict-preset="key"
         @click="applyPreset(key)"
       >
         {{ preset.label }}
