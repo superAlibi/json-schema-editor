@@ -1,20 +1,20 @@
-import type { EditorUiSchema, EditorUiSchemaNode, UiSchemaEntry } from "./types.js";
+import type { EditorUiSchema, EditorUiSchemaNode, UiSchemaEntry } from "./types.ts";
 import {
   compileEntriesToUiSchema,
   decompileUiSchemaToEntries,
   resolveUiSchemaAtPath,
-} from "./uiSchema.js";
+} from "./uiSchema.ts";
 
-export type UiSchemaListener<TComponent = unknown> = (uiSchema: EditorUiSchema<TComponent>) => void;
+export type UiSchemaListener = (uiSchema: EditorUiSchema) => void;
 
-export interface UiSchemaStore<TComponent = unknown> {
-  getSnapshot(): EditorUiSchema<TComponent>;
-  subscribe(listener: UiSchemaListener<TComponent>): () => void;
-  getAtPath(path: string[]): EditorUiSchemaNode<TComponent>;
-  getEntries(): UiSchemaEntry<TComponent>[];
-  replaceUiSchema(next: EditorUiSchema<TComponent>): void;
-  setAtPath(path: string[], directives: EditorUiSchemaNode<TComponent>): void;
-  patchAtPath(path: string[], partial: Partial<EditorUiSchemaNode<TComponent>>): void;
+export interface UiSchemaStore {
+  getSnapshot(): EditorUiSchema;
+  subscribe(listener: UiSchemaListener): () => void;
+  getAtPath(path: string[]): EditorUiSchemaNode;
+  getEntries(): UiSchemaEntry[];
+  replaceUiSchema(next: EditorUiSchema): void;
+  setAtPath(path: string[], directives: EditorUiSchemaNode): void;
+  patchAtPath(path: string[], partial: Partial<EditorUiSchemaNode>): void;
   setOptionsAtPath(path: string[], options: Record<string, unknown> | undefined): void;
   removeAtPath(path: string[]): void;
 }
@@ -23,9 +23,7 @@ function samePath(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((seg, i) => seg === b[i]);
 }
 
-function cloneUiSchema<TComponent>(
-  uiSchema: EditorUiSchema<TComponent>,
-): EditorUiSchema<TComponent> {
+function cloneUiSchema(uiSchema: EditorUiSchema): EditorUiSchema {
   return compileEntriesToUiSchema(decompileUiSchemaToEntries(uiSchema));
 }
 
@@ -33,34 +31,22 @@ function cloneUiSchema<TComponent>(
  * Framework-agnostic observable store for UI Definitions (`EditorUiSchema`).
  * Completely independent from `@jse/core`'s `SchemaStore`, linked to data schema only by path.
  */
-export function createUiSchemaStore<TComponent = unknown>(
-  initialUiSchema: EditorUiSchema<TComponent> = {},
-): UiSchemaStore<TComponent> {
-  let state: EditorUiSchema<TComponent> = cloneUiSchema(initialUiSchema);
-  const listeners = new Set<UiSchemaListener<TComponent>>();
+export function createUiSchemaStore(initialUiSchema: EditorUiSchema = {}): UiSchemaStore {
+  let state: EditorUiSchema = cloneUiSchema(initialUiSchema);
+  const listeners = new Set<UiSchemaListener>();
 
-  const notify = () => {
-    for (const listener of listeners) {
-      listener(state);
-    }
-  };
-
-  const updateEntries = (
-    mutator: (entries: UiSchemaEntry<TComponent>[]) => UiSchemaEntry<TComponent>[],
-  ) => {
-    const nextEntries = mutator(decompileUiSchemaToEntries(state));
-    state = compileEntriesToUiSchema(nextEntries);
-    notify();
+  const emit = () => {
+    for (const listener of listeners) listener(state);
   };
 
   return {
-    getSnapshot: () => state,
+    getSnapshot() {
+      return state;
+    },
 
     subscribe(listener) {
       listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+      return () => listeners.delete(listener);
     },
 
     getAtPath(path) {
@@ -73,49 +59,41 @@ export function createUiSchemaStore<TComponent = unknown>(
 
     replaceUiSchema(next) {
       state = cloneUiSchema(next);
-      notify();
+      emit();
     },
 
     setAtPath(path, directives) {
-      updateEntries((entries) => {
-        const filtered = entries.filter((entry) => !samePath(entry.path, path));
-        if (Object.keys(directives).length > 0) {
-          filtered.push({ path: [...path], directives: { ...directives } });
-        }
-        return filtered;
-      });
+      const entries = decompileUiSchemaToEntries(state).filter(
+        (entry) => !samePath(entry.path, path),
+      );
+      if (Object.keys(directives).length > 0) {
+        entries.push({ path, directives });
+      }
+      state = compileEntriesToUiSchema(entries);
+      emit();
     },
 
     patchAtPath(path, partial) {
-      updateEntries((entries) => {
-        const existingIndex = entries.findIndex((entry) => samePath(entry.path, path));
-        const existing = existingIndex >= 0 ? entries[existingIndex].directives : {};
-        const merged: EditorUiSchemaNode<TComponent> = { ...existing };
-
-        for (const [key, value] of Object.entries(partial)) {
-          if (value === undefined) {
-            delete (merged as Record<string, unknown>)[key];
-          } else {
-            (merged as Record<string, unknown>)[key] = value;
-          }
-        }
-
-        const next = entries.filter((_, idx) => idx !== existingIndex);
-        if (Object.keys(merged).length > 0) {
-          next.push({ path: [...path], directives: merged });
-        }
-        return next;
-      });
+      const current = resolveUiSchemaAtPath(state, path);
+      this.setAtPath(path, { ...current, ...partial });
     },
 
     setOptionsAtPath(path, options) {
-      this.patchAtPath(path, {
-        "ui:options": options && Object.keys(options).length > 0 ? { ...options } : undefined,
-      });
+      const current = resolveUiSchemaAtPath(state, path);
+      if (options === undefined) {
+        const { "ui:options": _removed, ...rest } = current;
+        this.setAtPath(path, rest);
+        return;
+      }
+      this.setAtPath(path, { ...current, "ui:options": options });
     },
 
     removeAtPath(path) {
-      updateEntries((entries) => entries.filter((entry) => !samePath(entry.path, path)));
+      const entries = decompileUiSchemaToEntries(state).filter(
+        (entry) => !samePath(entry.path, path),
+      );
+      state = compileEntriesToUiSchema(entries);
+      emit();
     },
   };
 }

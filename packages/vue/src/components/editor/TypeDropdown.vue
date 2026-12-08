@@ -7,7 +7,7 @@ import {
 } from "@jse/core";
 import { ChevronDown } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useEditorComponents } from "../../composables/useEditorComponents.ts";
+import { useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 
@@ -24,7 +24,7 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const registry = useEditorComponents();
+const registry = useEditorRenderers();
 const theme = useThemeClasses();
 
 const isOpen = ref(false);

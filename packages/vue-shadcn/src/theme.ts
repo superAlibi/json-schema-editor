@@ -1,18 +1,28 @@
-import type { EditorThemePreset } from "@jse/ui-schema";
+import {
+  defineRendererEntry,
+  type EditorThemePreset,
+  isSlot,
+  rankWith,
+} from "@jse/ui-schema";
 import type { Component } from "vue";
 import { markRaw } from "vue";
 import ShadcnKeyInput from "./components/ShadcnKeyInput.vue";
 import ShadcnTitleInput from "./components/ShadcnTitleInput.vue";
 
-/** Registry widgets that replace default key/title inputs with shadcn-styled controls. */
-export function createShadcnWidgets(): {
-  keyInput: Component;
-  titleInput: Component;
-} {
-  return {
-    keyInput: markRaw(ShadcnKeyInput),
-    titleInput: markRaw(ShadcnTitleInput),
-  };
+/** Theme renderers that outrank defaults (rank 2). */
+export function createShadcnRenderers() {
+  return [
+    defineRendererEntry<Component>({
+      name: "shadcnKeyInput",
+      renderer: markRaw(ShadcnKeyInput),
+      tester: rankWith(2, isSlot("keyInput")),
+    }),
+    defineRendererEntry<Component>({
+      name: "shadcnTitleInput",
+      renderer: markRaw(ShadcnTitleInput),
+      tester: rankWith(2, isSlot("titleInput")),
+    }),
+  ];
 }
 
 /**
@@ -22,7 +32,6 @@ export function createShadcnWidgets(): {
 export function createShadcnEditorTheme(
   overrides?: Partial<EditorThemePreset<Component>>,
 ): EditorThemePreset<Component> {
-  const widgets = createShadcnWidgets();
   return {
     name: "shadcn",
     tokens: {
@@ -36,14 +45,7 @@ export function createShadcnEditorTheme(
       input: "jse-shadcn-input",
       ...(overrides?.classes ?? {}),
     },
-    registry: {
-      widgets: {
-        ...widgets,
-        ...(overrides?.registry?.widgets ?? {}),
-      },
-      templates: overrides?.registry?.templates,
-      fields: overrides?.registry?.fields,
-    },
+    renderers: [...createShadcnRenderers(), ...(overrides?.renderers ?? [])],
   };
 }
 

@@ -6,20 +6,14 @@ import {
   type JSONSchema,
 } from "@jse/core";
 import {
-  type EditorRegistry,
+  type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   type EditorUiSchema,
-  type KeyInputContext,
   mergeThemePresets,
-  type OneOfInputContext,
-  type TitleInputContext,
 } from "@jse/ui-schema";
-import { type Component, computed, onBeforeUnmount, type Slot, useSlots, watch } from "vue";
-import {
-  type EditorComponents,
-  provideEditorComponents,
-} from "../../composables/useEditorComponents.ts";
+import { type Component, computed, onBeforeUnmount, watch } from "vue";
+import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import {
   createVueSchemaStore,
   provideSchemaStore,
@@ -31,6 +25,7 @@ import {
   useThemeClasses,
 } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import AddFieldButton from "./AddFieldButton.vue";
 import SchemaFieldList from "./SchemaFieldList.vue";
 
@@ -38,9 +33,8 @@ const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
     readOnly?: boolean;
-    components?: EditorComponents;
-    registry?: EditorRegistry<Component>;
-    editorUiSchema?: EditorUiSchema<Component>;
+    renderers?: EditorRendererEntry<Component>[];
+    editorUiSchema?: EditorUiSchema;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
@@ -60,14 +54,8 @@ const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
 }>();
 
-defineSlots<{
-  "key-input"?: Slot<KeyInputContext>;
-  "title-input"?: Slot<TitleInputContext>;
-  "oneof-input"?: Slot<OneOfInputContext>;
-}>();
-
-const slots = useSlots();
 const t = useTranslation();
+const defaultRenderers = createDefaultEditorRenderers();
 
 const mergedPreset = computed(() =>
   mergeThemePresets<Component>(
@@ -76,39 +64,28 @@ const mergedPreset = computed(() =>
   ),
 );
 
-const resolvedHidePropertyMeta = computed(() => {
-  if (props.hidePropertyMeta !== undefined) return props.hidePropertyMeta;
-  if (props.components?.keyInput || slots["key-input"]) return true;
-  return undefined;
-});
+const shouldProvideRenderers = computed(
+  () =>
+    props.renderers !== undefined ||
+    props.editorUiSchema !== undefined ||
+    props.themePreset?.renderers !== undefined ||
+    props.enableEnumType !== undefined ||
+    props.disabledFieldTypes !== undefined ||
+    props.hidePropertyMeta !== undefined,
+);
 
-if (
-  props.components !== undefined ||
-  props.registry !== undefined ||
-  props.editorUiSchema !== undefined ||
-  props.themePreset?.registry !== undefined ||
-  props.enableEnumType !== undefined ||
-  props.disabledFieldTypes !== undefined ||
-  props.hidePropertyMeta !== undefined ||
-  slots["key-input"] ||
-  slots["title-input"] ||
-  slots["oneof-input"]
-) {
-  provideEditorComponents(() => props.components, {
-    registry: () => props.registry,
-    themeRegistry: () => mergedPreset.value.registry,
+if (shouldProvideRenderers.value) {
+  provideEditorRenderers({
+    defaultRenderers: () => defaultRenderers,
+    renderers: () => props.renderers,
+    themePreset: () => mergedPreset.value,
     editorUiSchema: () => props.editorUiSchema,
     enableEnumType:
       props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
     disabledFieldTypes:
       props.disabledFieldTypes !== undefined ? () => props.disabledFieldTypes : undefined,
     hidePropertyMeta:
-      resolvedHidePropertyMeta.value !== undefined
-        ? () => Boolean(resolvedHidePropertyMeta.value)
-        : undefined,
-    keyInputSlot: () => slots["key-input"],
-    titleInputSlot: () => slots["title-input"],
-    oneOfInputSlot: () => slots["oneof-input"],
+      props.hidePropertyMeta !== undefined ? () => props.hidePropertyMeta : undefined,
   });
 }
 

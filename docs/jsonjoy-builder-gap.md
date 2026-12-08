@@ -84,7 +84,7 @@
 | F | **类型切换** | 切到 combinator 时清掉其它 combinator/`type`，写入默认分支数组 | **已对齐** `convertFieldType` / `DEFAULT_COMBINATOR_SCHEMAS` | **P0 已关闭** |
 | G | **根节点为 combinator** | 支持 | 假定根多为 object + properties | 缺口 |
 | H | **JSON 源编辑** | Monaco | 轻量面板 | 体验差距 |
-| I | **主题 / 扩展** | CSS vars + component/slot registry | `--jse-*` + EditorRegistry / UiSchema / propsSchema | **我方在元编辑上更强**；jsonjoy 在布局 slot 上更细 |
+| I | **主题 / 扩展** | CSS vars + component/slot registry | `--jse-*` + renderer registry (tester+rank) / UiSchema / propsSchema | **我方在元编辑上更强**；jsonjoy 在布局 slot 上更细 |
 | J | **推理** | 混合类型 → oneOf；同质 → enum | 同质可选值 → labeled oneOf | 偏好一致于我方；对标不同 |
 | K | **框架** | React | Vue 优先 monorepo | 不移植组件源码，移植**模型与交互** |
 | L | **patternProperties** | 有编辑路径 | 弱/无 | 次优先 |
@@ -130,7 +130,7 @@ jsonjoy **更好**的地方，主要是：
 ### P0.5 — 字段行可定制输入 ✅ 已完成（2026-12-07）
 
 - 属性行对齐 jsonschema-builder-vue：内联 **key** + **schema.title**。
-- `titleInput` 扩展点（components / slot / `ui:titleWidget`）+ `DefaultTitleInput`。
+- `titleInput` 扩展点（renderer registry / `ui:renderer`）+ `DefaultTitleInput`。
 - `@jse/vue-shadcn` 作为自定义 key/title 验证子包；playground 主题可选 shadcn。
 
 ### P1 — 核心编辑体验
@@ -177,7 +177,7 @@ jsonjoy **更好**的地方，主要是：
 | `DEFAULT_SCHEMAS` | `convertFieldType` / `createFieldSchema` | 默认分支形状 |
 | `DefinitionsEditor` / refUtils | 新模块 `@jse/core` + vue 编辑器 | `$defs` CRUD |
 | i18n：`oneOfAddOption` 等 | `@jse/core` i18n | 键名可直接抄语义 |
-| Registry slots `FieldFrame`… | 可选，后期 | 与现有 `EditorRegistry` 不同轴，可并存 |
+| Registry slots `FieldFrame`… | 可选，后期 | 与现有 renderer registry 不同轴，可并存 |
 | `enum` 约束编辑 | **不直接移植** | 与偏好冲突；用 Choice 替代 |
 
 ---

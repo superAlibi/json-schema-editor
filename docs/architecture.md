@@ -3,7 +3,7 @@
 本 monorepo 实现一个可扩展、与框架无关的 JSON Schema 编辑器，围绕两大架构支柱：
 
 1. **无头核心 vs. 视图适配器**（借鉴 `gcasotti/jsonschema-builder-vue` 的不可变 store 不变量，并从 Vue/PrimeVue 中抽离）。
-2. **数据 Schema 与 UI 定义的严格分离**（借鉴 `react-jsonschema-form` 的 `schema` + `uiSchema` + `Registry` + `Theme` 分层，并扩展为 **组件即函数（Component-as-Function）的 `propsSchema` 闭环**）。
+2. **数据 Schema 与 UI 定义的严格分离**（`schema` + `EditorUiSchema` + JSON Forms 风格 renderer registry + Theme，并扩展为 **组件即函数的 `propsSchema` 闭环**）。
 
 ---
 
@@ -32,14 +32,14 @@ jse-monorepo/
 @jse/core  （纯 JSON Schema：类型、操作、store、校验、推断、i18n）
     ▲
     │ （types + validateJson + cn）
-@jse/ui-schema  （UiSchema、UiSchemaStore、ComponentDefinition + propsSchema、Registry、ThemePreset、Decompiler）
+@jse/ui-schema  （EditorUiSchema、UiSchemaStore、renderer registry + propsSchema、ThemePreset、Decompiler）
     ▲
     ├─────────────────┬─────────────────┐
     │                 │                 │
 @jse/vue         @jse/react       @jse/solid   （框架绑定、默认原语与回退组件）
     ▲
     │ （可选）
-@jse/theme-*     （覆盖 ThemePreset：tokens + Tailwind classes + widgets/templates/fields）
+@jse/theme-*     （覆盖 ThemePreset：tokens + Tailwind classes + renderers[]）
 ```
 
 ---
@@ -73,41 +73,36 @@ Component: (InputProps) => UI
 因为 `InputProps`（在我们这里是经 `ui:options` 传入的配置参数）本身就是结构化的 JSON 值，**每个已注册组件都可以声明自己的 `propsSchema: JSONSchema`**：
 
 ```ts
-export interface ComponentDefinition<TComponent = unknown> {
+export interface EditorRendererEntry<TComponent = unknown> {
   name: string;
-  kind: "widget" | "field" | "template";
-  slot?: "keyInput" | "titleInput" | "oneOfInput" | "typeSelector" | string;
+  renderer: TComponent;
+  tester: RankedTester;
   title?: string;
   description?: string;
-  /** 描述该组件可接受的 `ui:options` 的 JSON Schema。 */
-  propsSchema: JSONSchema;
-  /** 符合 `propsSchema` 的默认选项值。 */
+  /** 描述该 renderer 可接受的 `ui:options` 的 JSON Schema。 */
+  propsSchema?: JSONSchema;
   defaultOptions?: Record<string, unknown>;
-  /** 框架相关的组件引用。 */
-  component: TComponent;
 }
 ```
 
 ### 闭环如何工作
 
 ```text
-1. 组件声明 `propsSchema`（标准 JSON Schema）
+1. Renderer entry 声明可选 `propsSchema`（标准 JSON Schema）
         │
         ▼
 2. `JsonSchemaEditor` 可检视/编辑该 `propsSchema` 本身
         │
         ▼
-3. `UiSchemaEditor` 将组件绑定到 `EditorUiSchema` 中的字段路径，
-   直接由 `propsSchema` 生成选项配置表单，
-   并通过 `@jse/core` 的 `validateJson` 校验 `ui:options`
+3. `UiSchemaEditor` 将 renderer 绑定到路径（`ui:renderer` + `ui:options`），
+   由 `propsSchema` 生成选项表单，经 `validateJson` 校验
         │
         ▼
-4. 渲染时，`KeyInputField` / `EnumInputField` / `TypeSelectField`
-   在当前 `path` 解析 `EditorUiSchema`，在 registry 中查找 widget，
-   并把已校验的 `uiOptions` 传入组件。
+4. 渲染时 `dispatchRenderer`（或 `ui:renderer` 强制）选出 entry，
+   把已校验的 `uiOptions` 传入组件。
 ```
 
-一切使用同一种语言：**JSON Schema 描述业务数据；`UiSchema` 选择组件与选项；`propsSchema`（同样是 JSON Schema）描述并校验每个组件的选项。**
+一切使用同一种语言：**JSON Schema 描述业务数据；`EditorUiSchema` 选择 renderer 与选项；`propsSchema`（同样是 JSON Schema）描述并校验每个组件的选项。**
 
 ---
 
@@ -119,7 +114,7 @@ export interface ComponentDefinition<TComponent = unknown> {
 
 | 策略 | 工作方式 | 优点 | 缺点 / 风险 | 结论 |
 | --- | --- | --- | --- | --- |
-| **1. 注册时显式 `propsSchema`（主路径）** | 组件作者在 `defineComponentDefinition(...)` 中提供 `propsSchema: ObjectJSONSchema`（或从 Zod 转换）。 | 100% 框架无关，浏览器运行时零构建插件即可用，支持完整 JSON Schema 约束（`enum`、`minLength`、`pattern`、`minimum`、`required`、defaults）。 | 每个已注册 widget 需手写或生成一次 schema。 | **主事实源（显式始终优先）** |
+| **1. 注册时显式 `propsSchema`（主路径）** | 组件作者在 `defineRendererEntry(...)` 中提供 `propsSchema: ObjectJSONSchema`（或从 Zod 转换）。 | 100% 框架无关，浏览器运行时零构建插件即可用，支持完整 JSON Schema 约束（`enum`、`minLength`、`pattern`、`minimum`、`required`、defaults）。 | 每个已注册 renderer 需手写或生成一次 schema。 | **主事实源（显式始终优先）** |
 | **2. 构建时静态 docgen（`vue-component-meta`、`react-docgen-typescript` 等）** | 在 CLI/Vite 构建时运行独立的 MIT 许可 AST / TypeScript Language Service 提取器，产出 `DocgenPropDescriptor[]` → `docgenPropsToJsonSchema()`。 | 保留 TypeScript 接口、跨文件类型、字面量联合/枚举、JSDoc 描述与默认值，无需手写样板。 | 仅 Node/编译器侧（不能在浏览器运行时跑）；非 JSON 类型（回调、插槽、复杂泛型）必须优雅降级。 | **推荐辅助管线（`@jse/vue` 已实现适配器）** |
 | **3. 运行时元数据提取（回退）** | 检视运行时组件元数据（如 Vue `comp.props` 构造类型 `String`/`Number`/`Boolean`/`Array`/`Object`、`required`、`default`）。 | 零构建步骤；可在浏览器与 playground 中对现有 Options API / 运行时 props 的 Vue 组件即时工作。 | 纯 TypeScript 的 `defineProps<T>()` 在运行时会丢失联合/枚举/接口细节；现代纯 TS 的 React/Solid 不可用。 | **可选运行时回退（`@jse/vue` 中实现为 `createVueRuntimePropsExtractor`）** |
 
@@ -237,50 +232,37 @@ StrictArgTypes
 ### 4.6 `@jse/ui-schema` 中的反编译与适配器接口
 
 1. **`PropsSchemaExtractor<TComponent>`**：框架无关的适配器契约（`extractPropsSchema(component): PropsSchemaExtractionResult | null`），搭配 `docgenPropsToJsonSchema()` 与 `mergePropsSchemas(extracted, explicit)`。
-2. **`decompileToManifest()`**：从 `ComponentRegistry` 剥离框架相关组件引用，产出纯 JSON 的 `ComponentManifestItem[]`（`name`、`kind`、`slot`、`title`、`description`、`propsSchema`、`defaultOptions`），可安全序列化或供远程构建器消费。
+2. **`decompileToManifest()`**：从 `RendererRegistry` 剥离框架相关组件引用，产出纯 JSON 的 `RendererManifestItem[]`（`name`、`title`、`description`、`propsSchema`、`defaultOptions`），可安全序列化或供远程构建器消费。
 3. **`decompileUiSchemaToEntries(uiSchema)` / `compileEntriesToUiSchema(entries)`**：嵌套 `EditorUiSchema` 树与扁平路径表行之间的无损往返，便于可视化编辑。
 
 ---
 
-## 5. 吸收 `react-jsonschema-form`（RJSF）架构与关键差异
+## 5. UI 扩展：JSON Forms 风格 renderer registry
 
-### 我们从 RJSF 采纳了什么
+自定义控件注册已从 RJSF 命名槽位表切换为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md) 与 [Spec](./specs/renderer-registry.md)）。
 
-1. **分层 Monorepo 分离**：对齐 RJSF 在 `@rjsf/utils` + `@rjsf/validator-*` + `@rjsf/core` + 主题包（`@rjsf/antd`、`@rjsf/mui`、`@rjsf/shadcn`）上的拆分。
-   - `@jse/core` 包含可插拔的 `SchemaValidator` 接口（默认 `createAjvValidator()`），因此可干净地替换为其他校验器（例如 Cloudflare Workers 校验器或纯 Zod）。
-2. **统一 Registry（`widgets` / `templates` / `fields`）**：
-   - `widgets`：叶子控件（`keyInput`、`titleInput`、`oneOfInput`、`typeSelector`，以及由 `editorUiSchema` 引用的任意命名 widget）。
-   - `fields`：类型级编辑器（`string`、`number`、`integer`、`boolean`、`enum` Choice、组合子 `oneOf`/`anyOf`/`allOf`、`object`、`array`）。
-   - `templates`：结构布局（`propertyRow`、`fieldList`）。
-3. **路径作用域的 `editorUiSchema` 与级联解析**：
-   - 支持 `ui:keyWidget`、`ui:titleWidget`、`ui:oneOfWidget`、`ui:typeWidget`、`ui:readonly`、`ui:placeholder`、`ui:classNames`、`ui:options`、`ui:globalOptions`，以及 `"*"` 通配分支。
-   - 任意 widget 槽位的解析顺序：
-     1. 作用域插槽（`#key-input`、`#title-input`、`#oneof-input`）— Vue 便捷写法
-     2. 路径级 `editorUiSchema`（`ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`）
-     3. 简写 `:components` prop（`{ keyInput, titleInput, oneOfInput, typeSelector }`）
-     4. 全局 `:registry`（`widgets`）
-     5. 主题预设（`themePreset.registry.widgets`）— 例如 `@jse/vue-shadcn` 的 `shadcnEditorTheme`
-     6. 内置回退（`DefaultKeyInput`、`DefaultTitleInput`、`DefaultOneOfInput`、`TypeDropdown`）
-4. **可组合主题包（`EditorThemePreset`）**：
-   - 将 CSS `--jse-*` token、Tailwind 槽位类（`EditorThemeClasses`）与可选的 `registry` 覆盖打包成一个可移植对象。
+1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（UI 定义 + dispatch）→ `@jse/vue` / 主题包。
+2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, propsSchema? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `optionIs` 等组合子。
+3. **Dispatch**：`ui:renderer` 强制按名；否则最高 rank 胜出，并列后注册优先。
+4. **路径 `EditorUiSchema`**：`ui:renderer`、`ui:options`、`ui:readonly`、`ui:placeholder`、`ui:classNames`、`ui:globalOptions`、`ui:hidePropertyMeta`、`"*"` 通配。
+5. **主题包**：`EditorThemePreset.renderers` 数组展开（如 `shadcnEditorTheme` / `nuxtUiEditorTheme`），不再提供 `registry.widgets` map。
+6. **propsSchema 闭环保留**：entry 可声明选项 schema，供 `UiSchemaEditor` / manifest / `validateOptions` 使用。
 
-### 与 RJSF 的关键差异（以及 Playground 取舍）
-
-| 方面 | `react-jsonschema-form`（RJSF） | 本 Monorepo（`@jse/*`） |
+| 方面 | JSON Forms | 本 Monorepo（`@jse/*`） |
 | --- | --- | --- |
-| **主要目标** | 由 JSON Schema 渲染数据录入 **表单**，输出 **JSON 数据**。 | 可视化 **编写/编辑 JSON Schema 本身**，输出 **JSON Schema**。 |
-| **`uiSchema` 的角色** | 控制终端用户表单中每个 *数据字段* 如何渲染。 | 控制 schema 构建器中每个 *schema 节点编辑控件*（键选择器、标题输入、oneOf 导入器、类型选择器）如何渲染。 |
-| **实时表单预览取舍** | 不适用（RJSF *本身就是* 表单渲染器）。 | 在 `apps/playground` 中，我们提供轻量、零依赖的 `LiveFormPreview.vue`，由已编辑的 schema 渲染表单，并用 `@jse/core` 的 `validateJson` 校验结果 JSON。我们有意避免把 `@rjsf/core` + React 运行时拉进 Vue playground 以保持依赖最小；需要完整 Draft-07/2020-12 表单渲染（`oneOf`、`dependencies`、`$ref`）的生产应用，可把 `@jse/*` 产出的 schema 直接与 RJSF 或 JSON Forms 配对。 |
+| **主要目标** | 由 JSON Schema + UI Schema 渲染 **数据表单**。 | 可视化 **编写/编辑 JSON Schema 本身**。 |
+| **注册** | `{ renderer, tester }[]` | 同左，并附加可选 `propsSchema`。 |
+| **强制选用** | UI Schema `options` / 更高 rank | `ui:renderer: "<entry.name>"` 或更高 rank。 |
 
 ---
 
 ## 6. 保留的关键 Vue / Store 不变量
 
-1. **注入组件自动 `markRaw()`**：凡经 `:components`、`:registry`、`:theme-preset` 或内联在 `:editor-ui-schema` 中提供的组件，都会在 `provideEditorComponents()` 内自动包上 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。
-2. **原子批量 Choice 更新**：`DefaultOneOfInput` 与自定义 `oneOfInput` widget 都以完整带标签选项数组调用 `onUpdate(newOptions)`，执行 **单次** `store.updateProperty(...)` 提交。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
-3. **双模式 + Integer**：`EditorFieldType = SchemaType | "enum" | "oneOf" | "anyOf" | "allOf"`。UI `enum` 是产品 Choice（带标签的 `oneOf`）；UI 组合子共用 `CombinatorEditor`。用 `enableEnumType`（默认 `true`）门控 Choice。类型下拉也暴露 `integer`。
-4. **属性行 key + title**：内联重命名与 `schema.title` 编辑（jsonschema-builder-vue 风格），均经 `keyInput` / `titleInput` 扩展点路由。
-5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖可访问原语（`JseButton`、`JseInput`、`JseNumberInput`、`JseSelect`、`JseSwitch`、`JseBadge`、`JseChip`、`JseDialog`），经 `--jse-*` token 样式化，并带内置可编辑 JSON 源码面板。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 用于验证自定义 key/title widget。
+1. **注入组件自动 `markRaw()`**：经 `:renderers`、`:theme-preset` 提供的组件在 `provideEditorRenderers()` 内自动 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。
+2. **原子批量 Choice 更新**：`DefaultOneOfInput` 与自定义 `oneOfInput` renderer 都以完整带标签选项数组调用 `onUpdate(newOptions)`，执行 **单次** `store.updateProperty(...)` 提交。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
+3. **双模式 + Integer + `$ref`**：`EditorFieldType` 含 `enum` / 组合子 / `ref` 等。UI `enum` 是产品 Choice（带标签的 `oneOf`）；组合子共用 `CombinatorEditor`。用 `enableEnumType` 门控 Choice；`:disabled-field-types` 可 opt-out 任意类型。
+4. **属性行 key + title**：内联重命名与 `schema.title` 编辑，经 `isSlot("keyInput")` / `isSlot("titleInput")` tester 路由到对应 renderer。
+5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖原语与内置 JSON 源码面板。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 通过更高 rank 的 theme `renderers` 覆盖 key/title。
 
 jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放）见 [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md)。
 
@@ -292,7 +274,7 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 
 1. **纯 CSS 变量（`@jse/vue/tokens.css`）**：覆盖 `--jse-bg`、`--jse-fg`、`--jse-border`、`--jse-accent`、`--jse-danger`、`--jse-radius-*`，或切换 `.dark` / `[data-theme="dark"]`。无需 Tailwind。
 2. **Tailwind CSS v4 预设（`@jse/vue/tailwind.css`）**：将 `--color-jse-*` 映射进 Tailwind 的 `@theme` 块，使消费者可写 `bg-jse-accent`、`border-jse-border` 等，并传入 `:theme="{ root: 'rounded-2xl shadow-lg', header: 'bg-indigo-50' }"`（经 `tailwind-merge` 安全合并）。
-3. **完整 RJSF 风格主题包（`:theme-preset`）**：传入组合了 `tokens`、`classes` 与自定义 `registry` widgets/templates/fields 的 `EditorThemePreset<Component>`（包括 `@jse/vue-shadcn` 的 `shadcnEditorTheme`、`@jse/vue-nuxtui` 的 `nuxtUiEditorTheme`）。
+3. **完整主题包（`:theme-preset`）**：传入组合了 `tokens`、`classes` 与 `renderers[]` 的 `EditorThemePreset<Component>`（如 `shadcnEditorTheme`、`nuxtUiEditorTheme`）。
 
 ---
 
@@ -303,12 +285,12 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 ### React 适配器（`packages/react`）
 
 - **Store 绑定**：用 React 18+ 的 `useSyncExternalStore(store.subscribe, store.getSnapshot)` 包装 `createSchemaStore` 与 `createUiSchemaStore`。
-- **UI Registry 与 `editorUiSchema`**：经 `React.createContext` 提供 `EditorRegistry<React.ComponentType<any>>` 与 `EditorUiSchema<React.ComponentType<any>>`。直接从 `@jse/ui-schema` 调用 `resolveUiSchemaAtPath`、`resolveWidgetRef`、`mergeEditorRegistries`、`validateUiSchemaOptions`。
-- **反编译器**：可选实现由 `react-docgen-typescript` 在构建时支撑的 `PropsSchemaExtractor<React.ComponentType>`（仍优先显式 `propsSchema`）。
+- **Renderer registry 与 `editorUiSchema`**：经 `React.createContext` 提供 `EditorRendererEntry[]` 与 `EditorUiSchema`。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`resolveUiSchemaAtPath`、`mergeRendererEntries`。
+- **反编译器**：可选实现由 `react-docgen-typescript` 在构建时支撑的 `PropsSchemaExtractor`（仍优先显式 `propsSchema`）。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。
 
 ### SolidJS 适配器（`packages/solid`）
 
 - **Store 绑定**：用 `createSignal` + `store.subscribe(...)` + `onCleanup(unsubscribe)` 包装 `createSchemaStore` 与 `createUiSchemaStore`。
-- **UI Registry 与 `editorUiSchema`**：经 `createContext` / `useContext` 提供 `EditorRegistry<Component<any>>` 与 `EditorUiSchema<Component<any>>`，用 `<Dynamic component={resolvedWidget()} {...ctx} />` 渲染解析到的 widget。
+- **Renderer registry 与 `editorUiSchema`**：经 `createContext` / `useContext` 提供 `renderers` 与 `EditorUiSchema`，用 `<Dynamic component={dispatched()} {...ctx} />` 渲染。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。

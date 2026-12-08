@@ -1,32 +1,19 @@
 <script setup lang="ts">
 import type { EditorFieldType, JSONSchema } from "@jse/core";
 import {
-  type EditorRegistry,
+  type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   type EditorUiSchema,
-  type KeyInputContext,
   mergeThemePresets,
-  type OneOfInputContext,
-  type TitleInputContext,
 } from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
-import {
-  type Component,
-  computed,
-  onBeforeUnmount,
-  ref,
-  type Slot,
-  useSlots,
-  watch,
-} from "vue";
-import {
-  type EditorComponents,
-  provideEditorComponents,
-} from "../../composables/useEditorComponents.ts";
+import { type Component, computed, onBeforeUnmount, ref, watch } from "vue";
+import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import JseButton from "../primitives/JseButton.vue";
 import JsonSchemaSourcePanel from "./JsonSchemaSourcePanel.vue";
 import SchemaVisualEditor from "./SchemaVisualEditor.vue";
@@ -37,19 +24,13 @@ const props = withDefaults(
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
-    components?: EditorComponents;
-    registry?: EditorRegistry<Component>;
-    editorUiSchema?: EditorUiSchema<Component>;
+    /** JSON Forms–style renderer entries (appended after defaults + theme). */
+    renderers?: EditorRendererEntry<Component>[];
+    editorUiSchema?: EditorUiSchema;
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
-    /** Opt-out list of field types to hide. Default: all enabled. */
     disabledFieldTypes?: EditorFieldType[];
-    /**
-     * Hide built-in title/description UI so a custom key widget can own them via
-     * `KeyInputContext.onUpdateMeta`. Defaults to true when `components.keyInput`
-     * or `#key-input` is provided.
-     */
     hidePropertyMeta?: boolean;
   }>(),
   {
@@ -67,18 +48,12 @@ const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
 }>();
 
-defineSlots<{
-  "key-input"?: Slot<KeyInputContext>;
-  "title-input"?: Slot<TitleInputContext>;
-  "oneof-input"?: Slot<OneOfInputContext>;
-}>();
-
-const slots = useSlots();
 const t = useTranslation();
 const isFullscreen = ref(false);
 const splitRef = ref<HTMLElement | null>(null);
 const jsonPanelWidthPercent = ref(40);
 const isSplitDragging = ref(false);
+const defaultRenderers = createDefaultEditorRenderers();
 
 const splitStyle = computed(() => ({
   "--jse-json-panel-width": `${jsonPanelWidthPercent.value}%`,
@@ -98,7 +73,6 @@ const startSplitDrag = (event: PointerEvent) => {
 
   const onMove = (moveEvent: PointerEvent) => {
     const ratio = (moveEvent.clientX - rect.left) / rect.width;
-    // Keep both panes usable: visual gets left side, JSON gets the remainder.
     const jsonPercent = (1 - ratio) * 100;
     jsonPanelWidthPercent.value = Math.min(75, Math.max(20, jsonPercent));
   };
@@ -123,21 +97,14 @@ const mergedPreset = computed(() =>
   ),
 );
 
-const resolvedHidePropertyMeta = computed(() => {
-  if (props.hidePropertyMeta !== undefined) return props.hidePropertyMeta;
-  return Boolean(props.components?.keyInput || slots["key-input"]);
-});
-
-provideEditorComponents(() => props.components, {
-  registry: () => props.registry,
-  themeRegistry: () => mergedPreset.value.registry,
+provideEditorRenderers({
+  defaultRenderers: () => defaultRenderers,
+  renderers: () => props.renderers,
+  themePreset: () => mergedPreset.value,
   editorUiSchema: () => props.editorUiSchema,
   enableEnumType: () => props.enableEnumType,
   disabledFieldTypes: () => props.disabledFieldTypes,
-  hidePropertyMeta: () => resolvedHidePropertyMeta.value,
-  keyInputSlot: () => slots["key-input"],
-  titleInputSlot: () => slots["title-input"],
-  oneOfInputSlot: () => slots["oneof-input"],
+  hidePropertyMeta: () => props.hidePropertyMeta,
 });
 
 const theme = provideThemeClasses(() => mergedPreset.value.classes);

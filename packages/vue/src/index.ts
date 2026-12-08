@@ -1,6 +1,5 @@
 import "./styles/editor.css";
 
-// Re-export key @jse/core types & helpers for convenience
 export type {
   EditorFieldType,
   JSONSchema,
@@ -25,26 +24,24 @@ export {
   zh,
 } from "@jse/core";
 
-// Re-export key @jse/ui-schema types & helpers for convenience
 export type {
-  ComponentDefinition,
-  ComponentKind,
-  ComponentManifestItem,
-  ComponentRegistry,
   DocgenPropDescriptor,
-  EditorFields,
-  EditorRegistry,
-  EditorTemplates,
+  EditorRenderContext,
+  EditorRendererEntry,
+  EditorSlot,
   EditorThemeClasses,
   EditorThemePreset,
   EditorUiSchema,
   EditorUiSchemaNode,
-  EditorWidgets,
   KeyInputContext,
+  KeyInputMetaPatch,
   OneOfInputContext,
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,
   PropsSchemaExtractor,
+  RankedTester,
+  RendererManifestItem,
+  RendererRegistry,
   TitleInputContext,
   TypeSelectorContext,
   UiSchemaEntry,
@@ -52,21 +49,29 @@ export type {
   UiSchemaValidationIssue,
 } from "@jse/ui-schema";
 export {
+  and,
   compileEntriesToUiSchema,
-  createComponentRegistry,
+  createRendererRegistry,
   createUiSchemaStore,
   decompileUiSchemaToEntries,
-  defineComponentDefinition,
+  defineRendererEntry,
+  dispatchRenderer,
   docgenPropsToJsonSchema,
-  mergeEditorRegistries,
+  fieldTypeIs,
+  isSlot,
   mergePropsSchemas,
+  mergeRendererEntries,
   mergeThemePresets,
+  NOT_APPLICABLE,
+  optionIs,
+  or,
+  pathEndsWith,
+  rankWith,
   resolveComponentPropsSchema,
   resolveUiSchemaAtPath,
-  resolveWidgetRef,
+  schemaTypeIs,
 } from "@jse/ui-schema";
 
-// Main & Visual Editor Components
 export { default as AddFieldButton } from "./components/editor/AddFieldButton.vue";
 export { default as JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.vue";
 export { default as JsonSchemaSourcePanel } from "./components/editor/JsonSchemaSourcePanel.vue";
@@ -76,26 +81,23 @@ export { default as SchemaTypeSelector } from "./components/editor/SchemaTypeSel
 export { default as SchemaVisualEditor } from "./components/editor/SchemaVisualEditor.vue";
 export { default as TypeDropdown } from "./components/editor/TypeDropdown.vue";
 export { default as TypeEditor } from "./components/editor/TypeEditor.vue";
-// Type-Specific Editors
 export { default as ArrayEditor } from "./components/editor/types/ArrayEditor.vue";
 export { default as BooleanEditor } from "./components/editor/types/BooleanEditor.vue";
 export { default as CombinatorEditor } from "./components/editor/types/CombinatorEditor.vue";
 export { default as NumberEditor } from "./components/editor/types/NumberEditor.vue";
 export { default as ObjectEditor } from "./components/editor/types/ObjectEditor.vue";
 export { default as OneOfEditor } from "./components/editor/types/OneOfEditor.vue";
+export { default as RefEditor } from "./components/editor/types/RefEditor.vue";
 export { default as StringEditor } from "./components/editor/types/StringEditor.vue";
 export { default as DefaultKeyInput } from "./components/fallbacks/DefaultKeyInput.vue";
-// Default Fallback & Slot-Aware Field Components
 export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.vue";
 export { default as DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.vue";
 export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
 export { default as OneOfInputField } from "./components/fallbacks/OneOfInputField.vue";
 export { default as TitleInputField } from "./components/fallbacks/TitleInputField.vue";
 export { default as TypeSelectField } from "./components/fallbacks/TypeSelectField.vue";
-// Feature Dialogs
 export { default as JsonValidator } from "./components/features/JsonValidator.vue";
 export { default as SchemaInferencer } from "./components/features/SchemaInferencer.vue";
-// Dependency-free UI Primitives
 export { default as JseBadge } from "./components/primitives/JseBadge.vue";
 export { default as JseButton } from "./components/primitives/JseButton.vue";
 export { default as JseChip } from "./components/primitives/JseChip.vue";
@@ -104,25 +106,20 @@ export { default as JseInput } from "./components/primitives/JseInput.vue";
 export { default as JseNumberInput } from "./components/primitives/JseNumberInput.vue";
 export { default as JseSelect } from "./components/primitives/JseSelect.vue";
 export { default as JseSwitch } from "./components/primitives/JseSwitch.vue";
-// Independent UI Definition Editor
 export { default as UiSchemaEditor } from "./components/ui-schema/UiSchemaEditor.vue";
-// Composables & Registry
+
 export type {
-  EditorComponents,
-  ProvideEditorRegistryOptions,
-  ResolvedEditorRegistry,
-} from "./composables/useEditorComponents.ts";
+  ProvideEditorRenderersOptions,
+  ResolvedEditorRenderers,
+} from "./composables/useEditorRenderers.ts";
 export {
-  EditorComponentsKey,
-  provideEditorComponents,
-  resolveKeyWidget,
-  resolveOneOfWidget,
+  dispatchAtPath,
+  EditorRenderersKey,
+  provideEditorRenderers,
   resolvePathUiSchema,
-  resolveTitleWidget,
-  resolveTypeWidget,
-  toRawComponent,
-  useEditorComponents,
-} from "./composables/useEditorComponents.ts";
+  shouldHidePropertyMeta,
+  useEditorRenderers,
+} from "./composables/useEditorRenderers.ts";
 export type { VueSchemaStore } from "./composables/useSchemaStore.ts";
 export {
   createVueSchemaStore,
@@ -142,11 +139,10 @@ export {
   TranslationKey,
   useTranslation,
 } from "./composables/useTranslation.ts";
-// Vue PropsSchema Extractors (Runtime + vue-component-meta adapter)
 export {
   createVueRuntimePropsExtractor,
   type VueComponentMetaProperty,
   type VueComponentMetaSchema,
-  type VueRuntimeExtractorOptions,
   vueComponentMetaToPropsSchema,
 } from "./extractors/vuePropsExtractor.ts";
+export { createDefaultEditorRenderers } from "./renderers/defaultRenderers.ts";

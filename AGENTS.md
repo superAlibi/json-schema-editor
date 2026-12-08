@@ -1,0 +1,35 @@
+# AGENTS.md
+
+短入口：读这里拿地图，再按需打开 ADR / Spec。不要把长规范复制进本文件。
+
+## 文档地图
+
+| 路径 | 回答什么 |
+| --- | --- |
+| [`docs/README.md`](./docs/README.md) | 文档怎么组织 |
+| [`docs/architecture.md`](./docs/architecture.md) | 系统全景（会随实现更新） |
+| [`docs/adr/`](./docs/adr/) | **为什么**这样定（决策，接受后不改写，只 supersede） |
+| [`docs/specs/`](./docs/specs/) | **系统现在怎样表现**（RFC 2119 需求） |
+| [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md) | 与 jsonjoy-builder 的缺口跟踪 |
+
+组织原则（相对纯 ADR+Spec 的补充）：**ADR = 决策记忆，Spec = 当前真相，AGENTS.md = 路由**。不引入完整 OpenSpec `changes/` 流水线，除非变更开始需要并行提案评审。
+
+## 包与命令
+
+```text
+@jse/core → @jse/ui-schema → @jse/vue → theme packs / playground
+```
+
+```bash
+pnpm test
+pnpm typecheck
+pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build
+pnpm --filter @jse/playground dev
+```
+
+## 硬约束
+
+- 数据 JSON Schema 与 UI 定义分离；store 产出的 schema 不得带 `ui:*`。
+- UI 自定义组件走 **renderer registry（tester + rank）**，见 ADR-0001 与对应 spec。
+- 新增架构级决策：先写 / 更新 ADR，再改 Spec，再改代码。
+- 不擅自加运行时依赖；主题包保持可选。

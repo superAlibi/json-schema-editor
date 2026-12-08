@@ -1,11 +1,11 @@
 import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
 import type {
-  ComponentDefinition,
   DocgenPropDescriptor,
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,
   PropsSchemaExtractor,
-} from "./types.js";
+  PropsSchemaSource,
+} from "./types.ts";
 
 function isObjectSchema(schema: JSONSchema | undefined): schema is ObjectJSONSchema {
   return typeof schema === "object" && schema !== null;
@@ -274,11 +274,11 @@ export function mergePropsSchemas(
  * merges optional extractor output with explicit `propsSchema`, where explicit always wins.
  */
 export function resolveComponentPropsSchema<TComponent = unknown>(
-  definition: ComponentDefinition<TComponent>,
+  source: PropsSchemaSource<TComponent>,
   extractor?: PropsSchemaExtractor<TComponent>,
 ): PropsSchemaExtractionResult {
-  const extractedResult = extractor?.extractPropsSchema(definition.component) ?? null;
-  const merged = mergePropsSchemas(extractedResult?.schema, definition.propsSchema);
+  const extractedResult = extractor?.extractPropsSchema(source.component) ?? null;
+  const merged = mergePropsSchemas(extractedResult?.schema, source.propsSchema);
   return {
     schema: merged,
     diagnostics: extractedResult?.diagnostics ?? [],

@@ -5,6 +5,6 @@ export { default as NuxtUiTitleInput } from "./components/NuxtUiTitleInput.vue";
 export { default as NuxtUiInput } from "./components/ui/Input.vue";
 export {
   createNuxtUiEditorTheme,
-  createNuxtUiWidgets,
+  createNuxtUiRenderers,
   nuxtUiEditorTheme,
 } from "./theme.ts";

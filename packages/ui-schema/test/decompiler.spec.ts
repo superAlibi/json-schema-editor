@@ -147,7 +147,7 @@ describe("PropsSchema decompiler, degradation rules, and explicit-wins merge", (
     const resolved = resolveComponentPropsSchema(
       {
         name: "demo",
-        kind: "widget",
+        
         component: { id: "demo" },
         propsSchema: {
           type: "object",

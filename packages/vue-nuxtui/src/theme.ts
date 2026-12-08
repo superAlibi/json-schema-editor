@@ -1,18 +1,28 @@
-import type { EditorThemePreset } from "@jse/ui-schema";
+import {
+  defineRendererEntry,
+  type EditorThemePreset,
+  isSlot,
+  rankWith,
+} from "@jse/ui-schema";
 import type { Component } from "vue";
 import { markRaw } from "vue";
 import NuxtUiKeyInput from "./components/NuxtUiKeyInput.vue";
 import NuxtUiTitleInput from "./components/NuxtUiTitleInput.vue";
 
-/** Registry widgets that replace default key/title inputs with Nuxt UI-styled controls. */
-export function createNuxtUiWidgets(): {
-  keyInput: Component;
-  titleInput: Component;
-} {
-  return {
-    keyInput: markRaw(NuxtUiKeyInput),
-    titleInput: markRaw(NuxtUiTitleInput),
-  };
+/** Theme renderers that outrank defaults (rank 2). */
+export function createNuxtUiRenderers() {
+  return [
+    defineRendererEntry<Component>({
+      name: "nuxtUiKeyInput",
+      renderer: markRaw(NuxtUiKeyInput),
+      tester: rankWith(2, isSlot("keyInput")),
+    }),
+    defineRendererEntry<Component>({
+      name: "nuxtUiTitleInput",
+      renderer: markRaw(NuxtUiTitleInput),
+      tester: rankWith(2, isSlot("titleInput")),
+    }),
+  ];
 }
 
 /**
@@ -22,7 +32,6 @@ export function createNuxtUiWidgets(): {
 export function createNuxtUiEditorTheme(
   overrides?: Partial<EditorThemePreset<Component>>,
 ): EditorThemePreset<Component> {
-  const widgets = createNuxtUiWidgets();
   return {
     name: "nuxtui",
     tokens: {
@@ -37,14 +46,7 @@ export function createNuxtUiEditorTheme(
       input: "jse-nuxtui-input",
       ...(overrides?.classes ?? {}),
     },
-    registry: {
-      widgets: {
-        ...widgets,
-        ...(overrides?.registry?.widgets ?? {}),
-      },
-      templates: overrides?.registry?.templates,
-      fields: overrides?.registry?.fields,
-    },
+    renderers: [...createNuxtUiRenderers(), ...(overrides?.renderers ?? [])],
   };
 }
 

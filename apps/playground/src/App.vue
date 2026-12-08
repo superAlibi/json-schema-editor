@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { en, isObjectSchema, type JSONSchema, type ObjectJSONSchema, zh } from "@jse/core";
 import {
-  createComponentRegistry,
-  defineComponentDefinition,
+  createRendererRegistry,
+  defineRendererEntry,
+  type EditorRendererEntry,
   type EditorThemePreset,
   type EditorUiSchema,
+  isSlot,
   mergePropsSchemas,
+  optionIs,
   type PropsSchemaDiagnostic,
+  rankWith,
 } from "@jse/ui-schema";
 import {
   createVueRuntimePropsExtractor,
@@ -148,38 +152,47 @@ const pillTypePropsSchema: ObjectJSONSchema = {
   additionalProperties: false,
 };
 
-const componentRegistry = createComponentRegistry<Component>({
-  initial: [
-    defineComponentDefinition<Component>({
-      name: "dictKey",
-      kind: "widget",
-      slot: "keyInput",
-      title: "Dict Key Selector",
-      description: "Selects property keys from a business dictionary catalog.",
-      propsSchema: dictKeyPropsSchema.value,
-      defaultOptions: { catalogGroup: "user", allowCustom: true },
-      component: DictKeySelect,
-    }),
-    defineComponentDefinition<Component>({
-      name: "dictOneOf",
-      kind: "widget",
-      slot: "oneOfInput",
-      title: "Dict OneOf Importer",
-      description: "Imports labeled oneOf dictionaries in a single atomic commit.",
-      propsSchema: dictOneOfPropsSchema,
-      defaultOptions: { preset: "countries" },
-      component: DictOneOfImporter,
-    }),
-    defineComponentDefinition<Component>({
-      name: "pillType",
-      kind: "widget",
-      slot: "typeSelector",
-      title: "Pill Type Selector",
-      description: "Radio pill buttons for quick field type switching.",
-      propsSchema: pillTypePropsSchema,
-      component: PillTypeSelector,
-    }),
-  ],
+const customRenderers = computed<EditorRendererEntry<Component>[]>(() => {
+  const entries: EditorRendererEntry<Component>[] = [];
+  if (enableCustomKey.value) {
+    entries.push(
+      defineRendererEntry({
+        name: "dictKey",
+        title: "Dict Key Selector",
+        description: "Selects property keys from a business dictionary catalog.",
+        propsSchema: dictKeyPropsSchema.value,
+        defaultOptions: { catalogGroup: "user", allowCustom: true },
+        renderer: DictKeySelect,
+        tester: rankWith(5, isSlot("keyInput")),
+      }),
+    );
+  }
+  if (enableCustomOneOf.value) {
+    entries.push(
+      defineRendererEntry({
+        name: "dictOneOf",
+        title: "Dict OneOf Importer",
+        description: "Imports labeled oneOf dictionaries in a single atomic commit.",
+        propsSchema: dictOneOfPropsSchema,
+        defaultOptions: { preset: "countries" },
+        renderer: DictOneOfImporter,
+        tester: rankWith(5, isSlot("oneOfInput"), optionIs("preset")),
+      }),
+    );
+  }
+  if (enableCustomType.value) {
+    entries.push(
+      defineRendererEntry({
+        name: "pillType",
+        title: "Pill Type Selector",
+        description: "Radio pill buttons for quick field type switching.",
+        propsSchema: pillTypePropsSchema,
+        renderer: PillTypeSelector,
+        tester: rankWith(5, isSlot("typeSelector")),
+      }),
+    );
+  }
+  return entries;
 });
 
 const registryVersion = ref(0);
@@ -188,9 +201,15 @@ const lastExtractionDiagnostics = ref<PropsSchemaDiagnostic[]>([]);
 const handleDictKeyPropsSchemaUpdate = (next: JSONSchema) => {
   if (!isObjectSchema(next)) return;
   dictKeyPropsSchema.value = next;
-  componentRegistry.updatePropsSchema("dictKey", next);
   registryVersion.value += 1;
 };
+
+const rendererRegistry = computed(() => {
+  void registryVersion.value;
+  return createRendererRegistry<Component>({
+    initial: customRenderers.value,
+  });
+});
 
 const runRuntimeExtractionMerge = () => {
   const extractor = createVueRuntimePropsExtractor();
@@ -202,48 +221,36 @@ const runRuntimeExtractionMerge = () => {
   handleDictKeyPropsSchemaUpdate(merged);
 };
 
-// 3. Independent UI Definition (EditorUiSchema)
-const uiSchema = ref<EditorUiSchema<Component>>({
-  "ui:keyWidget": "dictKey",
+// 3. Independent UI Definition (EditorUiSchema) — force by name when needed
+const uiSchema = ref<EditorUiSchema>({
   "ui:options": { catalogGroup: "user", allowCustom: true },
   country: {
-    "ui:oneOfWidget": "dictOneOf",
+    "ui:renderer": "dictOneOf",
     "ui:options": { preset: "countries" },
   },
   role: {
-    "ui:oneOfWidget": "dictOneOf",
+    "ui:renderer": "dictOneOf",
     "ui:options": { preset: "roles" },
   },
 });
 
-const effectiveUiSchema = computed<EditorUiSchema<Component>>(() => {
-  const raw = JSON.parse(JSON.stringify(uiSchema.value)) as EditorUiSchema<Component>;
-  if (!enableCustomKey.value) {
-    delete raw["ui:keyWidget"];
-  }
+const effectiveUiSchema = computed<EditorUiSchema>(() => {
+  const raw = JSON.parse(JSON.stringify(uiSchema.value)) as EditorUiSchema;
   if (!enableCustomOneOf.value) {
     for (const key of Object.keys(raw)) {
       const child = raw[key];
       if (child && typeof child === "object" && !Array.isArray(child)) {
-        delete (child as EditorUiSchema<Component>)["ui:oneOfWidget"];
+        delete (child as EditorUiSchema)["ui:renderer"];
       }
     }
   }
   if (enableCustomType.value) {
-    raw["ui:typeWidget"] = "pillType";
+    raw["ui:renderer"] = "pillType";
   }
   return raw;
 });
 
-const runtimeRegistry = computed(() => {
-  void registryVersion.value;
-  return componentRegistry.toEditorRegistry();
-});
-
-const decompiledManifest = computed(() => {
-  void registryVersion.value;
-  return componentRegistry.decompileToManifest();
-});
+const decompiledManifest = computed(() => rendererRegistry.value.decompileToManifest());
 
 const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
   light: {
@@ -427,7 +434,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
       <section v-if="activeTab === 'schema'" class="space-y-4">
         <JsonSchemaEditor
           :schema="dataSchema"
-          :registry="runtimeRegistry"
+          :renderers="customRenderers"
           :editor-ui-schema="effectiveUiSchema"
           :theme-preset="activeThemePreset"
           @update:schema="dataSchema = $event"
@@ -483,7 +490,7 @@ const activeThemePreset = computed(() => THEME_PRESETS[themeKey.value]);
             <UiSchemaEditor
               :schema="dataSchema"
               :ui-schema="uiSchema"
-              :component-registry="componentRegistry"
+              :renderer-registry="rendererRegistry"
               :registry-version="registryVersion"
               @update:ui-schema="uiSchema = $event"
             />

@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { createNuxtUiEditorTheme, nuxtUiEditorTheme } from "../src/index.ts";
 
-describe("@jse/vue-nuxtui widgets", () => {
-  it("exports a theme preset with keyInput and titleInput widgets", () => {
+describe("@jse/vue-nuxtui renderers", () => {
+  it("exports a theme preset with key/title renderers", () => {
     const theme = createNuxtUiEditorTheme();
     expect(theme.name).toBe("nuxtui");
-    expect(theme.registry?.widgets?.keyInput).toBeTruthy();
-    expect(theme.registry?.widgets?.titleInput).toBeTruthy();
-    expect(nuxtUiEditorTheme.registry?.widgets?.keyInput).toBeTruthy();
+    expect(theme.renderers?.some((entry) => entry.name === "nuxtUiKeyInput")).toBe(true);
+    expect(theme.renderers?.some((entry) => entry.name === "nuxtUiTitleInput")).toBe(true);
+    expect(nuxtUiEditorTheme.renderers?.length).toBeGreaterThan(0);
   });
 
   it("renders nuxtui key + title inputs via themePreset", async () => {
@@ -24,6 +24,7 @@ describe("@jse/vue-nuxtui widgets", () => {
           },
         },
         themePreset: nuxtUiEditorTheme,
+        hidePropertyMeta: false,
       },
     });
 

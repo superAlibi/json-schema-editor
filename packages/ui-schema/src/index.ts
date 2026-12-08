@@ -2,47 +2,62 @@ export {
   docgenPropsToJsonSchema,
   mergePropsSchemas,
   resolveComponentPropsSchema,
-} from "./decompiler.js";
+} from "./decompiler.ts";
+export { dispatchRenderer, mergeRendererEntries } from "./dispatch.ts";
 export {
-  type ComponentRegistry,
-  type CreateComponentRegistryOptions,
-  createComponentRegistry,
-  defineComponentDefinition,
-} from "./registry.js";
+  type CreateRendererRegistryOptions,
+  createRendererRegistry,
+  defineRendererEntry,
+  type RendererRegistry,
+} from "./registry.ts";
 export {
   createUiSchemaStore,
   type UiSchemaListener,
   type UiSchemaStore,
-} from "./store.js";
+} from "./store.ts";
+export {
+  always,
+  and,
+  describeSchemaType,
+  fieldTypeIs,
+  isSlot,
+  NOT_APPLICABLE,
+  not,
+  optionIs,
+  or,
+  pathEndsWith,
+  rankWith,
+  schemaHasRef,
+  schemaTypeIs,
+  uiRendererIs,
+  type ContextPredicate,
+} from "./testers.ts";
 export type {
-  ComponentDefinition,
-  ComponentKind,
-  ComponentManifestItem,
   DocgenPropDescriptor,
-  EditorFields,
-  EditorRegistry,
-  EditorTemplates,
+  EditorRenderContext,
+  EditorRendererEntry,
+  EditorSlot,
   EditorThemeClasses,
   EditorThemePreset,
   EditorUiSchema,
   EditorUiSchemaNode,
-  EditorWidgets,
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
   PropsSchemaDiagnostic,
   PropsSchemaExtractionResult,
   PropsSchemaExtractor,
+  PropsSchemaSource,
+  RankedTester,
+  RendererManifestItem,
   TitleInputContext,
   TypeSelectorContext,
   UiSchemaEntry,
   UiSchemaValidationIssue,
-} from "./types.js";
+} from "./types.ts";
 export {
   compileEntriesToUiSchema,
   decompileUiSchemaToEntries,
-  mergeEditorRegistries,
   mergeThemePresets,
   resolveUiSchemaAtPath,
-  resolveWidgetRef,
-} from "./uiSchema.js";
+} from "./uiSchema.ts";

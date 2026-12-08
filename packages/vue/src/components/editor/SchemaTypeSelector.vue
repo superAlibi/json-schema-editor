@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type EditorFieldType, listEditorFieldTypes } from "@jse/core";
 import { computed } from "vue";
-import { useEditorComponents } from "../../composables/useEditorComponents.ts";
+import { useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 
 interface TypeOption {
@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const registry = useEditorComponents();
+const registry = useEditorRenderers();
 
 const labelFor = (id: EditorFieldType): { label: string; description: string } => {
   switch (id) {

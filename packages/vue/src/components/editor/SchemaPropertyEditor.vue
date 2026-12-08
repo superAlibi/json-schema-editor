@@ -17,8 +17,8 @@ import { computed, ref, useId, watch } from "vue";
 import {
   resolvePathUiSchema,
   shouldHidePropertyMeta,
-  useEditorComponents,
-} from "../../composables/useEditorComponents.ts";
+  useEditorRenderers,
+} from "../../composables/useEditorRenderers.ts";
 import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
@@ -45,7 +45,7 @@ const props = withDefaults(
 
 const store = useSchemaStore();
 const t = useTranslation();
-const registry = useEditorComponents();
+const registry = useEditorRenderers();
 const theme = useThemeClasses();
 
 const expanded = ref(false);

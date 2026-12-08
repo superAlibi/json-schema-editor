@@ -1,8 +1,8 @@
 # `@jse/vue-nuxtui`
 
-Nuxt UI-styled **custom** `keyInput` / `titleInput` widgets for `@jse/vue`.
+Nuxt UI-styled **custom** `keyInput` / `titleInput` renderers for `@jse/vue` (tester rank 2).
 
-The default editor (`@jse/vue`) ships dependency-free `JseInput` fallbacks. This package is an optional theme pack inspired by [Nuxt UI](https://ui.nuxt.com/) `UInput` (outline ring, emerald primary `#00DC82`) — without requiring Nuxt or `@nuxt/ui`.
+Inspired by [Nuxt UI](https://ui.nuxt.com/) `UInput` (outline ring, emerald `#00DC82`) — without requiring Nuxt or `@nuxt/ui`.
 
 ## Install
 
@@ -27,18 +27,16 @@ import "@jse/vue-nuxtui/styles.css";
 </template>
 ```
 
-Or inject widgets only:
+Or merge renderers only:
 
 ```ts
-import { createNuxtUiWidgets } from "@jse/vue-nuxtui";
+import { createNuxtUiRenderers } from "@jse/vue-nuxtui";
 
-const components = createNuxtUiWidgets();
-// <JsonSchemaEditor :components="components" />
+const renderers = createNuxtUiRenderers();
+// <JsonSchemaEditor :renderers="renderers" />
 ```
-
-## What's customizable
 
 | Slot | Default (`@jse/vue`) | Custom (`@jse/vue-nuxtui`) |
 | --- | --- | --- |
-| `keyInput` | `DefaultKeyInput` → `JseInput` | `NuxtUiKeyInput` |
-| `titleInput` | `DefaultTitleInput` → `JseInput` | `NuxtUiTitleInput` |
+| `keyInput` | `DefaultKeyInput` | `NuxtUiKeyInput` |
+| `titleInput` | `DefaultTitleInput` | `NuxtUiTitleInput` |
