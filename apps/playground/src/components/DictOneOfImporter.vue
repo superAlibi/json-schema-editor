@@ -2,7 +2,7 @@
 import type { OneOfOption } from "@jse/core";
 import type { OneOfInputContext } from "@jse/ui-schema";
 import { DefaultOneOfInput } from "@jse/vue";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
 const PRESETS: Record<string, { label: string; options: OneOfOption[] }> = {
   countries: {
@@ -59,15 +59,25 @@ const PRESETS: Record<string, { label: string; options: OneOfOption[] }> = {
 
 const props = defineProps<OneOfInputContext>();
 
-const defaultPresetKey = computed(() =>
-  typeof props.uiOptions?.preset === "string" ? props.uiOptions.preset : "countries",
+const configuredPresetKey = computed(() =>
+  typeof props.uiOptions?.preset === "string" && props.uiOptions.preset in PRESETS
+    ? props.uiOptions.preset
+    : "countries",
 );
+
+/** Last applied preset — drives primary button highlight after click. */
+const activePresetKey = ref(configuredPresetKey.value);
+
+watch(configuredPresetKey, (next) => {
+  activePresetKey.value = next;
+});
 
 const applyPreset = (presetKey: string) => {
   const preset = PRESETS[presetKey];
   if (!preset) return;
   // Atomic single-commit replacement (avoids hitting store maxCommitsPerBatch = 10)
   props.onUpdate(preset.options.map((option) => ({ ...option })));
+  activePresetKey.value = presetKey;
 };
 </script>
 
@@ -85,7 +95,9 @@ const applyPreset = (presetKey: string) => {
         :key="key"
         type="button"
         class="jse-btn jse-btn-sm"
-        :class="key === defaultPresetKey ? 'jse-btn-primary' : 'jse-btn-secondary'"
+        :class="key === activePresetKey ? 'jse-btn-primary' : 'jse-btn-secondary'"
+        :aria-pressed="key === activePresetKey"
+        :data-jse-dict-preset="key"
         @click="applyPreset(key)"
       >
         {{ preset.label }}
