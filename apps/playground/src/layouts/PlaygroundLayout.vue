@@ -1,28 +1,33 @@
 <script setup lang="ts">
-import { JsonValidator, SchemaInferencer } from "@jse/vue";
-import { computed } from "vue";
+import { en, zh } from "@jse/core";
+import { provideTranslation } from "@jse/vue";
+import { computed, provide, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import type { ThemeKey } from "../playground/themes.ts";
 import {
-  providePlaygroundShell,
-  usePlaygroundState,
-} from "../composables/usePlaygroundState.ts";
+  PLAYGROUND_LOCALE_KEY,
+  PLAYGROUND_THEME_KEY,
+  type ShellLocale,
+  shellMessages,
+} from "../shellI18n.ts";
 
-providePlaygroundShell();
+const locale = ref<ShellLocale>("zh");
+const themeKey = ref<ThemeKey>("light");
+
+provideTranslation(() => (locale.value === "zh" ? zh : en));
+provide(PLAYGROUND_LOCALE_KEY, locale);
+provide(PLAYGROUND_THEME_KEY, themeKey);
 
 const route = useRoute();
-const {
-  locale,
-  themeKey,
-  shell,
-  enableCustomKey,
-  enableCustomOneOf,
-  enableCustomType,
-  showInferencer,
-  showValidator,
-  dataSchema,
-} = usePlaygroundState();
+const shell = computed(() => shellMessages[locale.value]);
 
-const isSchemaTab = computed(() => route.path === "/schema");
+watch(
+  shell,
+  (messages) => {
+    document.title = messages.documentTitle;
+  },
+  { immediate: true },
+);
 
 const navLinkClass = (active: boolean) =>
   [
@@ -70,83 +75,39 @@ const navLinkClass = (active: boolean) =>
           >
             {{ locale === "zh" ? "中文 / EN" : "EN / 中文" }}
           </button>
-
-          <button
-            type="button"
-            class="jse-btn jse-btn-secondary jse-btn-sm"
-            @click="showInferencer = true"
-          >
-            {{ shell.inferFromJson }}
-          </button>
-
-          <button
-            type="button"
-            class="jse-btn jse-btn-primary jse-btn-sm"
-            @click="showValidator = true"
-          >
-            {{ shell.validateJson }}
-          </button>
         </div>
       </div>
 
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-2 dark:border-slate-800">
-        <nav class="flex items-center gap-1" aria-label="Playground tabs">
-          <RouterLink
-            to="/schema"
-            role="tab"
-            :aria-selected="route.path === '/schema'"
-            :class="navLinkClass(route.path === '/schema')"
-          >
-            {{ shell.tabSchema }}
-          </RouterLink>
-          <RouterLink
-            to="/ui-loop"
-            role="tab"
-            :aria-selected="route.path === '/ui-loop'"
-            :class="navLinkClass(route.path === '/ui-loop')"
-          >
-            {{ shell.tabUiLoop }}
-          </RouterLink>
-          <RouterLink
-            to="/preview"
-            role="tab"
-            :aria-selected="route.path === '/preview'"
-            :class="navLinkClass(route.path === '/preview')"
-          >
-            {{ shell.tabPreview }}
-          </RouterLink>
-        </nav>
-
-        <div v-if="isSchemaTab" class="flex flex-wrap items-center gap-3 text-xs">
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input v-model="enableCustomKey" type="checkbox" />
-            <span>{{ shell.customKeyInput }}</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input v-model="enableCustomOneOf" type="checkbox" />
-            <span>{{ shell.customOneOfInput }}</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer">
-            <input v-model="enableCustomType" type="checkbox" />
-            <span>{{ shell.customTypeSelector }}</span>
-          </label>
-        </div>
-      </div>
+      <nav
+        class="mx-auto flex max-w-7xl items-center gap-1 border-t border-slate-100 px-4 py-2 dark:border-slate-800"
+        aria-label="Playground demos"
+      >
+        <RouterLink
+          to="/schema"
+          :aria-current="route.path === '/schema' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/schema')"
+        >
+          {{ shell.tabSchema }}
+        </RouterLink>
+        <RouterLink
+          to="/ui-loop"
+          :aria-current="route.path === '/ui-loop' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/ui-loop')"
+        >
+          {{ shell.tabUiLoop }}
+        </RouterLink>
+        <RouterLink
+          to="/preview"
+          :aria-current="route.path === '/preview' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/preview')"
+        >
+          {{ shell.tabPreview }}
+        </RouterLink>
+      </nav>
     </header>
 
     <main class="mx-auto max-w-7xl p-4">
       <RouterView />
     </main>
-
-    <SchemaInferencer
-      :visible="showInferencer"
-      @update:visible="showInferencer = $event"
-      @schema-inferred="dataSchema = $event"
-    />
-    <JsonValidator
-      :visible="showValidator"
-      :schema="dataSchema"
-      @update:visible="showValidator = $event"
-    />
   </div>
 </template>

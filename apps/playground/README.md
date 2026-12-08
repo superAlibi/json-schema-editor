@@ -1,6 +1,8 @@
 # `@jse/playground`
 
-Interactive demo for `@jse/vue` + `@jse/vue-shadcn` + `@jse/vue-nuxtui` + the `propsSchema` / `EditorUiSchema` closed loop.
+Interactive demos for `@jse/vue` + `@jse/vue-shadcn` + `@jse/vue-nuxtui` + the `propsSchema` / `EditorUiSchema` closed loop.
+
+Each page is a **standalone third-party-style example**: its own sample data, renderer registration, and copy. Pages do not share editor state.
 
 ## Run
 
@@ -18,23 +20,29 @@ Open `http://127.0.0.1:5173/` (or the printed Network URL).
 
 Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under `src/pages/` and the path follows the filename:
 
-| File | Path |
-| --- | --- |
-| `src/pages/index.vue` | `/` → redirects to `/schema` |
-| `src/pages/schema.vue` | `/schema` |
-| `src/pages/ui-loop.vue` | `/ui-loop` |
-| `src/pages/preview.vue` | `/preview` |
+| File | Path | What it demos |
+| --- | --- | --- |
+| `src/pages/index.vue` | `/` → redirects to `/schema` | — |
+| `src/pages/schema.vue` | `/schema` | Data schema editor + optional custom renderers |
+| `src/pages/ui-loop.vue` | `/ui-loop` | propsSchema ↔ EditorUiSchema closed loop |
+| `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
-Shell chrome (locale / theme / infer / validate) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
+Shell chrome only (locale / theme / nav) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
+
+Shared helpers kept intentionally small:
+
+- `src/playground/sampleData.ts` — pure demo constants (cloned per page)
+- `src/playground/themes.ts` — theme presets
+- `src/components/*` — demo widgets / preview UI
 
 ## What to try
 
 | Feature | Where |
 | --- | --- |
 | Default vs shadcn / Nuxt UI key/title inputs | Theme select → **shadcn** or **Nuxt UI key/title inputs** |
-| Product Choice (labeled oneOf) | Sample fields `country`, `role` |
-| Combinator oneOf | Sample field `paymentMethod` (object branches) |
-| Custom `keyInput` / batch `oneOfInput` | Header toggles on `/schema` |
+| Product Choice (labeled oneOf) | `/schema` sample fields `country`, `role` |
+| Combinator oneOf | `/schema` sample field `paymentMethod` |
+| Custom `keyInput` / batch `oneOfInput` | Toggles on `/schema` |
 | UI definition editor | `/ui-loop` |
 | Live form preview | `/preview` |
 
