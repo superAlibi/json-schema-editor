@@ -32,7 +32,7 @@ jse-monorepo/
 
 > **框架范围：** 一等绑定 = Vue + React。**不规划 Astro**（非动态 UI 框架定位）。Solid 等后续可选。见 [ADR-0003](./adr/0003-framework-bindings-scope.md)。
 
-> **产物形态：** 可发布包为 **bundless ESM-only**（按文件 emit，不打单入口大 bundle；无 CJS/UMD）。见 [ADR-0004](./adr/0004-bundless-esm-packages.md)。
+> **产物形态：** 可发布包为 **bundless ESM-only**（按文件 emit，不打单入口大 bundle；无 CJS/UMD）。见 [ADR-0005](./adr/0005-bundless-esm-packages.md)。
 
 ### 依赖方向（严格无环）
 

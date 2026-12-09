@@ -1,4 +1,4 @@
-# ADR-0004: Bundless ESM-only package output
+# ADR-0005: Bundless ESM-only package output
 
 ## Status
 
@@ -14,7 +14,7 @@ Accepted
 
 ## Decision
 
-1. **可发布包产物为 bundless ESM**：按源文件 emit（`tsc` 或 Vite `preserveModules`），**不**打单文件大 bundle。
+1. **可发布包产物为 bundless ESM**：按源文件 emit（`tsc` 或 `unbuild`/`mkdist`），**不**打单文件大 bundle。
 2. **仅 ESM**：`package.json` 设 `"type": "module"`；`exports` 只暴露 `import` / `types`（及 CSS 子路径）。**不**产出 CJS / UMD，除非出现硬阻塞并另开 ADR。
 3. **工具选择**：
    - 纯 TS（`@jse/core`、`@jse/ui-schema`）与 React（`@jse/react`）：`tsc` emit（`rewriteRelativeImportExtensions`），样式按目录复制。
