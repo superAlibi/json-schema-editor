@@ -13,7 +13,9 @@
 }
 
 .jse-shadcn[data-theme="dark"],
-.jse-shadcn.dark {
+.jse-shadcn.dark,
+.dark .jse-shadcn,
+[data-theme="dark"] .jse-shadcn {
   --jse-shadcn-background: hsl(222.2 84% 4.9%);
   --jse-shadcn-foreground: hsl(210 40% 98%);
   --jse-shadcn-muted: hsl(217.2 32.6% 17.5%);

@@ -63,8 +63,9 @@ main:has(.jse-demo-page) {
 .demo-island-shell {
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.75rem;
-  background: #f8fafc;
-  color: #0f172a;
+  /* Inherit Starlight chrome colors; Vue island toggles `.dark` for editor tokens. */
+  background: var(--sl-color-bg, #f8fafc);
+  color: var(--sl-color-text, #0f172a);
   color-scheme: light;
   isolation: isolate;
   padding: 1rem;
@@ -72,10 +73,54 @@ main:has(.jse-demo-page) {
   min-height: min(70vh, 48rem);
 }
 
-.demo-island-shell.dark {
-  background: #020617;
-  color: #f1f5f9;
+.demo-island-shell.dark,
+.demo-island-shell[data-theme="dark"] {
+  background: var(--sl-color-bg, #020617);
+  color: var(--sl-color-text, #f1f5f9);
   color-scheme: dark;
+  /* Toolbar / page chrome sit outside `.jse-root`; mirror dark semantic tokens. */
+  --jse-bg: #0f172a;
+  --jse-surface: #1e293b;
+  --jse-surface-muted: #162032;
+  --jse-surface-hover: #334155;
+  --jse-border: #334155;
+  --jse-border-strong: #475569;
+  --jse-text: #f8fafc;
+  --jse-text-muted: #94a3b8;
+  --jse-primary: #60a5fa;
+  --jse-primary-hover: #3b82f6;
+  --jse-primary-fg: #0f172a;
+  --jse-primary-soft: rgba(96, 165, 250, 0.16);
+  --jse-ring: rgba(96, 165, 250, 0.3);
+}
+
+/*
+ * Theme kits only style `.jse-shadcn.dark` / `[data-theme=dark]` on the root itself.
+ * Docs put `.dark` on the island ancestor — mirror kit dark tokens (+ override light
+ * inline `--jse-accent` from shadcn preset so enum pills stay readable).
+ */
+.demo-island-shell.dark .jse-shadcn,
+.demo-island-shell[data-theme="dark"] .jse-shadcn {
+  --jse-shadcn-background: hsl(222.2 84% 4.9%);
+  --jse-shadcn-foreground: hsl(210 40% 98%);
+  --jse-shadcn-muted: hsl(217.2 32.6% 17.5%);
+  --jse-shadcn-muted-foreground: hsl(215 20.2% 65.1%);
+  --jse-shadcn-border: hsl(217.2 32.6% 17.5%);
+  --jse-shadcn-input: hsl(217.2 32.6% 17.5%);
+  --jse-shadcn-ring: hsl(212.7 26.8% 83.9%);
+  --jse-shadcn-primary: hsl(210 40% 98%);
+  --jse-shadcn-primary-foreground: hsl(222.2 47.4% 11.2%);
+  --jse-accent: hsl(210 40% 98%) !important;
+  --jse-border: hsl(217.2 32.6% 17.5%) !important;
+}
+
+.demo-island-shell.dark .jse-nuxtui,
+.demo-island-shell[data-theme="dark"] .jse-nuxtui {
+  --jse-nuxtui-bg: #0f172a;
+  --jse-nuxtui-elevated: #1e293b;
+  --jse-nuxtui-fg: #f8fafc;
+  --jse-nuxtui-muted: #94a3b8;
+  --jse-nuxtui-ring: #334155;
 }
 
 /* Keep playground / editor chrome free of Starlight link & list styling. */
