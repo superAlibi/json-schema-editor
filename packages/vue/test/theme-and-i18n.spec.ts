@@ -41,4 +41,17 @@ describe("Theme overrides & i18n", () => {
     expect(wrapper.text()).toContain("JSON Schema 编辑器");
     expect(wrapper.text()).toContain("添加字段");
   });
+
+  it("resolves locale + messages props on JsonSchemaEditor", () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: { type: "object", properties: {} },
+        locale: "zh",
+        messages: { fieldAddNewButton: "新增属性" },
+      },
+    });
+
+    expect(wrapper.text()).toContain("JSON Schema 编辑器");
+    expect(wrapper.text()).toContain("新增属性");
+  });
 });

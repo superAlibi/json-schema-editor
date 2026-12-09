@@ -40,6 +40,7 @@ pnpm --filter @jse/docs run build:site   # 独立静态构建 → apps/docs/dist
 
 - 数据 JSON Schema 与 UI 定义分离；store 产出的 schema 不得带 `ui:*`。
 - UI 自定义组件走 **renderer registry（tester + rank）**，见 ADR-0001；属性树槽位层级 / `typePanel` 契约见 ADR-0002 与 `docs/specs/renderer-registry.md`。
+- 文案外部控制：`locale` + `messages` / `registerLocale`（core 纯函数），见 ADR-0004 与 `docs/specs/i18n.md`；不做完整 i18n 框架。
 - 新增架构级决策：先写 / 更新 ADR，再改 Spec，再改代码。
 - 不擅自加运行时依赖；主题包保持可选。
 - 可发布包产物为 **bundless ESM-only**（见 ADR-0005）；勿再改回单入口 Vite lib bundle / CJS。
