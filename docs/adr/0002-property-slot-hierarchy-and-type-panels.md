@@ -53,11 +53,47 @@ flowchart TB
     label -.-> deleteButton
   end
 
-  subgraph panel["展开区"]
+  subgraph panel["展开区 · typePanel 按 fieldType 派发"]
     direction TB
-    typePanel["typePanel<br/>按 fieldType 派发"]
-    stringFormat["stringFormat<br/>string 面板内子槽 · 首批"]
-    typePanel -->|默认 StringEditor 组合| stringFormat
+    typePanel["typePanel<br/>isSlot + fieldTypeIs / schemaHasRef"]
+
+    subgraph primitives["标量"]
+      direction LR
+      stringPanel["string<br/>StringEditor"]
+      numberPanel["number<br/>NumberEditor"]
+      integerPanel["integer<br/>NumberEditor"]
+      booleanPanel["boolean<br/>BooleanEditor"]
+    end
+
+    subgraph choice["Choice / 组合子"]
+      direction LR
+      enumPanel["enum<br/>OneOfEditor"]
+      oneOfPanel["oneOf<br/>CombinatorEditor"]
+      anyOfPanel["anyOf<br/>CombinatorEditor"]
+      allOfPanel["allOf<br/>CombinatorEditor"]
+    end
+
+    subgraph structure["结构 / 引用"]
+      direction LR
+      objectPanel["object<br/>ObjectEditor"]
+      arrayPanel["array<br/>ArrayEditor"]
+      refPanel["ref<br/>RefEditor<br/>+ schemaHasRef"]
+    end
+
+    stringFormat["stringFormat<br/>STRING_PANEL_CHILD_SLOTS"]
+
+    typePanel --> stringPanel
+    typePanel --> numberPanel
+    typePanel --> integerPanel
+    typePanel --> booleanPanel
+    typePanel --> enumPanel
+    typePanel --> oneOfPanel
+    typePanel --> anyOfPanel
+    typePanel --> allOfPanel
+    typePanel --> objectPanel
+    typePanel --> arrayPanel
+    typePanel --> refPanel
+    stringPanel -->|默认组合| stringFormat
   end
 
   card --> row
