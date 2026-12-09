@@ -78,4 +78,5 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 ## Spec / follow-on
 
 行为契约见 [`../specs/renderer-registry.md`](../specs/renderer-registry.md)。  
-属性树槽位层级与 `typePanel` 对标准 schema 约束的编辑职责见 [ADR-0002](./0002-property-slot-hierarchy-and-type-panels.md)。
+属性树槽位层级与 `typePanel` 对标准 schema 约束的编辑职责见 [ADR-0002](./0002-property-slot-hierarchy-and-type-panels.md)。  
+框架绑定范围（React 进行中、**不做 Astro**）见 [ADR-0003](./0003-framework-bindings-scope.md)。

@@ -8,7 +8,7 @@ sidebar:
 
 > 源文件仍在仓库 `docs/usage.md`；本页由 sync 生成。
 
-面向 `@jse/vue` 集成方：安装、快速开始、基本编辑、以及 JSON Forms 风格的 renderer 扩展。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。
+面向 `@jse/vue` / `@jse/react` 集成方：安装、快速开始、基本编辑、以及 JSON Forms 风格的 renderer 扩展。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。框架范围见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)（**不做 Astro**）。
 
 > **API 注意：** 扩展点是 `{ renderer, tester }[]`（`defineRendererEntry` + `rankWith` / `isSlot`）。仓库已废弃 RJSF 式 `widgets` / `fields` map 与 `ui:keyWidget` 等命名槽位绑定，请勿再按旧文档使用 `:components` / `:registry`。
 
@@ -21,15 +21,19 @@ sidebar:
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
 | `@jse/vue` | Vue 3 编辑器宿主 | peer：`vue >= 3.4`；再导出常用 `@jse/core` / `@jse/ui-schema` API |
-| `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/vue` 传递依赖即可 |
-| `@jse/ui-schema` | UI 定义 + renderer registry | 经 `@jse/vue` 传递依赖即可；也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"` |
-| `@jse/vue-shadcn` / `@jse/vue-nuxtui` | 可选主题包 | 覆盖 `keyInput` / `titleInput`（rank 2） |
+| `@jse/react` | React 18/19 编辑器宿主（进行中） | peer：`react` / `react-dom` `>= 18`；同一套 registry 槽位 |
+| `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/vue` / `@jse/react` 传递依赖即可 |
+| `@jse/ui-schema` | UI 定义 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"` |
+| `@jse/vue-shadcn` / `@jse/vue-nuxtui` | 可选主题包（Vue） | 覆盖 `keyInput` / `titleInput`（rank 2） |
 
 ```bash
-# 应用侧（workspace 或已发布包）
+# Vue
 pnpm add @jse/vue vue
 
-# 可选主题
+# React
+pnpm add @jse/react react react-dom
+
+# 可选主题（目前仅 Vue）
 pnpm add @jse/vue-shadcn
 # 或
 pnpm add @jse/vue-nuxtui
@@ -38,16 +42,17 @@ pnpm add @jse/vue-nuxtui
 样式入口（按需其一）：
 
 ```ts
-import "@jse/vue/styles.css";   // 完整编辑器样式 + tokens
-import "@jse/vue/tokens.css";   // 仅 --jse-* 变量
-import "@jse/vue/tailwind.css"; // Tailwind v4 @theme 映射
+import "@jse/vue/styles.css";   // 或 @jse/react/styles.css
+import "@jse/vue/tokens.css";   // 或 @jse/react/tokens.css
+import "@jse/vue/tailwind.css"; // 或 @jse/react/tailwind.css
 ```
 
 本仓库本地开发：
 
 ```bash
 pnpm install
-pnpm dev        # apps/playground → http://0.0.0.0:5173
+pnpm dev                                  # Vue playground → :5173
+pnpm --filter @jse/playground-react dev   # React 最小示例 → :5174
 pnpm typecheck && pnpm test && pnpm build
 ```
 
@@ -117,6 +122,44 @@ const schema = ref<JSONSchema>({ type: "object", properties: {} });
   <!-- 只读预览：:read-only="true" -->
 </template>
 ```
+
+### 2.1 React（`@jse/react`）
+
+React 使用 `schema` + `onSchemaChange`（Context 替代 provide/inject；同一套 registry 槽位）。
+
+```tsx
+import { useState } from "react";
+import {
+  JsonSchemaEditor,
+  defineRendererEntry,
+  isSlot,
+  rankWith,
+  type JSONSchema,
+} from "@jse/react";
+import "@jse/react/styles.css";
+
+const [schema, setSchema] = useState<JSONSchema>({
+  type: "object",
+  properties: { username: { type: "string" } },
+  required: ["username"],
+});
+
+const renderers = [
+  defineRendererEntry({
+    name: "myKey",
+    renderer: MyKeyInput,
+    tester: rankWith(5, isSlot("keyInput")),
+  }),
+];
+
+<JsonSchemaEditor
+  schema={schema}
+  renderers={renderers}
+  onSchemaChange={setSchema}
+/>;
+```
+
+最小可运行示例：`apps/playground-react`（`pnpm --filter @jse/playground-react dev`）。
 
 ---
 
