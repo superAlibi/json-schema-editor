@@ -27,9 +27,12 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | `src/pages/index.vue` | `/` → redirects to `/schema` | — |
 | `src/pages/schema.vue` | `/schema` | Default data schema editor (infer / validate) |
 | `src/pages/key-input.vue` | `/key-input` | Custom `keyInput` slot (`DictKeySelect`) |
+| `src/pages/title-input.vue` | `/title-input` | Custom `titleInput` slot (`CatalogTitleInput`) |
+| `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
+| `src/pages/required-toggle.vue` | `/required-toggle` | Custom `requiredToggle` slot (`ChipRequiredToggle`) |
+| `src/pages/delete-button.vue` | `/delete-button` | Custom `deleteButton` slot (`TextDeleteButton`) |
 | `src/pages/property-label.vue` | `/property-label` | Custom `label` parent (suppresses child slots) |
 | `src/pages/enum-panel.vue` | `/enum-panel` | Custom enum `typePanel` (`DictEnumPanel` + batch import) |
-| `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
 | `src/pages/type-panel.vue` | `/type-panel` | Custom `typePanel` (string) + unsupported type hides panel |
 | `src/pages/string-formats.vue` | `/string-formats` | `stringFormats` options + optional `stringFormat` slot |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
@@ -50,9 +53,12 @@ Shared helpers kept intentionally small:
 | Product Choice (labeled oneOf) | `/schema` sample fields `country`, `role` |
 | Combinator oneOf | `/schema` sample field `paymentMethod` |
 | Custom `keyInput` | `/key-input` |
+| Custom `titleInput` | `/title-input` |
+| Custom pill `typeSelector` | `/type-selector` |
+| Custom `requiredToggle` | `/required-toggle` |
+| Custom `deleteButton` | `/delete-button` |
 | Custom `label` (whole property row) | `/property-label` |
 | Custom enum `typePanel` (batch dict) | `/enum-panel` |
-| Custom pill `typeSelector` | `/type-selector` |
 | Custom `typePanel` + unsupported type | `/type-panel` |
 | Live form preview | `/preview` |
 

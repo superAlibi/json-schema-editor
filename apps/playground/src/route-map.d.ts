@@ -38,9 +38,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/key-input': RouteRecordInfo<
-      '/key-input',
-      '/key-input',
+    '/delete-button': RouteRecordInfo<
+      '/delete-button',
+      '/delete-button',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -48,6 +48,13 @@ declare module 'vue-router/auto-routes' {
     '/enum-panel': RouteRecordInfo<
       '/enum-panel',
       '/enum-panel',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/key-input': RouteRecordInfo<
+      '/key-input',
+      '/key-input',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -66,6 +73,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/required-toggle': RouteRecordInfo<
+      '/required-toggle',
+      '/required-toggle',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/schema': RouteRecordInfo<
       '/schema',
       '/schema',
@@ -76,6 +90,13 @@ declare module 'vue-router/auto-routes' {
     '/string-formats': RouteRecordInfo<
       '/string-formats',
       '/string-formats',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/title-input': RouteRecordInfo<
+      '/title-input',
+      '/title-input',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -115,9 +136,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/key-input.vue': {
+    'src/pages/delete-button.vue': {
       routes:
-        | '/key-input'
+        | '/delete-button'
       views:
         | never
       pathParamNames:
@@ -126,6 +147,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/enum-panel.vue': {
       routes:
         | '/enum-panel'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/key-input.vue': {
+      routes:
+        | '/key-input'
       views:
         | never
       pathParamNames:
@@ -147,6 +176,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/required-toggle.vue': {
+      routes:
+        | '/required-toggle'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/schema.vue': {
       routes:
         | '/schema'
@@ -158,6 +195,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/string-formats.vue': {
       routes:
         | '/string-formats'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/title-input.vue': {
+      routes:
+        | '/title-input'
       views:
         | never
       pathParamNames:

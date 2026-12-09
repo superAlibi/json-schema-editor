@@ -262,6 +262,8 @@ const customRenderers = [
 
 组件接收 [`KeyInputContext`](../packages/ui-schema/src/types.ts)：`modelValue`、`onUpdate(newKey)`、`uiOptions`（含 entry `defaultOptions`）、可选 `onUpdateMeta`（写 `schema.title` / `description`）等。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
 
+label 行内子槽的独立 playground 示例（各一页）：`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`。
+
 ### 4.3 自定义 `label`（整块属性行）
 
 ```ts
