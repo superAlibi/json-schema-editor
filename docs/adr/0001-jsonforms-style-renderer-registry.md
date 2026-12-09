@@ -67,6 +67,7 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 - **typePanel（已落地）**：内置编辑器以 `slot: "typePanel"` + `fieldTypeIs(...)` 注册；宿主可用更高 rank 覆盖**任意** type。
 - **未知 / 不支持 type**：无匹配 `typePanel` 时不渲染占位空白；当宿主替换了 `typeSelector` 且当前 type 不在启用选项中时，展开面板不予展示。
 
-## Spec
+## Spec / follow-on
 
-行为契约见 [`../specs/renderer-registry.md`](../specs/renderer-registry.md)。
+行为契约见 [`../specs/renderer-registry.md`](../specs/renderer-registry.md)。  
+属性树槽位层级与 `typePanel` 对标准 schema 约束的编辑职责见 [ADR-0002](./0002-property-slot-hierarchy-and-type-panels.md)。

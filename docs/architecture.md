@@ -101,7 +101,7 @@ JsonSchemaEditor
 
 ## 5. UI 扩展：JSON Forms 风格 renderer registry
 
-自定义控件注册为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md) 与 [Spec](./specs/renderer-registry.md)）。
+自定义控件注册为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md)、[ADR-0002](./adr/0002-property-slot-hierarchy-and-type-panels.md) 与 [Spec](./specs/renderer-registry.md)）。
 
 1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（registry + dispatch）→ `@jse/vue` / 主题包。
 2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, defaultOptions? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `pathEndsWith` 等组合子。

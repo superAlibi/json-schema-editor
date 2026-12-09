@@ -1,7 +1,7 @@
 # Spec: Renderer Registry
 
 Status: Active  
-Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md)
+Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md), [ADR-0002](../adr/0002-property-slot-hierarchy-and-type-panels.md)
 
 ## Goal
 

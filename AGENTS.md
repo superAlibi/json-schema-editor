@@ -31,6 +31,6 @@ pnpm --filter @jse/playground dev
 ## 硬约束
 
 - 数据 JSON Schema 与 UI 定义分离；store 产出的 schema 不得带 `ui:*`。
-- UI 自定义组件走 **renderer registry（tester + rank）**，见 ADR-0001 与对应 spec。
+- UI 自定义组件走 **renderer registry（tester + rank）**，见 ADR-0001；属性树槽位层级 / `typePanel` 契约见 ADR-0002 与 `docs/specs/renderer-registry.md`。
 - 新增架构级决策：先写 / 更新 ADR，再改 Spec，再改代码。
 - 不擅自加运行时依赖；主题包保持可选。
