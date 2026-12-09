@@ -38,6 +38,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/array-panel': RouteRecordInfo<
+      '/array-panel',
+      '/array-panel',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/delete-button': RouteRecordInfo<
       '/delete-button',
       '/delete-button',
@@ -138,6 +145,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index.vue': {
       routes:
         | '/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/array-panel.vue': {
+      routes:
+        | '/array-panel'
       views:
         | never
       pathParamNames:

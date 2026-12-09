@@ -82,7 +82,7 @@ JsonSchemaEditor
 | --- | --- | --- |
 | **参数与状态** | 自定义组件 / 宿主**自管** | Form UI Schema / 表单控件映射产品 |
 | **框架职责** | 渲染时 **provide / inject** 下发上下文 | — |
-| **playground** | `/schema`、`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`、`/property-label`、`/enum-panel`、`/type-panel`、`/preview` 等 | — |
+| **playground** | `/schema`、`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`、`/property-label`、`/enum-panel`、`/type-panel`、`/object-panel`、`/array-panel`、`/preview` 等 | — |
 
 见 [`usage.md` §4.6](./usage.md)。
 
