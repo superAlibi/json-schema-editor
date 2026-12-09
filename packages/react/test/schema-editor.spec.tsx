@@ -1,0 +1,237 @@
+import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  JsonSchemaEditor,
+  JsonSchemaPreview,
+  SchemaVisualEditor,
+} from "../src/index.ts";
+
+function ControlledEditor({
+  initial,
+  showJsonEditor,
+}: {
+  initial: JSONSchema;
+  showJsonEditor?: boolean;
+}) {
+  const [schema, setSchema] = useState(initial);
+  return (
+    <JsonSchemaEditor
+      schema={schema}
+      showJsonEditor={showJsonEditor}
+      onSchemaChange={setSchema}
+    />
+  );
+}
+
+function ControlledVisual({ initial }: { initial: JSONSchema }) {
+  const [schema, setSchema] = useState(initial);
+  return <SchemaVisualEditor schema={schema} onSchemaChange={setSchema} />;
+}
+
+describe("JsonSchemaEditor & SchemaVisualEditor", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("exports JsonSchemaPreview as a standalone package component", async () => {
+    const { container, unmount } = render(
+      <JsonSchemaPreview
+        schema={{ type: "object", properties: { a: { type: "string" } } }}
+        readOnly
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector(".jse-json-panel")).toBeTruthy();
+      expect(container.querySelector(".cm-editor")).toBeTruthy();
+      expect(container.querySelector(".cm-lineNumbers")).toBeTruthy();
+    });
+    unmount();
+  });
+
+  it("renders existing properties and emits onSchemaChange when toggling required or deleting", async () => {
+    const initial: ObjectJSONSchema = {
+      type: "object",
+      properties: {
+        username: { type: "string", description: "Login name" },
+        age: { type: "integer" },
+      },
+      required: ["username"],
+    };
+
+    let latest: ObjectJSONSchema | undefined;
+    const Harness = () => {
+      const [schema, setSchema] = useState<JSONSchema>(initial);
+      return (
+        <JsonSchemaEditor
+          schema={schema}
+          onSchemaChange={(next) => {
+            latest = next as ObjectJSONSchema;
+            setSchema(next);
+          }}
+        />
+      );
+    };
+
+    const { container, unmount } = render(<Harness />);
+
+    expect(container.querySelector('[data-jse-property="username"]')).toBeTruthy();
+    expect(container.querySelector('[data-jse-property="age"]')).toBeTruthy();
+
+    const ageCard = container.querySelector('[data-jse-property="age"]')!;
+    fireEvent.click(ageCard.querySelector("[data-jse-required-toggle]")!);
+
+    await waitFor(() => {
+      expect(latest?.required).toEqual(["username", "age"]);
+    });
+
+    fireEvent.click(
+      container.querySelector('[data-jse-property="age"] [data-jse-delete-property]')!,
+    );
+
+    await waitFor(() => {
+      expect(latest?.properties?.age).toBeUndefined();
+      expect(latest?.required).toEqual(["username"]);
+    });
+    unmount();
+  });
+
+  it("supports adding a field via AddFieldButton dialog with default fallback", async () => {
+    let latest: ObjectJSONSchema | undefined;
+    const Harness = () => {
+      const [schema, setSchema] = useState<JSONSchema>({ type: "object", properties: {} });
+      return (
+        <JsonSchemaEditor
+          schema={schema}
+          onSchemaChange={(next) => {
+            latest = next as ObjectJSONSchema;
+            setSchema(next);
+          }}
+        />
+      );
+    };
+
+    const { unmount } = render(<Harness />);
+
+    fireEvent.click(document.querySelector("[data-jse-add-field-trigger]")!);
+
+    await waitFor(() => {
+      expect(
+        document.body.querySelector<HTMLInputElement>('[data-jse-role="default-key-input"]'),
+      ).toBeTruthy();
+    });
+
+    const keyInput = document.body.querySelector<HTMLInputElement>(
+      '[data-jse-role="default-key-input"]',
+    )!;
+    fireEvent.change(keyInput, { target: { value: "email" } });
+
+    fireEvent.click(document.body.querySelector("[data-jse-add-field-confirm]")!);
+
+    await waitFor(() => {
+      expect(latest?.properties?.email).toEqual({ type: "string" });
+    });
+    unmount();
+  });
+
+  it("syncs edits from the built-in JSON source panel back to the visual editor", async () => {
+    const { container, unmount } = render(
+      <ControlledEditor
+        initial={{ type: "object", properties: {} }}
+        showJsonEditor
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector("[data-jse-json-textarea] .cm-editor")).toBeTruthy();
+    });
+
+    const host = container.querySelector("[data-jse-json-textarea]") as HTMLElement;
+    const editorEl = host.querySelector(".cm-editor");
+    expect(editorEl).toBeTruthy();
+    const { EditorView } = await import("../src/components/editor/jsonSourceEditor.ts");
+    const view = EditorView.findFromDOM(editorEl as HTMLElement);
+    expect(view).toBeTruthy();
+
+    const nextSchema: JSONSchema = {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+      },
+      required: ["title"],
+    };
+
+    view!.dispatch({
+      changes: {
+        from: 0,
+        to: view!.state.doc.length,
+        insert: JSON.stringify(nextSchema, null, 2),
+      },
+    });
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-jse-property="title"]')).toBeTruthy();
+    });
+    unmount();
+  });
+
+  it("allows SchemaVisualEditor to work standalone with schema and onSchemaChange", async () => {
+    let latest: ObjectJSONSchema | undefined;
+    const Harness = () => {
+      const [schema, setSchema] = useState<JSONSchema>({
+        type: "object",
+        properties: {
+          active: { type: "boolean" },
+        },
+      });
+      return (
+        <SchemaVisualEditor
+          schema={schema}
+          onSchemaChange={(next) => {
+            latest = next as ObjectJSONSchema;
+            setSchema(next);
+          }}
+        />
+      );
+    };
+
+    const { container, unmount } = render(<Harness />);
+
+    expect(container.querySelector('[data-jse-property="active"]')).toBeTruthy();
+    fireEvent.click(
+      container.querySelector('[data-jse-property="active"] [data-jse-required-toggle]')!,
+    );
+
+    await waitFor(() => {
+      expect(latest?.required).toEqual(["active"]);
+    });
+    unmount();
+  });
+
+  it("shows the empty-fields toolbar hint only when the schema has no properties", async () => {
+    const empty = render(
+      <ControlledVisual initial={{ type: "object", properties: {} }} />,
+    );
+    expect(empty.container.querySelector(".jse-toolbar .jse-muted")).toBeTruthy();
+    expect(empty.container.querySelector(".jse-empty")).toBeTruthy();
+    empty.unmount();
+
+    const populated = render(
+      <ControlledVisual
+        initial={{
+          type: "object",
+          properties: {
+            prefix: { type: "string" },
+            catalogGroup: { type: "string" },
+          },
+        }}
+      />,
+    );
+    expect(populated.container.querySelector(".jse-toolbar .jse-muted")).toBeFalsy();
+    expect(populated.container.querySelector(".jse-empty")).toBeFalsy();
+    expect(populated.container.querySelector('[data-jse-property="prefix"]')).toBeTruthy();
+    populated.unmount();
+  });
+});
