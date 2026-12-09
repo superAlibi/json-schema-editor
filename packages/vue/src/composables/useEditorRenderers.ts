@@ -1,4 +1,4 @@
-import type { EditorFieldType, JSONSchema } from "@jse/core";
+import type { EditorFieldType, JSONSchema, StringFormatsConfig } from "@jse/core";
 import {
   dispatchRenderer,
   type EditorRenderContext,
@@ -26,6 +26,11 @@ export interface ResolvedEditorRenderers {
   disabledFieldTypes: readonly EditorFieldType[];
   /** Explicit prop; `undefined` means auto (hide when key renderer ≠ default). */
   hidePropertyMeta?: boolean;
+  /**
+   * Custom string `format` picker values.
+   * `string` appends one; `string[]` replaces the built-in list.
+   */
+  stringFormats?: StringFormatsConfig;
 }
 
 export interface ProvideEditorRenderersOptions {
@@ -34,6 +39,7 @@ export interface ProvideEditorRenderersOptions {
   enableEnumType?: MaybeRefOrGetter<boolean>;
   disabledFieldTypes?: MaybeRefOrGetter<readonly EditorFieldType[] | undefined>;
   hidePropertyMeta?: MaybeRefOrGetter<boolean | undefined>;
+  stringFormats?: MaybeRefOrGetter<StringFormatsConfig | undefined>;
   /** Lowest-rank built-in entries (defaults). */
   defaultRenderers?: MaybeRefOrGetter<EditorRendererEntry<Component>[] | undefined>;
 }
@@ -87,6 +93,10 @@ export function provideEditorRenderers(
         options.hidePropertyMeta !== undefined
           ? toValue(options.hidePropertyMeta)
           : parentVal?.hidePropertyMeta,
+      stringFormats:
+        options.stringFormats !== undefined
+          ? toValue(options.stringFormats)
+          : parentVal?.stringFormats,
     };
   });
 
@@ -99,6 +109,7 @@ const emptyRegistry = computed<ResolvedEditorRenderers>(() => ({
   enableEnumType: true,
   disabledFieldTypes: [],
   hidePropertyMeta: undefined,
+  stringFormats: undefined,
 }));
 
 export function useEditorRenderers(): ComputedRef<ResolvedEditorRenderers> {

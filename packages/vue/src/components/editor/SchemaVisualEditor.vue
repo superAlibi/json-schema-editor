@@ -4,6 +4,7 @@ import {
   type EditorFieldType,
   isObjectSchema,
   type JSONSchema,
+  type StringFormatsConfig,
 } from "@jse/core";
 import {
   type EditorRendererEntry,
@@ -38,6 +39,8 @@ const props = withDefaults(
     enableEnumType?: boolean;
     disabledFieldTypes?: EditorFieldType[];
     hidePropertyMeta?: boolean;
+    /** See `JsonSchemaEditor` — string appends; array replaces built-ins. */
+    stringFormats?: StringFormatsConfig;
   }>(),
   {
     schema: undefined,
@@ -45,6 +48,7 @@ const props = withDefaults(
     enableEnumType: undefined,
     disabledFieldTypes: undefined,
     hidePropertyMeta: undefined,
+    stringFormats: undefined,
   },
 );
 
@@ -68,7 +72,8 @@ const shouldProvideRenderers = computed(
     props.themePreset?.renderers !== undefined ||
     props.enableEnumType !== undefined ||
     props.disabledFieldTypes !== undefined ||
-    props.hidePropertyMeta !== undefined,
+    props.hidePropertyMeta !== undefined ||
+    props.stringFormats !== undefined,
 );
 
 if (shouldProvideRenderers.value) {
@@ -82,6 +87,7 @@ if (shouldProvideRenderers.value) {
       props.disabledFieldTypes !== undefined ? () => props.disabledFieldTypes : undefined,
     hidePropertyMeta:
       props.hidePropertyMeta !== undefined ? () => props.hidePropertyMeta : undefined,
+    stringFormats: props.stringFormats !== undefined ? () => props.stringFormats : undefined,
   });
 }
 

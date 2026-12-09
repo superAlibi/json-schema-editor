@@ -1,6 +1,7 @@
 import "./styles/editor.css";
 
 export type {
+  BuiltinStringFormat,
   EditorFieldType,
   JSONSchema,
   NewField,
@@ -8,18 +9,21 @@ export type {
   OneOfValueType,
   SchemaType,
   SchemaValidator,
+  StringFormatsConfig,
   Translation,
   ValidationError,
   ValidationResult,
   ValidationTreeNode,
 } from "@jse/core";
 export {
+  BUILTIN_STRING_FORMATS,
   buildValidationTree,
   createAjvValidator,
   createSchemaFromJson,
   createSchemaStore,
   en,
   inferSchema,
+  resolveStringFormats,
   validateJson,
   zh,
 } from "@jse/core";
