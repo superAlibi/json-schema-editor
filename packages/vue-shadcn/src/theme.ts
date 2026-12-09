@@ -28,6 +28,10 @@ export function createShadcnRenderers() {
 /**
  * Theme preset for `<JsonSchemaEditor :theme-preset="shadcnEditorTheme" />`.
  * Pair with `@jse/vue-shadcn/styles.css` and wrap the editor in `.jse-shadcn`.
+ *
+ * Color tokens (`--jse-border` / `--jse-accent` / kit vars) live in CSS so
+ * `.dark` / `[data-theme=dark]` (including ancestor) can adapt — do not bake
+ * light-only colors into inline `tokens` (inline style wins over dark CSS).
  */
 export function createShadcnEditorTheme(
   overrides?: Partial<EditorThemePreset<Component>>,
@@ -35,9 +39,6 @@ export function createShadcnEditorTheme(
   return {
     name: "shadcn",
     tokens: {
-      "--jse-radius": "0.5rem",
-      "--jse-border": "hsl(214.3 31.8% 91.4%)",
-      "--jse-accent": "hsl(222.2 47.4% 11.2%)",
       ...(overrides?.tokens ?? {}),
     },
     classes: {
