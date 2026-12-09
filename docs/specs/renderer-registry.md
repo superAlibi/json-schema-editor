@@ -12,15 +12,14 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | In scope | Out of scope |
 | --- | --- |
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
-| Slots: `keyInput` \| `titleInput` \| `typeSelector` \| `typePanel` \| `oneOfInput` | Path-level `editorUiSchema` / `ui:*` directives |
+| Slots: `keyInput` \| `titleInput` \| `typeSelector` \| `typePanel` | Path-level `editorUiSchema` / `ui:*` directives; nested sub-slots such as former `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
 - **Renderer**: framework component that edits one editor concern.
-- **Slot**: concern kind — `keyInput` | `titleInput` | `typeSelector` | `typePanel` | `oneOfInput`.
-- **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …).
-- **oneOfInput**: nested Choice option-list editor inside the enum / `OneOfEditor` panel — **not** the type-panel entry point.
+- **Slot**: concern kind — `keyInput` | `titleInput` | `typeSelector` | `typePanel`.
+- **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …). Choice / dictionary UIs are customized by replacing the enum `typePanel`, not a nested option-list slot.
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
 - **Entry**: `{ name, renderer, tester, defaultOptions?, title?, description? }`.
 
@@ -41,7 +40,7 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
    - `schema: JSONSchema`
    - optional `fieldType`, `mode`
 6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
-7. The library SHOULD export slot context types: `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `TypePanelContext`, `OneOfInputContext`.
+7. The library SHOULD export slot context types: `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `TypePanelContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control composed inside the default enum panel — it is NOT a registry slot.)
 
 ### Selection
 
@@ -53,10 +52,10 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 ### typePanel & unsupported types
 
 12. Default type editors (`StringEditor`, `OneOfEditor`, `CombinatorEditor`, …) MUST register as `slot: "typePanel"` entries (typically rank `1`) matched with `fieldTypeIs(...)` (or equivalent testers).
-13. Hosts MUST be able to replace the expansion panel for **any** `EditorFieldType` by registering a higher-rank `typePanel` entry — not only `oneOf` / Choice.
+13. Hosts MUST be able to replace the expansion panel for **any** `EditorFieldType` by registering a higher-rank `typePanel` entry — including Choice (`enum`) and combinators.
 14. When no `typePanel` entry matches the current context, the Vue host MUST NOT render a blank / placeholder panel (including the former italic `"null"` fallback).
 15. When the active `typeSelector` entry is a host override (name ≠ built-in default) **and** the current `fieldType` is not in the enabled selector options (`listEditorFieldTypes` / `disabledFieldTypes` / `enableEnumType`), the Vue host MUST NOT show that property's type expansion panel.
-16. `oneOfInput` MUST remain the nested Choice option-list slot; it MUST NOT be the only documented way to customize an expansion panel.
+16. The system MUST NOT expose a nested `oneOfInput` (or similar) registry slot. Choice option-list customization goes through a full enum `typePanel`.
 
 ### Testers
 
@@ -78,14 +77,15 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 21. The system MUST NOT support legacy RJSF-style `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`, nor `:components` / named widget-map registries as the extension API.
 22. The system MUST NOT ship `UiSchemaEditor` / entry `propsSchema` meta-edit APIs in this repository.
 23. The system MUST NOT use the legacy slot name `field` for type expansion panels; the slot name is `typePanel`.
+24. The system MUST NOT expose `oneOfInput` as an `EditorSlot`.
 
 ### Vue host
 
-24. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
-25. Default key/title/oneOf/type/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
-26. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
-27. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
-28. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.
+25. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
+26. Default key/title/typeSelector/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
+27. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
+28. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
+29. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.
 
 ## Scenarios
 
@@ -113,6 +113,12 @@ Then the app renderer wins (later at equal rank).
 Given `rankWith(5, isSlot("typePanel"), fieldTypeIs("string"))`  
 When expanding a string property  
 Then the custom panel is selected instead of `StringEditor`.
+
+### Custom enum typePanel (Choice / dictionary)
+
+Given `rankWith(5, isSlot("typePanel"), fieldTypeIs("enum"))`  
+When expanding a Choice property  
+Then the custom panel replaces the whole default enum panel (including option list). There is no nested `oneOfInput` dispatch.
 
 ### Custom typeSelector + unsupported type → no panel
 

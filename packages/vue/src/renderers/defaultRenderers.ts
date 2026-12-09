@@ -17,7 +17,6 @@ import RefEditor from "../components/editor/types/RefEditor.vue";
 import StringEditor from "../components/editor/types/StringEditor.vue";
 import TypeDropdown from "../components/editor/TypeDropdown.vue";
 import DefaultKeyInput from "../components/fallbacks/DefaultKeyInput.vue";
-import DefaultOneOfInput from "../components/fallbacks/DefaultOneOfInput.vue";
 import DefaultTitleInput from "../components/fallbacks/DefaultTitleInput.vue";
 
 /** Built-in low-rank renderers; custom / theme entries should use rank >= 2. */
@@ -32,11 +31,6 @@ export function createDefaultEditorRenderers(): EditorRendererEntry<Component>[]
       name: "defaultTitleInput",
       renderer: markRaw(DefaultTitleInput),
       tester: rankWith(1, isSlot("titleInput")),
-    }),
-    defineRendererEntry({
-      name: "defaultOneOfInput",
-      renderer: markRaw(DefaultOneOfInput),
-      tester: rankWith(1, isSlot("oneOfInput")),
     }),
     defineRendererEntry({
       name: "defaultTypeSelector",

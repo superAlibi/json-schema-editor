@@ -43,7 +43,10 @@ export interface TitleInputContext {
   onCancel?: () => void;
 }
 
-/** Framework-agnostic context passed to oneOf choice / dictionary importer renderers. */
+/**
+ * Props shape for the built-in Choice option-list control (`DefaultOneOfInput`)
+ * and host-built enum `typePanel`s that reuse it. Not a registry slot.
+ */
 export interface OneOfInputContext {
   options: OneOfOption[];
   valueType: OneOfValueType;
@@ -99,13 +102,14 @@ export interface EditorThemeClasses {
  *
  * - `keyInput` / `titleInput` — property identity row
  * - `typeSelector` — property type picker
- * - `typePanel` — expanded body for a given `fieldType` (any type, not only oneOf)
- * - `oneOfInput` — nested Choice option list inside the enum/`OneOfEditor` panel
+ * - `typePanel` — expanded body for a given `fieldType` (any type, including enum/Choice)
+ *
+ * Finer nested slots (e.g. former `oneOfInput`) are intentionally omitted: customize
+ * Choice via a full `typePanel` with `fieldTypeIs("enum")` instead.
  */
 export type EditorSlot =
   | "keyInput"
   | "titleInput"
-  | "oneOfInput"
   | "typeSelector"
   | "typePanel";
 

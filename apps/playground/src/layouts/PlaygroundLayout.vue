@@ -97,11 +97,11 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabKeyInput }}
         </RouterLink>
         <RouterLink
-          to="/one-of-input"
-          :aria-current="route.path === '/one-of-input' ? 'page' : undefined"
-          :class="navLinkClass(route.path === '/one-of-input')"
+          to="/enum-panel"
+          :aria-current="route.path === '/enum-panel' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/enum-panel')"
         >
-          {{ shell.tabOneOfInput }}
+          {{ shell.tabEnumPanel }}
         </RouterLink>
         <RouterLink
           to="/type-selector"

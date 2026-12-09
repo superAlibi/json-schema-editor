@@ -66,31 +66,6 @@ const CustomTitlePicker = defineComponent({
   },
 });
 
-const CustomBatchOneOfImporter = defineComponent({
-  name: "CustomBatchOneOfImporter",
-  props: ["options", "valueType", "path", "schema", "readOnly", "onUpdate"],
-  setup(props) {
-    return () =>
-      h("div", { "data-custom-oneof-importer": props.valueType }, [
-        h(
-          "button",
-          {
-            type: "button",
-            "data-batch-import-25": "true",
-            onClick: () => {
-              const items = Array.from({ length: 25 }, (_, i) => ({
-                const: `CODE_${i + 1}`,
-                title: `Code ${i + 1}`,
-              }));
-              props.onUpdate(items);
-            },
-          },
-          "Import 25 items",
-        ),
-      ]);
-  },
-});
-
 describe("Renderer registry extension points", () => {
   it("uses default renderers for key/title/oneOf and edits description in expanded body", async () => {
     const wrapper = mount(JsonSchemaEditor, {
@@ -182,7 +157,36 @@ describe("Renderer registry extension points", () => {
     wrapper.unmount();
   });
 
-  it("imports 25 oneOf options via custom oneOf renderer", async () => {
+  it("imports 25 oneOf options via custom enum typePanel", async () => {
+    const CustomEnumPanel = defineComponent({
+      name: "CustomEnumPanel",
+      props: ["schema", "path", "readOnly", "uiOptions"],
+      emits: ["change"],
+      setup(props, { emit }) {
+        return () =>
+          h("div", { "data-custom-enum-panel": "true" }, [
+            h(
+              "button",
+              {
+                type: "button",
+                "data-batch-import-25": "true",
+                onClick: () => {
+                  const items = Array.from({ length: 25 }, (_, i) => ({
+                    const: `CODE_${i + 1}`,
+                    title: `Code ${i + 1}`,
+                  }));
+                  emit("change", {
+                    type: "string",
+                    oneOf: items,
+                  });
+                },
+              },
+              "Import 25 items",
+            ),
+          ]);
+      },
+    });
+
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -193,9 +197,9 @@ describe("Renderer registry extension points", () => {
         },
         renderers: [
           defineRendererEntry({
-            name: "batchOneOf",
-            renderer: CustomBatchOneOfImporter,
-            tester: rankWith(5, isSlot("oneOfInput")),
+            name: "batchEnumPanel",
+            renderer: CustomEnumPanel,
+            tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("enum")),
           }),
         ],
       },
@@ -203,6 +207,7 @@ describe("Renderer registry extension points", () => {
 
     await wrapper.find('[data-jse-property="country"] [data-jse-expand-toggle]').trigger("click");
     await nextTick();
+    expect(wrapper.find("[data-custom-enum-panel]").exists()).toBe(true);
     await wrapper.find("[data-batch-import-25]").trigger("click");
     await nextTick();
 
@@ -210,25 +215,13 @@ describe("Renderer registry extension points", () => {
     expect((latest.properties?.country as ObjectJSONSchema).oneOf).toHaveLength(25);
   });
 
-  it("slot-scoped oneOf importer does not replace typeSelector or show undefined chips", async () => {
-    const DictOneOfViaSlot = defineComponent({
-      name: "DictOneOfViaSlot",
-      props: ["options", "valueType", "path", "schema", "readOnly", "uiOptions", "onUpdate"],
+  it("enum typePanel does not replace typeSelector", async () => {
+    const DictEnumViaPanel = defineComponent({
+      name: "DictEnumViaPanel",
+      props: ["schema", "path", "readOnly", "uiOptions"],
       setup(props) {
         return () =>
-          h("div", { "data-dict-oneof-via-slot": String(props.uiOptions?.preset ?? "") }, [
-            ...(Array.isArray(props.options)
-              ? props.options.map((opt: { const?: unknown; title?: string }, index: number) =>
-                  h(
-                    "span",
-                    { "data-oneof-chip": String(index) },
-                    typeof opt === "object" && opt && "title" in opt
-                      ? String(opt.title)
-                      : `bad:${String(opt)}`,
-                  ),
-                )
-              : []),
-          ]);
+          h("div", { "data-dict-enum-via-panel": String(props.uiOptions?.preset ?? "") }, "enum panel");
       },
     });
 
@@ -248,9 +241,9 @@ describe("Renderer registry extension points", () => {
         },
         renderers: [
           defineRendererEntry({
-            name: "dictOneOf",
-            renderer: DictOneOfViaSlot,
-            tester: rankWith(5, isSlot("oneOfInput")),
+            name: "dictEnumPanel",
+            renderer: DictEnumViaPanel,
+            tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("enum")),
             defaultOptions: { preset: "countries" },
           }),
         ],
@@ -258,18 +251,14 @@ describe("Renderer registry extension points", () => {
     });
 
     const card = wrapper.find('[data-jse-property="country"]');
-    // typeSelector stays the default dropdown (not replaced by dictOneOf)
     expect(card.find("[data-jse-type-trigger]").exists()).toBe(true);
-    expect(card.find("[data-dict-oneof-via-slot]").exists()).toBe(false);
+    expect(card.find("[data-dict-enum-via-panel]").exists()).toBe(false);
 
     await card.find("[data-jse-expand-toggle]").trigger("click");
     await nextTick();
 
-    expect(card.find('[data-dict-oneof-via-slot="countries"]').exists()).toBe(true);
-    expect(card.text()).toContain("China");
-    expect(card.text()).toContain("United States");
-    expect(card.text()).not.toMatch(/bad:/);
-    expect(card.text()).not.toMatch(/undefined/);
+    expect(card.find('[data-dict-enum-via-panel="countries"]').exists()).toBe(true);
+    expect(card.find('[data-jse-role="default-oneof-input"]').exists()).toBe(false);
   });
 
   it("custom title renderer updates schema.title", async () => {

@@ -82,7 +82,7 @@ JsonSchemaEditor
 | --- | --- | --- |
 | **参数与状态** | 自定义组件 / 宿主**自管** | Form UI Schema / 表单控件映射产品 |
 | **框架职责** | 渲染时 **provide / inject** 下发上下文 | — |
-| **playground** | `/schema`、`/key-input`、`/one-of-input`、`/type-selector`、`/type-panel`、`/preview` 第三方集成示例 | — |
+| **playground** | `/schema`、`/key-input`、`/enum-panel`、`/type-selector`、`/type-panel`、`/preview` 第三方集成示例 | — |
 
 见 [`usage.md` §4.6](./usage.md)。
 
@@ -95,7 +95,7 @@ JsonSchemaEditor
 1. `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest（Form UI 元编辑闭环）——**已删**。
 2. 路径级 `EditorUiSchema` / `ui:renderer` / `ui:options`（宿主经 `:editor-ui-schema` 传入）——**已删**；组件不再暴露该属性。
 
-本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry（插槽 + tester + rank）与自定义 `keyInput` / `titleInput` / `typeSelector` / `typePanel` / `oneOfInput` 插槽。
+本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry（插槽 + tester + rank）与自定义 `keyInput` / `titleInput` / `typeSelector` / `typePanel` 插槽（无嵌套细槽）。
 
 ---
 
@@ -120,7 +120,7 @@ JsonSchemaEditor
 ## 6. 保留的关键 Vue / Store 不变量
 
 1. **注入组件自动 `markRaw()`**：经 `:renderers`、`:theme-preset` 提供的组件在 `provideEditorRenderers()` 内自动 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。
-2. **原子批量 Choice 更新**：`DefaultOneOfInput` 与自定义 `oneOfInput` renderer 都以完整带标签选项数组调用 `onUpdate(newOptions)`，执行 **单次** `store.updateProperty(...)` 提交。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
+2. **原子批量 Choice 更新**：默认 enum 面板内的 `DefaultOneOfInput`，以及宿主自定义的 enum `typePanel`，都应一次性提交完整带标签选项数组（单次 `store.updateProperty` / `@change`）。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
 3. **双模式 + Integer + `$ref`**：`EditorFieldType` 含 `enum` / 组合子 / `ref` 等。UI `enum` 是产品 Choice（带标签的 `oneOf`）；组合子共用 `CombinatorEditor`。用 `enableEnumType` 门控 Choice；`:disabled-field-types` 可 opt-out 任意类型。
 4. **属性行 key + title**：内联重命名与 `schema.title` 编辑，经 `isSlot("keyInput")` / `isSlot("titleInput")` tester 路由到对应 renderer。
 5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖原语；右侧 JSON 源码面板用 **CodeMirror 6**（黑底 + JSON 高亮 + 行号），不引入 Monaco。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 通过更高 rank 的 theme `renderers` 覆盖 key/title。

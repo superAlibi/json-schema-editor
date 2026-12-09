@@ -45,9 +45,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/one-of-input': RouteRecordInfo<
-      '/one-of-input',
-      '/one-of-input',
+    '/enum-panel': RouteRecordInfo<
+      '/enum-panel',
+      '/enum-panel',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -69,6 +69,13 @@ declare module 'vue-router/auto-routes' {
     '/string-formats': RouteRecordInfo<
       '/string-formats',
       '/string-formats',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/type-panel': RouteRecordInfo<
+      '/type-panel',
+      '/type-panel',
       Record<never, never>,
       Record<never, never>,
       | never

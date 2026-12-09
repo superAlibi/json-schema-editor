@@ -13,7 +13,7 @@ import {
 } from "@jse/core";
 import { computed, useId } from "vue";
 import { useTranslation } from "../../../composables/useTranslation.ts";
-import OneOfInputField from "../../fallbacks/OneOfInputField.vue";
+import DefaultOneOfInput from "../../fallbacks/DefaultOneOfInput.vue";
 import JseSelect from "../../primitives/JseSelect.vue";
 
 const props = withDefaults(
@@ -90,7 +90,7 @@ const handleBatchOneOfUpdate = (newOptions: OneOfOption[] | undefined) => {
 
     <div v-if="!readOnly || oneOfOptions.length > 0" class="jse-field">
       <span class="jse-label">{{ t.oneOfAllowedValuesLabel }}</span>
-      <OneOfInputField
+      <DefaultOneOfInput
         :options="oneOfOptions"
         :value-type="valueType"
         :path="path"
