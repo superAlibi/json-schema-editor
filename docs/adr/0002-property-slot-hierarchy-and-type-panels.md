@@ -85,6 +85,31 @@ typePanel             ← 与 label 同级：按 fieldType 展开的面板
 
 与 ADR-0001 同一扩展模型；本 ADR 固定**槽位树形状**、**typePanel 对标准 schema 约束的编辑职责**，以及 **typePanel 内控件子槽**的组合方式。
 
+### 5. 挂到指定槽的推荐写法（当前 API）
+
+核心已够用：**不**另做 `defineLabelRender` / `defineSlotRenderer` 糖衣。宿主继续：
+
+```ts
+defineRendererEntry({
+  name: "…",
+  renderer,
+  tester: rankWith(5, isSlot("<slot>"), /* 可选 */ fieldTypeIs("string")),
+});
+```
+
+| 槽 | 推荐 `tester` |
+| --- | --- |
+| `label` | `rankWith(5, isSlot("label"))` |
+| `keyInput` | `rankWith(5, isSlot("keyInput"))` |
+| `titleInput` | `rankWith(5, isSlot("titleInput"))` |
+| `typeSelector` | `rankWith(5, isSlot("typeSelector"))` |
+| `requiredToggle` | `rankWith(5, isSlot("requiredToggle"))` |
+| `deleteButton` | `rankWith(5, isSlot("deleteButton"))` |
+| `typePanel`（按 type） | `rankWith(5, isSlot("typePanel"), fieldTypeIs("<type>"))` |
+| `stringFormat` | `rankWith(5, isSlot("stringFormat"))` |
+
+路径细分仍用 `pathEndsWith` / `and` 等既有 tester（见 Spec）。完整对照与示例见 [`usage.md` §4](../usage.md)。
+
 ## Options considered
 
 - **A. 仅子槽、无 `label` 父槽** — 无法整块替换属性行。**否决**。
@@ -95,9 +120,21 @@ typePanel             ← 与 label 同级：按 fieldType 展开的面板
 
 ## Consequences
 
-- 文档与 playground 以槽位树为准：`/property-label`、`/type-panel`、`/enum-panel`、`/string-formats`（选项配置 + 可叠加 `stringFormat` renderer）。
+- 文档与 playground 以槽位树为准：label 子槽各页 `/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`；以及 `/property-label`、`/type-panel`、`/enum-panel`、`/string-formats`。
 - 只换 format 控件：注册 `stringFormat`；只换 Choice 整面板：注册 enum `typePanel`。
 - Spec [`renderer-registry.md`](../specs/renderer-registry.md) 承载可测试需求。
+
+## Future Work
+
+**现在不实现。** 若日后集成样板重复过多，可考虑薄封装（仍建立在同一 registry 上，不另开扩展模型）：
+
+| 候选 helper | 意图 |
+| --- | --- |
+| `defineSlotRenderer(slot, entry)` | 自动附带 `isSlot(slot)`（或与已有 tester `and`） |
+| `defineLabelRender(entry)` | `defineSlotRenderer("label", …)` 的别名 |
+| `defineTypePanel(fieldType, entry)` | 自动 `isSlot("typePanel")` + `fieldTypeIs(fieldType)` |
+
+落地前须：不削弱 tester 可组合性；文档与 Spec 同步；可被现有 `defineRendererEntry` 表达所替代则宁可不动。
 
 ## Related
 

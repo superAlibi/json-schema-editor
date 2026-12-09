@@ -75,6 +75,21 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
     - `always()`
 18. Predicates returning false MUST make `rankWith` return `NOT_APPLICABLE`.
 19. The library MUST NOT export path-UI helpers that only served `ui:options` / `ui:renderer` matching (`optionIs`, `uiRendererIs`, `resolveUiSchemaAtPath`, compile/decompile path UI entries).
+19a. Targeting a slot MUST be expressible with `rankWith` + `isSlot` (and `fieldTypeIs` for `typePanel`) alone. The library MUST NOT require sugar helpers such as `defineSlotRenderer` / `defineLabelRender` for correct placement. (Those helpers MAY appear later as optional Future Work; see ADR-0002.)
+
+Recommended registration patterns (normative examples of how hosts SHOULD match):
+
+| Slot / concern | Tester |
+| --- | --- |
+| `label` | `rankWith(N, isSlot("label"))` |
+| `keyInput` | `rankWith(N, isSlot("keyInput"))` |
+| `titleInput` | `rankWith(N, isSlot("titleInput"))` |
+| `typeSelector` | `rankWith(N, isSlot("typeSelector"))` |
+| `requiredToggle` | `rankWith(N, isSlot("requiredToggle"))` |
+| `deleteButton` | `rankWith(N, isSlot("deleteButton"))` |
+| `typePanel` for a type | `rankWith(N, isSlot("typePanel"), fieldTypeIs("<EditorFieldType>"))` |
+| `stringFormat` | `rankWith(N, isSlot("stringFormat"))` |
+| Path-scoped key | `rankWith(N, isSlot("keyInput"), pathEndsWith("…"))` |
 
 ### Rejected / removed models
 

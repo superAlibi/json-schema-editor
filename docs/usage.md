@@ -234,6 +234,21 @@ import { defineRendererEntry, isSlot, fieldTypeIs, rankWith, pathEndsWith, and }
 // 也可从 @jse/vue 再导出导入
 ```
 
+挂到指定槽 = `isSlot(...)`（`typePanel` 再叠 `fieldTypeIs`）；**当前不提供** `defineLabelRender` / `defineSlotRenderer` 一类糖衣 helper（见 [ADR-0002 Future Work](./adr/0002-property-slot-hierarchy-and-type-panels.md#future-work)）。对照：
+
+| 目标位置 | 推荐 `tester` |
+| --- | --- |
+| 整块属性行 | `rankWith(5, isSlot("label"))` |
+| key | `rankWith(5, isSlot("keyInput"))` |
+| title | `rankWith(5, isSlot("titleInput"))` |
+| 类型选择器 | `rankWith(5, isSlot("typeSelector"))` |
+| 必填开关 | `rankWith(5, isSlot("requiredToggle"))` |
+| 删除按钮 | `rankWith(5, isSlot("deleteButton"))` |
+| string 展开面板 | `rankWith(5, isSlot("typePanel"), fieldTypeIs("string"))` |
+| Choice / enum 面板 | `rankWith(5, isSlot("typePanel"), fieldTypeIs("enum"))` |
+| string 的 format 控件 | `rankWith(5, isSlot("stringFormat"))` |
+| 仅某路径的 key | `rankWith(5, isSlot("keyInput"), pathEndsWith("country"))` |
+
 ### 4.2 自定义 `keyInput`（宿主自管参数）
 
 ```ts
@@ -263,6 +278,28 @@ const customRenderers = [
 组件接收 [`KeyInputContext`](../packages/ui-schema/src/types.ts)：`modelValue`、`onUpdate(newKey)`、`uiOptions`（含 entry `defaultOptions`）、可选 `onUpdateMeta`（写 `schema.title` / `description`）等。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
 
 label 行内子槽的独立 playground 示例（各一页）：`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`。
+
+其余行内子槽同理，只换 `isSlot` 与组件：
+
+```ts
+defineRendererEntry({
+  name: "catalogTitle",
+  renderer: markRaw(CatalogTitleInput),
+  tester: rankWith(5, isSlot("titleInput")),
+});
+defineRendererEntry({
+  name: "chipRequired",
+  renderer: markRaw(ChipRequiredToggle),
+  tester: rankWith(5, isSlot("requiredToggle")),
+});
+defineRendererEntry({
+  name: "textDelete",
+  renderer: markRaw(TextDeleteButton),
+  tester: rankWith(5, isSlot("deleteButton")),
+});
+```
+
+上下文类型：[`TitleInputContext`](../packages/ui-schema/src/types.ts) / [`RequiredToggleContext`](../packages/ui-schema/src/types.ts) / [`DeleteButtonContext`](../packages/ui-schema/src/types.ts)。
 
 ### 4.3 自定义 `label`（整块属性行）
 
