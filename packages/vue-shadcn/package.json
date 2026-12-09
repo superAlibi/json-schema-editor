@@ -7,8 +7,6 @@
   "sideEffects": [
     "*.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -16,13 +14,13 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles/shadcn.css"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "vite build && cp src/styles/shadcn.css dist/styles.css",
+    "build": "unbuild && node ../../scripts/rewrite-dist-ts-ext.mjs dist",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run"
   },
@@ -38,8 +36,8 @@
     "@vitejs/plugin-vue": "^6.0.4",
     "@vue/test-utils": "^2.4.6",
     "happy-dom": "^20.8.3",
+    "unbuild": "^3.6.1",
     "vite": "^6.4.1",
-    "vite-plugin-dts": "^4.5.4",
     "vue": "^3.5.13",
     "vue-tsc": "^2.2.8"
   }

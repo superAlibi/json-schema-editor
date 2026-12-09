@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/expand-symbol': RouteRecordInfo<
+      '/expand-symbol',
+      '/expand-symbol',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/key-input': RouteRecordInfo<
       '/key-input',
       '/key-input',
@@ -76,6 +83,13 @@ declare module 'vue-router/auto-routes' {
     '/preview': RouteRecordInfo<
       '/preview',
       '/preview',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/property-hooks': RouteRecordInfo<
+      '/property-hooks',
+      '/property-hooks',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -174,6 +188,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/expand-symbol.vue': {
+      routes:
+        | '/expand-symbol'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/key-input.vue': {
       routes:
         | '/key-input'
@@ -193,6 +215,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/preview.vue': {
       routes:
         | '/preview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/property-hooks.vue': {
+      routes:
+        | '/property-hooks'
       views:
         | never
       pathParamNames:
