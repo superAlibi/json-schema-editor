@@ -150,7 +150,7 @@ defineRendererEntry({
 
 ## Consequences
 
-- 文档与 playground 以槽位树为准：label 子槽各页 `/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`；以及 `/property-label`、`/type-panel`、`/enum-panel`、`/string-formats`。
+- 文档与 playground 以槽位树为准：label 子槽各页 `/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`；以及 `/property-label`、`/type-panel`、`/enum-panel`、`/object-panel`、`/array-panel`、`/string-formats`。
 - 只换 format 控件：注册 `stringFormat`；只换 Choice 整面板：注册 enum `typePanel`。
 - Spec [`renderer-registry.md`](../specs/renderer-registry.md) 承载可测试需求。
 
