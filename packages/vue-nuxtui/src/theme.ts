@@ -28,6 +28,9 @@ export function createNuxtUiRenderers() {
 /**
  * Theme preset for `<JsonSchemaEditor :theme-preset="nuxtUiEditorTheme" />`.
  * Pair with `@jse/vue-nuxtui/styles.css` and wrap the editor in `.jse-nuxtui`.
+ *
+ * Brand/color tokens live in CSS (with dark variants) so ancestor `.dark` /
+ * `[data-theme=dark]` can adapt — avoid light-only inline `tokens`.
  */
 export function createNuxtUiEditorTheme(
   overrides?: Partial<EditorThemePreset<Component>>,
@@ -35,10 +38,6 @@ export function createNuxtUiEditorTheme(
   return {
     name: "nuxtui",
     tokens: {
-      "--jse-radius": "0.375rem",
-      "--jse-border": "#e2e8f0",
-      "--jse-accent": "#00dc82",
-      "--jse-primary": "#00dc82",
       ...(overrides?.tokens ?? {}),
     },
     classes: {

@@ -94,36 +94,9 @@ main:has(.jse-demo-page) {
   --jse-ring: rgba(96, 165, 250, 0.3);
 }
 
-/*
- * Theme kits only style `.jse-shadcn.dark` / `[data-theme=dark]` on the root itself.
- * Docs put `.dark` on the island ancestor — mirror kit dark tokens (+ override light
- * inline `--jse-accent` from shadcn preset so enum pills stay readable).
+/* Keep demo / editor chrome free of Starlight link & list styling.
+ * Kit dark colors live in vue-shadcn / vue-nuxtui CSS (no docs !important overrides).
  */
-.demo-island-shell.dark .jse-shadcn,
-.demo-island-shell[data-theme="dark"] .jse-shadcn {
-  --jse-shadcn-background: hsl(222.2 84% 4.9%);
-  --jse-shadcn-foreground: hsl(210 40% 98%);
-  --jse-shadcn-muted: hsl(217.2 32.6% 17.5%);
-  --jse-shadcn-muted-foreground: hsl(215 20.2% 65.1%);
-  --jse-shadcn-border: hsl(217.2 32.6% 17.5%);
-  --jse-shadcn-input: hsl(217.2 32.6% 17.5%);
-  --jse-shadcn-ring: hsl(212.7 26.8% 83.9%);
-  --jse-shadcn-primary: hsl(210 40% 98%);
-  --jse-shadcn-primary-foreground: hsl(222.2 47.4% 11.2%);
-  --jse-accent: hsl(210 40% 98%) !important;
-  --jse-border: hsl(217.2 32.6% 17.5%) !important;
-}
-
-.demo-island-shell.dark .jse-nuxtui,
-.demo-island-shell[data-theme="dark"] .jse-nuxtui {
-  --jse-nuxtui-bg: #0f172a;
-  --jse-nuxtui-elevated: #1e293b;
-  --jse-nuxtui-fg: #f8fafc;
-  --jse-nuxtui-muted: #94a3b8;
-  --jse-nuxtui-ring: #334155;
-}
-
-/* Keep demo / editor chrome free of Starlight link & list styling. */
 .demo-island-shell :where(a) {
   color: inherit;
   text-decoration: none;

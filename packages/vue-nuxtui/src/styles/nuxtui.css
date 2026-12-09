@@ -1,5 +1,16 @@
-/* Nuxt UI-inspired tokens + Input surface for @jse/vue-nuxtui widgets */
+/* Nuxt UI-inspired tokens + Input surface for @jse/vue-nuxtui widgets.
+ * Use `.jse-root.jse-nuxtui` so kit colors outrank `@jse/vue` tokens.css
+ * (same-specificity `.jse-root` / `.dark .jse-root` otherwise wins by bundle order).
+ */
+.jse-root.jse-nuxtui,
 .jse-nuxtui {
+  --jse-radius: 0.375rem;
+  --jse-border: #e2e8f0;
+  --jse-accent: #00dc82;
+  --jse-primary: #00dc82;
+  --jse-primary-hover: #00c472;
+  --jse-primary-fg: #042f2e;
+  --jse-primary-soft: rgba(0, 220, 130, 0.16);
   --jse-nuxtui-bg: #ffffff;
   --jse-nuxtui-elevated: #f8fafc;
   --jse-nuxtui-fg: #0f172a;
@@ -11,10 +22,20 @@
   --jse-nuxtui-error: #f87171;
 }
 
+.jse-root.jse-nuxtui[data-theme="dark"],
+.jse-root.jse-nuxtui.dark,
+.dark .jse-root.jse-nuxtui,
+[data-theme="dark"] .jse-root.jse-nuxtui,
 .jse-nuxtui[data-theme="dark"],
 .jse-nuxtui.dark,
 .dark .jse-nuxtui,
 [data-theme="dark"] .jse-nuxtui {
+  --jse-border: #334155;
+  --jse-accent: #00dc82;
+  --jse-primary: #00dc82;
+  --jse-primary-hover: #00c472;
+  --jse-primary-fg: #042f2e;
+  --jse-primary-soft: rgba(0, 220, 130, 0.2);
   --jse-nuxtui-bg: #0f172a;
   --jse-nuxtui-elevated: #1e293b;
   --jse-nuxtui-fg: #f8fafc;

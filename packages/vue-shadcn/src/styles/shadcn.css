@@ -1,5 +1,11 @@
-/* shadcn/ui-inspired tokens + Input surface for @jse/vue-shadcn widgets */
+/* shadcn/ui-inspired tokens + Input surface for @jse/vue-shadcn widgets.
+ * Prefer `.jse-root.jse-shadcn` so kit colors outrank `@jse/vue` tokens.css.
+ */
+.jse-root.jse-shadcn,
 .jse-shadcn {
+  --jse-radius: 0.5rem;
+  --jse-border: hsl(214.3 31.8% 91.4%);
+  --jse-accent: hsl(222.2 47.4% 11.2%);
   --jse-shadcn-background: hsl(0 0% 100%);
   --jse-shadcn-foreground: hsl(222.2 84% 4.9%);
   --jse-shadcn-muted: hsl(210 40% 96.1%);
@@ -12,10 +18,16 @@
   --jse-shadcn-primary-foreground: hsl(210 40% 98%);
 }
 
+.jse-root.jse-shadcn[data-theme="dark"],
+.jse-root.jse-shadcn.dark,
+.dark .jse-root.jse-shadcn,
+[data-theme="dark"] .jse-root.jse-shadcn,
 .jse-shadcn[data-theme="dark"],
 .jse-shadcn.dark,
 .dark .jse-shadcn,
 [data-theme="dark"] .jse-shadcn {
+  --jse-border: hsl(217.2 32.6% 17.5%);
+  --jse-accent: hsl(210 40% 98%);
   --jse-shadcn-background: hsl(222.2 84% 4.9%);
   --jse-shadcn-foreground: hsl(210 40% 98%);
   --jse-shadcn-muted: hsl(217.2 32.6% 17.5%);

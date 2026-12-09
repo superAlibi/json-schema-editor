@@ -14,6 +14,14 @@ describe("@jse/vue-nuxtui renderers", () => {
     expect(nuxtUiEditorTheme.renderers?.length).toBeGreaterThan(0);
   });
 
+  it("does not bake light-only color tokens into inline preset (dark via CSS)", () => {
+    const theme = createNuxtUiEditorTheme();
+    const tokens = theme.tokens ?? {};
+    expect(tokens["--jse-border"]).toBeUndefined();
+    expect(tokens["--jse-accent"]).toBeUndefined();
+    expect(tokens["--jse-primary"]).toBeUndefined();
+  });
+
   it("renders nuxtui key + title inputs via themePreset", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
