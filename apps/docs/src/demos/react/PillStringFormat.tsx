@@ -19,7 +19,7 @@ const activeBtn: CSSProperties = {
   color: "#1d4ed8",
 };
 
-/** Minimal custom `stringFormat` control for the React playground / docs island. */
+/** Minimal custom `stringFormat` control for the React docs demo island. */
 export const PillStringFormat: FC<StringFormatContext> = ({
   modelValue,
   options,

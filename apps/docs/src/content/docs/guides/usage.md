@@ -51,8 +51,7 @@ import "@jse/vue/tailwind.css"; // 或 @jse/react/tailwind.css
 
 ```bash
 pnpm install
-pnpm dev                                  # Vue playground → :5173
-pnpm --filter @jse/playground-react dev   # React 最小示例 → :5174
+pnpm docs                                 # Astro 文档站 + Vue/React 案例 → :4321
 pnpm typecheck && pnpm test && pnpm build
 ```
 
@@ -159,7 +158,7 @@ const renderers = [
 />;
 ```
 
-最小可运行示例：`apps/playground-react`（`pnpm --filter @jse/playground-react dev`）。
+最小可运行示例：文档站 React islands（`pnpm docs` → `/demos-react/`）。
 
 ---
 
@@ -243,7 +242,7 @@ import "@jse/vue-shadcn/styles.css";
 - Tailwind v4：引入 `@jse/vue/tailwind.css`，传 `:theme="{ root: '…', header: '…' }"`。
 - 主题包通过 `EditorThemePreset.renderers` 注入更高 rank 的 entries，**不是**旧的 `registry.widgets` map。
 
-Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)。
+交互演示见文档站：`pnpm docs` → `/demos/`（Vue）、`/demos-react/`（React）。
 
 ---
 
@@ -542,6 +541,6 @@ Playground：`/property-hooks`。
 | [根 README](../README.md) | 包一览、快速示例、Attribution |
 | [`architecture.md`](/deep/architecture/) | 分层、推荐集成、主题、多框架规划 |
 | [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) | Registry 行为需求 |
-| [`apps/playground/README.md`](../apps/playground/README.md) | 交互演示入口 |
+| [`apps/docs`](../apps/docs) | 文档站与交互案例入口 |
 | [`packages/vue/README.md`](../packages/vue/README.md) | Vue 包短说明 |
 | [`NOTICE`](../NOTICE) | 第三方版权与灵感来源 |

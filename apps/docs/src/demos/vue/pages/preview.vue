@@ -2,7 +2,7 @@
 import { type JSONSchema } from "@jse/core";
 import { computed, inject, ref } from "vue";
 import LiveFormPreview from "../components/LiveFormPreview.vue";
-import { initialDataSchema } from "../playground/sampleData.ts";
+import { initialDataSchema } from "../lib/sampleData.ts";
 import {
   PLAYGROUND_LOCALE_KEY,
   type ShellLocale,

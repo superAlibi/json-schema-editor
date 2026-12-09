@@ -1,5 +1,5 @@
 import type { InjectionKey, Ref } from "vue";
-import type { ThemeKey } from "./playground/themes.ts";
+import type { ThemeKey } from "./lib/themes.ts";
 
 export type ShellLocale = "zh" | "en";
 

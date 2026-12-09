@@ -1,5 +1,5 @@
 /**
- * Emit Starlight MDX pages that embed playground Vue islands.
+ * Emit Starlight MDX pages that embed Vue demo islands.
  * Individual demos use splash (full-width, no sidebar/TOC).
  */
 import fs from "node:fs/promises";
@@ -48,7 +48,7 @@ import PlaygroundDemoIsland from "../../../components/islands/PlaygroundDemoIsla
   <p class="jse-demo-toolbar">
     <a href="/demos/">← Vue 示例</a>
     <span class="jse-demo-toolbar__meta">
-      playground <code>/${id}</code> · 全宽演示（无侧栏 / TOC）
+      docs demo <code>/${id}</code> · 全宽演示（无侧栏 / TOC）
     </span>
   </p>
 

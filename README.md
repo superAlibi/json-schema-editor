@@ -14,8 +14,7 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
-| [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: themes, Choice vs combinator samples, custom renderers, live form preview. |
-| [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, embeds playground Vue islands. Not an Astro editor binding; no site-wide content i18n. |
+| [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, hosts Vue/React demo islands. Not an Astro editor binding; no site-wide content i18n. |
 
 ## Field-type dual mode (important)
 
@@ -114,20 +113,14 @@ Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. C
 - **shadcn widgets**: Import `@jse/vue-shadcn/styles.css` and pass `:theme-preset="shadcnEditorTheme"`.
 - **Nuxt UI widgets**: Import `@jse/vue-nuxtui/styles.css` and pass `:theme-preset="nuxtUiEditorTheme"`.
 
-## Playground
+## Interactive demos
+
+Interactive Vue / React examples live only in the docs site (`apps/docs` islands under `/demos` and `/demos-react`):
 
 ```bash
 pnpm install
-pnpm dev        # apps/playground on http://0.0.0.0:5173
+pnpm docs       # apps/docs on http://0.0.0.0:4321
 ```
-
-In the demo:
-
-- Theme select → **shadcn key/title inputs** swaps default `JseInput` for `@jse/vue-shadcn`.
-- Sample fields: `country` / `role` = labeled Choice; `paymentMethod` = combinator `oneOf`.
-- Separate routes for custom `keyInput` / enum `typePanel` / pill `typeSelector` / string `typePanel`, plus live preview.
-
-See [`apps/playground/README.md`](./apps/playground/README.md).
 
 ## Development Commands
 
@@ -137,7 +130,7 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
-pnpm dev
+pnpm docs
 ```
 
 More detail: [`docs/usage.md`](./docs/usage.md), [`docs/architecture.md`](./docs/architecture.md), [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md), [`CHANGELOG.md`](./CHANGELOG.md).

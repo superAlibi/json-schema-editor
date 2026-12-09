@@ -13,8 +13,8 @@ import {
   useSchemaAtPath,
 } from "@jse/vue";
 import { type Component, computed, inject, ref, watch } from "vue";
-import { initialDataSchema } from "../playground/sampleData.ts";
-import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
+import { initialDataSchema } from "../lib/sampleData.ts";
+import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";
 import { PLAYGROUND_LOCALE_KEY, PLAYGROUND_THEME_KEY, type ShellLocale } from "../shellI18n.ts";
 
 const locale = inject(PLAYGROUND_LOCALE_KEY, ref<ShellLocale>("zh"));

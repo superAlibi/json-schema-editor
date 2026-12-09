@@ -19,8 +19,8 @@
 ## 包与命令
 
 ```text
-@jse/core → @jse/ui-schema → @jse/vue | @jse/react → theme packs / playground(s)
-                                         ↘ @jse/docs (Astro Starlight + Vue islands)
+@jse/core → @jse/ui-schema → @jse/vue | @jse/react → theme packs
+                                         ↘ @jse/docs (Astro Starlight + Vue/React demo islands)
 ```
 
 ```bash
@@ -28,9 +28,7 @@ pnpm test
 pnpm typecheck
 pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build
 pnpm --filter @jse/react build
-pnpm --filter @jse/playground dev
-pnpm --filter @jse/playground-react dev
-pnpm --filter @jse/docs dev          # 或 pnpm docs → http://0.0.0.0:4321
+pnpm docs                            # 或 pnpm --filter @jse/docs dev → http://0.0.0.0:4321
 pnpm --filter @jse/docs run build:site   # 独立静态构建 → apps/docs/dist
 ```
 

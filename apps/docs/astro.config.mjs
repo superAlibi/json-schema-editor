@@ -83,8 +83,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
     resolve: {
       alias: {
-        "@playground": path.resolve(repoRoot, "apps/playground/src"),
-        "@playground-react": path.resolve(repoRoot, "apps/playground-react/src"),
+        "@vue-demos": path.resolve(rootDir, "src/demos/vue"),
+        "@react-demos": path.resolve(rootDir, "src/demos/react"),
         "@repo-docs": path.resolve(repoRoot, "docs"),
       },
     },

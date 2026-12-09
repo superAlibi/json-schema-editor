@@ -3,9 +3,9 @@ import type { JSONSchema } from "@jse/core";
 import { defineRendererEntry, type EditorRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
 import { JsonSchemaEditor } from "@jse/vue";
 import { type Component, computed, inject, ref } from "vue";
-import CompactPropertyLabel from "../components/CompactPropertyLabel.vue";
-import { initialDataSchema } from "../playground/sampleData.ts";
-import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
+import TextExpandSymbol from "../components/TextExpandSymbol.vue";
+import { initialDataSchema } from "../lib/sampleData.ts";
+import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";
 import { PLAYGROUND_LOCALE_KEY, PLAYGROUND_THEME_KEY, type ShellLocale } from "../shellI18n.ts";
 
 const locale = inject(PLAYGROUND_LOCALE_KEY, ref<ShellLocale>("zh"));
@@ -15,11 +15,11 @@ const copy = computed(() =>
   locale.value === "zh"
     ? {
         blurb:
-          "独立示例：自定义 label 父槽整块接管属性行（key/title/type/必填/删除）。此时 keyInput / titleInput / typeSelector 等子槽不生效。与其它路由互不影响。",
+          "独立示例：本页只注册自定义 expandSymbol renderer（TextExpandSymbol）。自定义 label 后本子槽不派发。",
       }
     : {
         blurb:
-          "Standalone demo: custom label parent slot takes over the property row (key/title/type/required/delete). Child slots are suppressed. Isolated from other routes.",
+          "Standalone demo: this page only registers a custom expandSymbol renderer (TextExpandSymbol). Suppressed under a custom label.",
       },
 );
 
@@ -27,10 +27,10 @@ const dataSchema = ref<JSONSchema>(structuredClone(initialDataSchema));
 
 const customRenderers = computed<EditorRendererEntry<Component>[]>(() => [
   defineRendererEntry({
-    name: "compactPropertyLabel",
-    title: "Compact property label",
-    renderer: CompactPropertyLabel,
-    tester: rankWith(5, isSlot("label")),
+    name: "textExpand",
+    title: "Text Expand Symbol",
+    renderer: TextExpandSymbol,
+    tester: rankWith(5, isSlot("expandSymbol")),
   }),
 ]);
 

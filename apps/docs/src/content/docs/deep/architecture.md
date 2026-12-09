@@ -32,13 +32,14 @@ jse-monorepo/
 │   ├── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
 │   └── themes/        # （预留）更多第三方 UI 主题包（如 antd、naive）
 ├── apps/
-│   ├── playground/         # @jse/playground — Vue 第三方集成式演示
-│   └── playground-react/   # @jse/playground-react — React 最小宿主示例
+│   └── docs/              # @jse/docs — Astro Starlight；Vue/React 交互案例以 islands 维护于此
 └── docs/
     └── architecture.md
 ```
 
 > **框架范围：** 一等绑定 = Vue + React。**不规划 Astro**（非动态 UI 框架定位）。Solid 等后续可选。见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)。
+
+> **产物形态：** 可发布包为 **bundless ESM-only**（按文件 emit，不打单入口大 bundle；无 CJS/UMD）。见 [ADR-0005](/deep/adr/0005-bundless-esm-packages.md/)。
 
 ### 依赖方向（严格无环）
 
@@ -93,7 +94,7 @@ JsonSchemaEditor
 | --- | --- | --- |
 | **参数与状态** | 自定义组件 / 宿主**自管** | Form UI Schema / 表单控件映射产品 |
 | **框架职责** | 渲染时 **provide / inject** 下发上下文 | — |
-| **playground** | `/schema`、`/expand-symbol`、`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`、`/property-label`、`/enum-panel`、`/type-panel`、`/object-panel`、`/array-panel`、`/string-formats`、`/property-hooks`、`/preview` 等 | — |
+| **docs demos** | `/demos/schema`、`/demos/expand-symbol`、`/demos/key-input`、`/demos/title-input`、`/demos/type-selector`、`/demos/required-toggle`、`/demos/delete-button`、`/demos/property-label`、`/demos/enum-panel`、`/demos/type-panel`、`/demos/object-panel`、`/demos/array-panel`、`/demos/string-formats`、`/demos/property-hooks`、`/demos/preview`；React：`/demos-react/*` | — |
 
 见 [`usage.md` §4.6](/guides/usage/)。
 
@@ -161,7 +162,7 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 - **槽位**：与 Vue 同一套（`label` → `expandSymbol` / `keyInput` / …；`typePanel` → `stringFormat` 等）。
 - **入口**：`JsonSchemaEditor`（`schema` + `onSchemaChange`）、`createDefaultEditorRenderers`、`useSchemaAtPath` / `usePropertyNode` / `usePropertyExpanded`。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设（`@jse/react/styles.css` 等）。
-- **演示**：`apps/playground-react`（最小宿主）；完整插槽演示仍以 Vue playground 为准。
+- **演示**：交互案例只维护在 `apps/docs`（`/demos-react/*`；完整插槽演示见 `/demos/*`）。
 
 ### SolidJS 适配器（`packages/solid`）— **预留**
 

@@ -4,7 +4,7 @@ import { defineRendererEntry, type EditorRendererEntry, isSlot, rankWith } from 
 import { JsonSchemaEditor } from "@jse/vue";
 import { type Component, computed, inject, ref } from "vue";
 import PillStringFormat from "../components/PillStringFormat.vue";
-import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
+import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";
 import { PLAYGROUND_LOCALE_KEY, PLAYGROUND_THEME_KEY, type ShellLocale } from "../shellI18n.ts";
 
 const locale = inject(PLAYGROUND_LOCALE_KEY, ref<ShellLocale>("zh"));

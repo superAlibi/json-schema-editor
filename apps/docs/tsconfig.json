@@ -3,8 +3,8 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@playground/*": ["../playground/src/*"],
-      "@playground-react/*": ["../playground-react/src/*"],
+      "@vue-demos/*": ["./src/demos/vue/*"],
+      "@react-demos/*": ["./src/demos/react/*"],
       "@repo-docs/*": ["../../docs/*"]
     },
     "jsx": "preserve"

@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { JSONSchema } from "@jse/core";
-import { defineRendererEntry, type EditorRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import {
+  defineRendererEntry,
+  type EditorRendererEntry,
+  fieldTypeIs,
+  isSlot,
+  rankWith,
+} from "@jse/ui-schema";
 import { JsonSchemaEditor } from "@jse/vue";
 import { type Component, computed, inject, ref } from "vue";
-import PillTypeSelector from "../components/PillTypeSelector.vue";
-import { initialDataSchema } from "../playground/sampleData.ts";
-import { THEME_PRESETS, type ThemeKey } from "../playground/themes.ts";
+import DictEnumPanel from "../components/DictEnumPanel.vue";
+import { initialDataSchema } from "../lib/sampleData.ts";
+import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";
 import { PLAYGROUND_LOCALE_KEY, PLAYGROUND_THEME_KEY, type ShellLocale } from "../shellI18n.ts";
 
 const locale = inject(PLAYGROUND_LOCALE_KEY, ref<ShellLocale>("zh"));
@@ -15,11 +21,11 @@ const copy = computed(() =>
   locale.value === "zh"
     ? {
         blurb:
-          "独立示例：本页只注册自定义 typeSelector renderer（PillTypeSelector）。与其它路由互不影响。",
+          "独立示例：用 typePanel + fieldTypeIs(\"enum\") 整块替换 Choice 展开面板（DictEnumPanel，含 25 项批量导入）。不再使用已移除的 oneOfInput 嵌套槽。",
       }
     : {
         blurb:
-          "Standalone demo: this page only registers a custom typeSelector renderer (PillTypeSelector).",
+          'Standalone demo: replace the Choice expansion panel via typePanel + fieldTypeIs("enum") (DictEnumPanel, 25-item batch). The nested oneOfInput slot is gone.',
       },
 );
 
@@ -27,11 +33,12 @@ const dataSchema = ref<JSONSchema>(structuredClone(initialDataSchema));
 
 const customRenderers = computed<EditorRendererEntry<Component>[]>(() => [
   defineRendererEntry({
-    name: "pillType",
-    title: "Pill Type Selector",
-    description: "Radio pill buttons for quick field type switching.",
-    renderer: PillTypeSelector,
-    tester: rankWith(5, isSlot("typeSelector")),
+    name: "dictEnumPanel",
+    title: "Dict Enum typePanel",
+    description: "Full Choice panel with atomic dictionary import.",
+    defaultOptions: { preset: "countries" },
+    renderer: DictEnumPanel,
+    tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("enum")),
   }),
 ]);
 
