@@ -82,9 +82,9 @@ export interface TypePanelContext {
 }
 
 /**
- * Full property-row chrome (`label` slot). Replaces key/title/type/required/delete.
- * When a custom `label` wins, child slots (`keyInput`, `titleInput`, `typeSelector`,
- * `requiredToggle`, `deleteButton`) are not dispatched.
+ * Full property-row chrome (`label` slot). Replaces expand + key/title/type/required/delete.
+ * When a custom `label` wins, `LABEL_CHILD_SLOTS` (incl. `expandSymbol`) are not dispatched;
+ * use `expanded` / `canExpand` / `onToggleExpand` if the custom label still needs expand UX.
  */
 export interface PropertyLabelContext {
   name: string;
@@ -96,6 +96,10 @@ export interface PropertyLabelContext {
   typeOptions: EditorFieldType[];
   required: boolean;
   existingKeys: string[];
+  /** Whether the property body is expanded. */
+  expanded: boolean;
+  /** Whether expand is meaningful (type panel and/or property meta). */
+  canExpand: boolean;
   readOnly?: boolean;
   errorCount?: number;
   uiOptions?: Record<string, unknown>;
@@ -104,6 +108,20 @@ export interface PropertyLabelContext {
   onTypeChange: (nextType: EditorFieldType) => void;
   onRequiredToggle: () => void;
   onDelete: () => void;
+  onToggleExpand: () => void;
+}
+
+/**
+ * Context for the property-row expand chevron (`expandSymbol` slot).
+ * Dispatched only when no custom `label` is active (see `LABEL_CHILD_SLOTS`).
+ */
+export interface ExpandSymbolContext {
+  expanded: boolean;
+  canExpand: boolean;
+  path: string[];
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onToggle: () => void;
 }
 
 /** Context for the required/optional toggle child slot. */
@@ -160,6 +178,7 @@ export interface EditorThemeClasses {
  * Hierarchy (containment):
  * ```
  * label          — optional parent; replaces entire property-row chrome
+ * ├── expandSymbol
  * ├── keyInput
  * ├── titleInput
  * ├── typeSelector
@@ -176,6 +195,7 @@ export interface EditorThemeClasses {
  */
 export type EditorSlot =
   | "label"
+  | "expandSymbol"
   | "keyInput"
   | "titleInput"
   | "typeSelector"
@@ -186,6 +206,7 @@ export type EditorSlot =
 
 /** Child slots suppressed when a custom `label` renderer is active. */
 export const LABEL_CHILD_SLOTS = [
+  "expandSymbol",
   "keyInput",
   "titleInput",
   "typeSelector",
@@ -195,6 +216,23 @@ export const LABEL_CHILD_SLOTS = [
 
 /** Control slots composed inside the default string `typePanel`. */
 export const STRING_PANEL_CHILD_SLOTS = ["stringFormat"] as const satisfies readonly EditorSlot[];
+
+/**
+ * Slot → renderer props/context type.
+ * Host components SHOULD `defineProps<EditorSlotContextMap["…"]>()` (or the named alias).
+ * `OneOfInputContext` is intentionally absent — not an `EditorSlot`.
+ */
+export type EditorSlotContextMap = {
+  label: PropertyLabelContext;
+  expandSymbol: ExpandSymbolContext;
+  keyInput: KeyInputContext;
+  titleInput: TitleInputContext;
+  typeSelector: TypeSelectorContext;
+  requiredToggle: RequiredToggleContext;
+  deleteButton: DeleteButtonContext;
+  typePanel: TypePanelContext;
+  stringFormat: StringFormatContext;
+};
 
 /** Context passed to testers and dispatch. */
 export interface EditorRenderContext {

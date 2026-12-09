@@ -17,6 +17,7 @@ import RefEditor from "../components/editor/types/RefEditor.vue";
 import StringEditor from "../components/editor/types/StringEditor.vue";
 import TypeDropdown from "../components/editor/TypeDropdown.vue";
 import DefaultDeleteButton from "../components/fallbacks/DefaultDeleteButton.vue";
+import DefaultExpandSymbol from "../components/fallbacks/DefaultExpandSymbol.vue";
 import DefaultKeyInput from "../components/fallbacks/DefaultKeyInput.vue";
 import DefaultRequiredToggle from "../components/fallbacks/DefaultRequiredToggle.vue";
 import DefaultStringFormatSelect from "../components/fallbacks/DefaultStringFormatSelect.vue";
@@ -25,6 +26,11 @@ import DefaultTitleInput from "../components/fallbacks/DefaultTitleInput.vue";
 /** Built-in low-rank renderers; custom / theme entries should use rank >= 2. */
 export function createDefaultEditorRenderers(): EditorRendererEntry<Component>[] {
   return [
+    defineRendererEntry({
+      name: "defaultExpandSymbol",
+      renderer: markRaw(DefaultExpandSymbol),
+      tester: rankWith(1, isSlot("expandSymbol")),
+    }),
     defineRendererEntry({
       name: "defaultKeyInput",
       renderer: markRaw(DefaultKeyInput),

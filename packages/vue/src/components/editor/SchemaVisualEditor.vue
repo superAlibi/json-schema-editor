@@ -14,6 +14,7 @@ import {
 } from "@jse/ui-schema";
 import { type Component, computed, onBeforeUnmount, watch } from "vue";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
+import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
 import {
   createVueSchemaStore,
   provideSchemaStore,
@@ -97,6 +98,9 @@ const useStandalone = !injectedStore || props.schema !== undefined;
 const store = useStandalone
   ? createVueSchemaStore(props.schema ?? { type: "object", properties: {} })
   : injectedStore;
+
+// One expand-state map per visual editor tree (shared by property rows + host hooks).
+providePropertyExpandState();
 
 if (useStandalone) {
   provideSchemaStore(store);

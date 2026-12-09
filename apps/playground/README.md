@@ -31,12 +31,14 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
 | `src/pages/required-toggle.vue` | `/required-toggle` | Custom `requiredToggle` slot (`ChipRequiredToggle`) |
 | `src/pages/delete-button.vue` | `/delete-button` | Custom `deleteButton` slot (`TextDeleteButton`) |
-| `src/pages/property-label.vue` | `/property-label` | Custom `label` parent (suppresses child slots) |
+| `src/pages/expand-symbol.vue` | `/expand-symbol` | Custom `expandSymbol` slot (`TextExpandSymbol`) |
+| `src/pages/property-label.vue` | `/property-label` | Custom `label` parent (whole row incl. expand; suppresses child slots) |
 | `src/pages/enum-panel.vue` | `/enum-panel` | Custom enum `typePanel` (`DictEnumPanel` + batch import) |
 | `src/pages/type-panel.vue` | `/type-panel` | Custom `typePanel` (string) + unsupported type hides panel |
 | `src/pages/object-panel.vue` | `/object-panel` | Custom object `typePanel` (`CompactObjectPanel`) |
 | `src/pages/array-panel.vue` | `/array-panel` | Custom array `typePanel` (`CompactArrayPanel`) |
 | `src/pages/string-formats.vue` | `/string-formats` | `stringFormats` options + optional `stringFormat` slot |
+| `src/pages/property-hooks.vue` | `/property-hooks` | `useSchemaAtPath` / `usePropertyNode` / `usePropertyExpanded` |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
 Shell chrome only (locale / theme / nav) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
@@ -59,7 +61,9 @@ Shared helpers kept intentionally small:
 | Custom pill `typeSelector` | `/type-selector` |
 | Custom `requiredToggle` | `/required-toggle` |
 | Custom `deleteButton` | `/delete-button` |
-| Custom `label` (whole property row) | `/property-label` |
+| Custom `expandSymbol` | `/expand-symbol` |
+| Custom `label` (whole property row incl. expand) | `/property-label` |
+| Path schema + expand hooks | `/property-hooks` |
 | Custom enum `typePanel` (batch dict) | `/enum-panel` |
 | Custom `typePanel` + unsupported type | `/type-panel` |
 | Custom object `typePanel` | `/object-panel` |

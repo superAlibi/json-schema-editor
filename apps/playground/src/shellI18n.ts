@@ -21,12 +21,14 @@ export type ShellMessages = {
   tabTypeSelector: string;
   tabRequiredToggle: string;
   tabDeleteButton: string;
+  tabExpandSymbol: string;
   tabPropertyLabel: string;
   tabEnumPanel: string;
   tabTypePanel: string;
   tabObjectPanel: string;
   tabArrayPanel: string;
   tabStringFormats: string;
+  tabPropertyHooks: string;
   tabPreview: string;
 };
 
@@ -48,12 +50,14 @@ const zh: ShellMessages = {
   tabTypeSelector: "自定义 typeSelector",
   tabRequiredToggle: "自定义 requiredToggle",
   tabDeleteButton: "自定义 deleteButton",
+  tabExpandSymbol: "自定义 expandSymbol",
   tabPropertyLabel: "自定义 label",
   tabEnumPanel: "自定义 enum 面板",
   tabTypePanel: "自定义 typePanel",
   tabObjectPanel: "自定义 object 面板",
   tabArrayPanel: "自定义 array 面板",
   tabStringFormats: "自定义 stringFormats",
+  tabPropertyHooks: "路径 hooks",
   tabPreview: "实时表单预览",
 };
 
@@ -75,12 +79,14 @@ const en: ShellMessages = {
   tabTypeSelector: "Custom typeSelector",
   tabRequiredToggle: "Custom requiredToggle",
   tabDeleteButton: "Custom deleteButton",
+  tabExpandSymbol: "Custom expandSymbol",
   tabPropertyLabel: "Custom label",
   tabEnumPanel: "Custom enum typePanel",
   tabTypePanel: "Custom typePanel",
   tabObjectPanel: "Custom object typePanel",
   tabArrayPanel: "Custom array typePanel",
   tabStringFormats: "Custom stringFormats",
+  tabPropertyHooks: "Path hooks",
   tabPreview: "Live Form Preview",
 };
 

@@ -33,8 +33,10 @@ export type {
   EditorRenderContext,
   EditorRendererEntry,
   EditorSlot,
+  EditorSlotContextMap,
   EditorThemeClasses,
   EditorThemePreset,
+  ExpandSymbolContext,
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
@@ -86,12 +88,14 @@ export { default as OneOfEditor } from "./components/editor/types/OneOfEditor.vu
 export { default as RefEditor } from "./components/editor/types/RefEditor.vue";
 export { default as StringEditor } from "./components/editor/types/StringEditor.vue";
 export { default as DefaultDeleteButton } from "./components/fallbacks/DefaultDeleteButton.vue";
+export { default as DefaultExpandSymbol } from "./components/fallbacks/DefaultExpandSymbol.vue";
 export { default as DefaultKeyInput } from "./components/fallbacks/DefaultKeyInput.vue";
 export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.vue";
 export { default as DefaultRequiredToggle } from "./components/fallbacks/DefaultRequiredToggle.vue";
 export { default as DefaultStringFormatSelect } from "./components/fallbacks/DefaultStringFormatSelect.vue";
 export { default as DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.vue";
 export { default as DeleteButtonField } from "./components/fallbacks/DeleteButtonField.vue";
+export { default as ExpandSymbolField } from "./components/fallbacks/ExpandSymbolField.vue";
 export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
 export { default as RequiredToggleField } from "./components/fallbacks/RequiredToggleField.vue";
 export { default as StringFormatField } from "./components/fallbacks/StringFormatField.vue";
@@ -124,6 +128,17 @@ export {
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "./composables/useEditorRenderers.ts";
+export type { PropertyExpandApi } from "./composables/usePropertyExpand.ts";
+export {
+  pathKey as propertyPathKey,
+  PropertyExpandKey,
+  providePropertyExpandState,
+  useOptionalPropertyExpand,
+  usePropertyExpand,
+  usePropertyExpanded,
+} from "./composables/usePropertyExpand.ts";
+export type { PropertyNodeInfo } from "./composables/useSchemaAtPath.ts";
+export { usePropertyNode, useSchemaAtPath } from "./composables/useSchemaAtPath.ts";
 export type { VueSchemaStore } from "./composables/useSchemaStore.ts";
 export {
   createVueSchemaStore,

@@ -12,14 +12,15 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | In scope | Out of scope |
 | --- | --- |
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
-| Slots: `label` → children; sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
+| Slots: `label` → children (incl. `expandSymbol`); sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
 - **Renderer**: framework component that edits one editor concern.
-- **Slot**: concern kind — `label` | `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton` | `typePanel` | `stringFormat`.
-- **label**: optional parent that replaces the entire property-row chrome. When a custom `label` wins, `LABEL_CHILD_SLOTS` are not dispatched.
+- **Slot**: concern kind — `label` | `expandSymbol` | `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton` | `typePanel` | `stringFormat`.
+- **label**: optional parent that replaces the **entire** property-row chrome **including the expand symbol**. When a custom `label` wins, `LABEL_CHILD_SLOTS` (incl. `expandSymbol`) are not dispatched; the custom label receives `expanded` / `canExpand` / `onToggleExpand` on `PropertyLabelContext` if it still needs expand UX.
+- **expandSymbol**: expand/collapse control; dispatched only when no custom `label` is active. Props: `ExpandSymbolContext` (`expanded`, `canExpand`, `onToggle`, …).
 - **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …).
 - **stringFormat**: control slot composed inside the default string `typePanel`; writes schema `format`. Listed in `STRING_PANEL_CHILD_SLOTS`.
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
@@ -42,10 +43,12 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
    - `schema: JSONSchema`
    - optional `fieldType`, `mode`
 6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
-7. The library SHOULD export slot context types: `PropertyLabelContext`, `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `RequiredToggleContext`, `DeleteButtonContext`, `TypePanelContext`, `StringFormatContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control — it is NOT a registry slot.)
-7a. The library MUST export `LABEL_CHILD_SLOTS` listing the slots suppressed under a custom `label`.
-7b. There is NO built-in `label` entry. Hosts opt in by registering one. Absent a matching `label` entry, the Vue host MUST render the default property-row chrome and dispatch child slots normally.
+7. The library MUST export slot context types: `PropertyLabelContext`, `ExpandSymbolContext`, `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `RequiredToggleContext`, `DeleteButtonContext`, `TypePanelContext`, `StringFormatContext`, and the map type `EditorSlotContextMap`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control — it is NOT a registry slot.)
+7a. The library MUST export `LABEL_CHILD_SLOTS` listing the slots suppressed under a custom `label`. This list MUST include `expandSymbol`.
+7b. There is NO built-in `label` entry. Hosts opt in by registering one. Absent a matching `label` entry, the Vue host MUST render the default property-row chrome and dispatch child slots (incl. `expandSymbol`) normally. When a custom `label` wins, the Vue host MUST NOT dispatch any `LABEL_CHILD_SLOTS` entry (expand chrome is part of the custom label's responsibility).
 7c. The library MUST export `STRING_PANEL_CHILD_SLOTS` (at least `stringFormat`). The default string `typePanel` MUST compose these via dispatch. Default `stringFormat` entry MUST be registered at low rank. Custom `stringFormat` entries MUST receive `StringFormatContext` and update the standard `format` keyword via `onUpdate`.
+7d. Default `expandSymbol` entry MUST be registered at low rank. Custom `expandSymbol` entries MUST receive `ExpandSymbolContext` (`expanded`, `canExpand`, `onToggle`, …).
+7e. `PropertyLabelContext` MUST include `expanded`, `canExpand`, and `onToggleExpand` so a custom `label` can still control the property body without the `expandSymbol` child slot.
 
 ### Selection
 
@@ -79,17 +82,18 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 
 Recommended registration patterns (normative examples of how hosts SHOULD match):
 
-| Slot / concern | Tester |
-| --- | --- |
-| `label` | `rankWith(N, isSlot("label"))` |
-| `keyInput` | `rankWith(N, isSlot("keyInput"))` |
-| `titleInput` | `rankWith(N, isSlot("titleInput"))` |
-| `typeSelector` | `rankWith(N, isSlot("typeSelector"))` |
-| `requiredToggle` | `rankWith(N, isSlot("requiredToggle"))` |
-| `deleteButton` | `rankWith(N, isSlot("deleteButton"))` |
-| `typePanel` for a type | `rankWith(N, isSlot("typePanel"), fieldTypeIs("<EditorFieldType>"))` |
-| `stringFormat` | `rankWith(N, isSlot("stringFormat"))` |
-| Path-scoped key | `rankWith(N, isSlot("keyInput"), pathEndsWith("…"))` |
+| Slot / concern | Context type | Tester |
+| --- | --- | --- |
+| `label` | `PropertyLabelContext` | `rankWith(N, isSlot("label"))` |
+| `expandSymbol` | `ExpandSymbolContext` | `rankWith(N, isSlot("expandSymbol"))` |
+| `keyInput` | `KeyInputContext` | `rankWith(N, isSlot("keyInput"))` |
+| `titleInput` | `TitleInputContext` | `rankWith(N, isSlot("titleInput"))` |
+| `typeSelector` | `TypeSelectorContext` | `rankWith(N, isSlot("typeSelector"))` |
+| `requiredToggle` | `RequiredToggleContext` | `rankWith(N, isSlot("requiredToggle"))` |
+| `deleteButton` | `DeleteButtonContext` | `rankWith(N, isSlot("deleteButton"))` |
+| `typePanel` for a type | `TypePanelContext` | `rankWith(N, isSlot("typePanel"), fieldTypeIs("<EditorFieldType>"))` |
+| `stringFormat` | `StringFormatContext` | `rankWith(N, isSlot("stringFormat"))` |
+| Path-scoped key | `KeyInputContext` | `rankWith(N, isSlot("keyInput"), pathEndsWith("…"))` |
 
 ### Rejected / removed models
 
@@ -106,6 +110,8 @@ Recommended registration patterns (normative examples of how hosts SHOULD match)
 27. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
 28. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
 29. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.
+30. Vue MUST share property-body expand UI state via provide/inject (`providePropertyExpandState` / `usePropertyExpanded`) so hosts can read/toggle expand at a path.
+31. Vue SHOULD export `useSchemaAtPath` / `usePropertyNode` for reactive path-level schema lookups (in addition to `useSchemaStore().getAtPath`).
 
 ## Scenarios
 
@@ -157,6 +163,19 @@ Then no type expansion panel is rendered (and the expand control is omitted when
 Given a property whose derived `fieldType` matches no `typePanel` entry (e.g. `null` without a default panel)  
 When `TypeEditor` resolves the panel  
 Then it renders nothing — not a placeholder `"null"` node.
+
+
+### Custom expandSymbol (no custom label)
+
+Given `rankWith(5, isSlot("expandSymbol"))` and no custom `label`  
+When rendering a property row  
+Then the custom expand control receives `ExpandSymbolContext` and toggling updates shared expand state.
+
+### Custom label suppresses expandSymbol
+
+Given a custom `label` entry  
+When rendering a property row  
+Then `expandSymbol` (and other `LABEL_CHILD_SLOTS`) are not dispatched; expand UX if needed uses `PropertyLabelContext.onToggleExpand`.
 
 ### Rejected: force via ui:renderer
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted（修订：typePanel 内可挂按控件细分的子槽，至少 `stringFormat`）
+Accepted（修订：label 子槽增加 `expandSymbol`；自定义 label 整块含展开符号）
 
 ## Context
 
@@ -24,7 +24,8 @@ Accepted（修订：typePanel 内可挂按控件细分的子槽，至少 `string
 属性卡片（`SchemaPropertyEditor`）的扩展槽位树为：
 
 ```text
-label                 ← 可选父槽（无内置 entry）
+label                 ← 可选父槽（无内置 entry）；自定义时整块含展开符号
+├── expandSymbol      ← 仅未自定义 label 时可单独替换
 ├── keyInput
 ├── titleInput
 ├── typeSelector
@@ -40,13 +41,15 @@ flowchart TB
 
   subgraph row["属性行 chrome"]
     direction TB
-    label["label<br/>可选父槽 · 无内置 entry"]
+    label["label<br/>可选父槽 · 无内置 entry<br/>自定义=整块含展开符号"]
+    expandSymbol["expandSymbol"]
     keyInput["keyInput"]
     titleInput["titleInput"]
     typeSelector["typeSelector"]
     requiredToggle["requiredToggle"]
     deleteButton["deleteButton"]
-    label -.->|自定义 label 时<br/>子槽全部不派发| keyInput
+    label -.->|自定义 label 时<br/>LABEL_CHILD_SLOTS 全部不派发| expandSymbol
+    label -.-> keyInput
     label -.-> titleInput
     label -.-> typeSelector
     label -.-> requiredToggle
@@ -102,8 +105,8 @@ flowchart TB
 
 规则：
 
-- **未**注册自定义 `label` 时：其子槽可各自用更高 rank 覆盖内置实现。
-- **已**注册自定义 `label` 时：整块接管属性行 chrome；`LABEL_CHILD_SLOTS` **全部不派发**。
+- **未**注册自定义 `label` 时：其子槽（含 `expandSymbol`）可各自用更高 rank 覆盖内置实现。
+- **已**注册自定义 `label` 时：整块接管属性行 chrome（**包含展开符号**）；`LABEL_CHILD_SLOTS`（含 `expandSymbol`）**全部不派发**。自定义 label 若仍需展开，使用 `PropertyLabelContext.expanded` / `canExpand` / `onToggleExpand`。
 - `typePanel` 独立于 `label`：按 `fieldType` 派发（含未知/不支持 type 时不渲染空白面板，见 Spec）。
 - **typePanel 控件子槽**（如 `stringFormat`，见 `STRING_PANEL_CHILD_SLOTS`）由**当前激活的 typePanel** 组合派发（默认 `StringEditor` 内嵌 `StringFormatField`）。宿主只换子槽即可改 format UI；若整块替换 string `typePanel`，默认不再出现这些子槽，除非自定义面板自行再组合对应 Field 助手。
 
@@ -163,16 +166,19 @@ defineRendererEntry({
 });
 ```
 
-| 槽 | 推荐 `tester` |
-| --- | --- |
-| `label` | `rankWith(5, isSlot("label"))` |
-| `keyInput` | `rankWith(5, isSlot("keyInput"))` |
-| `titleInput` | `rankWith(5, isSlot("titleInput"))` |
-| `typeSelector` | `rankWith(5, isSlot("typeSelector"))` |
-| `requiredToggle` | `rankWith(5, isSlot("requiredToggle"))` |
-| `deleteButton` | `rankWith(5, isSlot("deleteButton"))` |
-| `typePanel`（按 type） | `rankWith(5, isSlot("typePanel"), fieldTypeIs("<type>"))` |
-| `stringFormat` | `rankWith(5, isSlot("stringFormat"))` |
+| 槽 | Context 类型 | 推荐 `tester` |
+| --- | --- | --- |
+| `label` | `PropertyLabelContext` | `rankWith(5, isSlot("label"))` |
+| `expandSymbol` | `ExpandSymbolContext` | `rankWith(5, isSlot("expandSymbol"))` |
+| `keyInput` | `KeyInputContext` | `rankWith(5, isSlot("keyInput"))` |
+| `titleInput` | `TitleInputContext` | `rankWith(5, isSlot("titleInput"))` |
+| `typeSelector` | `TypeSelectorContext` | `rankWith(5, isSlot("typeSelector"))` |
+| `requiredToggle` | `RequiredToggleContext` | `rankWith(5, isSlot("requiredToggle"))` |
+| `deleteButton` | `DeleteButtonContext` | `rankWith(5, isSlot("deleteButton"))` |
+| `typePanel`（按 type） | `TypePanelContext` | `rankWith(5, isSlot("typePanel"), fieldTypeIs("<type>"))` |
+| `stringFormat` | `StringFormatContext` | `rankWith(5, isSlot("stringFormat"))` |
+
+各槽字段表与示例见 [`usage.md` §4.2](../usage.md)；类型映射 `EditorSlotContextMap`。
 
 路径细分仍用 `pathEndsWith` / `and` 等既有 tester（见 Spec）。完整对照与示例见 [`usage.md` §4](../usage.md)。
 
@@ -186,7 +192,7 @@ defineRendererEntry({
 
 ## Consequences
 
-- 文档与 playground 以槽位树为准：label 子槽各页 `/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`；以及 `/property-label`、`/type-panel`、`/enum-panel`、`/object-panel`、`/array-panel`、`/string-formats`。
+- 文档与 playground 以槽位树为准：label 子槽各页 `/expand-symbol`、`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`；以及 `/property-label`、`/type-panel`、`/enum-panel`、`/object-panel`、`/array-panel`、`/string-formats`、`/property-hooks`。
 - 只换 format 控件：注册 `stringFormat`；只换 Choice 整面板：注册 enum `typePanel`。
 - Spec [`renderer-registry.md`](../specs/renderer-registry.md) 承载可测试需求。
 

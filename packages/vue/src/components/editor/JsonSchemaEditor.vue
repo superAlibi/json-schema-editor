@@ -9,6 +9,7 @@ import {
 import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, ref, watch } from "vue";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
+import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
@@ -117,6 +118,7 @@ const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
 
 const store = createVueSchemaStore(props.schema);
 provideSchemaStore(store);
+providePropertyExpandState();
 
 let isUpdatingFromStore = false;
 let resetFlagTimer: ReturnType<typeof setTimeout> | null = null;

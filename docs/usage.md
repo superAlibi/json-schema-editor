@@ -208,7 +208,8 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 槽位树（包含关系；mermaid 图见 [ADR-0002 §1](./adr/0002-property-slot-hierarchy-and-type-panels.md#1-属性树--插槽层级)）：
 
 ```text
-label                 ← 可选父槽：整块接管属性行 chrome
+label                 ← 可选父槽：整块接管属性行 chrome（含展开符号）
+├── expandSymbol      ← 仅未自定义 label 时可单独替换
 ├── keyInput
 ├── titleInput
 ├── typeSelector
@@ -218,27 +219,36 @@ typePanel             ← 按 fieldType 展开的面板（与 label 同级）
 └── stringFormat      ← string 面板内 format 控件（首批子槽）
 ```
 
-| Slot | 自定义什么 |
-| --- | --- |
-| `label` | 整块替换属性行（key + title + type + 必填 + 删除）。**一旦注册，子槽全部不生效** |
-| `keyInput` | 属性 key（仅当未自定义 `label`） |
-| `titleInput` | 属性 title（仅当未自定义 `label`） |
-| `typeSelector` | 类型选择器（仅当未自定义 `label`） |
-| `requiredToggle` | 必填开关（仅当未自定义 `label`） |
-| `deleteButton` | 删除按钮（仅当未自定义 `label`） |
-| `typePanel` | 按 property type **展开的面板**（任意 type，含 enum/Choice；用 `fieldTypeIs`） |
-| `stringFormat` | string 面板内的 **format** 控件（写标准 `format` 关键字；见 `StringFormatContext`） |
+**规则（展开符号）：**
+
+- **未**自定义 `label`：`expandSymbol` 与其它行内子槽一样可单独用更高 rank 覆盖。
+- **已**自定义 `label`：整块接管（**含展开符号**）；`LABEL_CHILD_SLOTS`（含 `expandSymbol`）**全部不派发**。若自定义 label 仍需展开，用 `PropertyLabelContext.expanded` / `canExpand` / `onToggleExpand`。
+
+| Slot | Context 类型 | 自定义什么 | Playground |
+| --- | --- | --- | --- |
+| `label` | `PropertyLabelContext` | 整块属性行（含展开符号） | `/property-label` |
+| `expandSymbol` | `ExpandSymbolContext` | 展开/收起符号（仅未自定义 label） | `/expand-symbol` |
+| `keyInput` | `KeyInputContext` | 属性 key | `/key-input` |
+| `titleInput` | `TitleInputContext` | 属性 title | `/title-input` |
+| `typeSelector` | `TypeSelectorContext` | 类型选择器 | `/type-selector` |
+| `requiredToggle` | `RequiredToggleContext` | 必填开关 | `/required-toggle` |
+| `deleteButton` | `DeleteButtonContext` | 删除按钮 | `/delete-button` |
+| `typePanel` | `TypePanelContext` | 按 type 的展开面板 | `/type-panel` 等 |
+| `stringFormat` | `StringFormatContext` | string 面板内 format 控件 | `/string-formats` |
+
+类型映射：`EditorSlotContextMap`（`@jse/ui-schema` / `@jse/vue` 均导出）。Vue 组件建议 `defineProps<EditorSlotContextMap["expandSymbol"]>()`（或具名 Context 类型）。
 
 ```ts
-import { defineRendererEntry, isSlot, fieldTypeIs, rankWith, pathEndsWith, and } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, fieldTypeIs, rankWith, pathEndsWith } from "@jse/ui-schema";
 // 也可从 @jse/vue 再导出导入
 ```
 
-挂到指定槽 = `isSlot(...)`（`typePanel` 再叠 `fieldTypeIs`）；**当前不提供** `defineLabelRender` / `defineSlotRenderer` 一类糖衣 helper（见 [ADR-0002 Future Work](./adr/0002-property-slot-hierarchy-and-type-panels.md#future-work)）。对照：
+挂到指定槽 = `isSlot(...)`（`typePanel` 再叠 `fieldTypeIs`）。对照：
 
 | 目标位置 | 推荐 `tester` |
 | --- | --- |
-| 整块属性行 | `rankWith(5, isSlot("label"))` |
+| 整块属性行（含展开符号） | `rankWith(5, isSlot("label"))` |
+| 仅展开符号 | `rankWith(5, isSlot("expandSymbol"))` |
 | key | `rankWith(5, isSlot("keyInput"))` |
 | title | `rankWith(5, isSlot("titleInput"))` |
 | 类型选择器 | `rankWith(5, isSlot("typeSelector"))` |
@@ -249,22 +259,91 @@ import { defineRendererEntry, isSlot, fieldTypeIs, rankWith, pathEndsWith, and }
 | string 的 format 控件 | `rankWith(5, isSlot("stringFormat"))` |
 | 仅某路径的 key | `rankWith(5, isSlot("keyInput"), pathEndsWith("country"))` |
 
-### 4.2 自定义 `keyInput`（宿主自管参数）
+### 4.2 各槽 Context / props 参数表
+
+源类型：[`packages/ui-schema/src/types.ts`](../packages/ui-schema/src/types.ts)。下列字段即 Vue 组件 props（`uiOptions` 含 entry `defaultOptions`）。
+
+#### `label` → `PropertyLabelContext`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `name` | `string` | 当前属性 key |
+| `title` | `string` | `schema.title` |
+| `description` | `string` | `schema.description` |
+| `path` | `string[]` | 含属性名的完整路径 |
+| `schema` | `JSONSchema` | 当前节点 schema |
+| `fieldType` | `EditorFieldType` | 推导出的编辑器类型 |
+| `typeOptions` | `EditorFieldType[]` | 可选类型列表 |
+| `required` | `boolean` | 是否必填 |
+| `existingKeys` | `string[]` | 同级其它 key（改名去重） |
+| `expanded` | `boolean` | 展开区是否打开 |
+| `canExpand` | `boolean` | 是否值得展开 |
+| `readOnly?` | `boolean` | 只读 |
+| `errorCount?` | `number` | 校验错误累计 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onRename` | `(newKey) => boolean \| void` | 改名；`false` 表示拒绝 |
+| `onUpdateMeta` | `(meta) => void` | 写 title/description |
+| `onTypeChange` | `(nextType) => void` | 改类型 |
+| `onRequiredToggle` | `() => void` | 切换必填 |
+| `onDelete` | `() => void` | 删除属性 |
+| `onToggleExpand` | `() => void` | 切换展开（子槽已不派发，须自绘） |
 
 ```ts
-import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
-import { markRaw } from "vue";
-import DictKeySelect from "./DictKeySelect.vue";
+defineRendererEntry({
+  name: "compactLabel",
+  renderer: markRaw(CompactPropertyLabel),
+  tester: rankWith(5, isSlot("label")),
+});
+```
 
-const customRenderers = [
-  defineRendererEntry({
-    name: "dictKey",
-    title: "Dict Key Selector",
-    renderer: markRaw(DictKeySelect),
-    tester: rankWith(5, isSlot("keyInput")),
-    defaultOptions: { catalogGroup: "user", allowCustom: true },
-  }),
-];
+Playground：`/property-label`。无内置 `label` entry——只有宿主覆盖。
+
+#### `expandSymbol` → `ExpandSymbolContext`
+
+仅当**未**注册自定义 `label` 时派发。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `expanded` | `boolean` | 当前是否展开 |
+| `canExpand` | `boolean` | `false` 时默认实现渲染对齐用占位 |
+| `path` | `string[]` | 属性路径 |
+| `readOnly?` | `boolean` | 只读 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onToggle` | `() => void` | 切换展开 |
+
+```ts
+defineRendererEntry({
+  name: "textExpand",
+  renderer: markRaw(TextExpandSymbol),
+  tester: rankWith(5, isSlot("expandSymbol")),
+});
+```
+
+Playground：`/expand-symbol`。
+
+#### `keyInput` → `KeyInputContext`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `modelValue` | `string` | 当前 key 草稿 |
+| `path` | `string[]` | 路径 |
+| `mode` | `"create" \| "rename"` | 新建或重命名 |
+| `existingKeys` | `string[]` | 同级已有 key |
+| `disabled?` | `boolean` | 禁用 |
+| `placeholder?` | `string` | 占位 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `title?` / `description?` | `string` | 旁路展示用 meta |
+| `onUpdate` | `(newKey) => void` | 更新草稿 |
+| `onUpdateMeta?` | `(meta) => void` | 写 title/description |
+| `onCommit?` / `onCancel?` | `() => void` | 提交 / 取消 |
+
+```ts
+defineRendererEntry({
+  name: "dictKey",
+  renderer: markRaw(DictKeySelect),
+  tester: rankWith(5, isSlot("keyInput")),
+  defaultOptions: { catalogGroup: "user", allowCustom: true },
+});
 ```
 
 ```vue
@@ -275,114 +354,120 @@ const customRenderers = [
 />
 ```
 
-组件接收 [`KeyInputContext`](../packages/ui-schema/src/types.ts)：`modelValue`、`onUpdate(newKey)`、`uiOptions`（含 entry `defaultOptions`）、可选 `onUpdateMeta`（写 `schema.title` / `description`）等。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
+Playground：`/key-input`。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
 
-label 行内子槽的独立 playground 示例（各一页）：`/key-input`、`/title-input`、`/type-selector`、`/required-toggle`、`/delete-button`。
+#### `titleInput` → `TitleInputContext`
 
-其余行内子槽同理，只换 `isSlot` 与组件：
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `modelValue` | `string` | 当前 title 草稿 |
+| `path` | `string[]` | 路径 |
+| `mode` | `"create" \| "edit"` | 模式 |
+| `disabled?` | `boolean` | 禁用 |
+| `placeholder?` | `string` | 占位 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onUpdate` | `(nextTitle) => void` | 更新草稿 |
+| `onCommit?` / `onCancel?` | `() => void` | 提交 / 取消 |
 
-```ts
-defineRendererEntry({
-  name: "catalogTitle",
-  renderer: markRaw(CatalogTitleInput),
-  tester: rankWith(5, isSlot("titleInput")),
-});
-defineRendererEntry({
-  name: "chipRequired",
-  renderer: markRaw(ChipRequiredToggle),
-  tester: rankWith(5, isSlot("requiredToggle")),
-});
-defineRendererEntry({
-  name: "textDelete",
-  renderer: markRaw(TextDeleteButton),
-  tester: rankWith(5, isSlot("deleteButton")),
-});
-```
+Playground：`/title-input`。
 
-上下文类型：[`TitleInputContext`](../packages/ui-schema/src/types.ts) / [`RequiredToggleContext`](../packages/ui-schema/src/types.ts) / [`DeleteButtonContext`](../packages/ui-schema/src/types.ts)。
+#### `typeSelector` → `TypeSelectorContext`
 
-### 4.3 自定义 `label`（整块属性行）
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `modelValue` | `EditorFieldType` | 当前类型 |
+| `options` | `EditorFieldType[]` | 可选类型 |
+| `path` | `string[]` | 路径 |
+| `readOnly?` | `boolean` | 只读 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onUpdate` | `(nextType) => void` | 改类型 |
 
-```ts
-defineRendererEntry({
-  name: "compactLabel",
-  renderer: markRaw(CompactPropertyLabel),
-  tester: rankWith(5, isSlot("label")),
-});
-```
+收窄类型时同步传 `:disabled-field-types` / `enableEnumType`。自定义 `typeSelector` 且当前 type 不在启用选项中时，**不展示**展开面板。Playground：`/type-selector`。
 
-组件实现 [`PropertyLabelContext`](../packages/ui-schema/src/types.ts)：拿到 `name` / `title` / `fieldType` / `typeOptions` / `required` 以及 `onRename` / `onTypeChange` / `onRequiredToggle` / `onDelete` 等。playground：`/property-label`。
+#### `requiredToggle` → `RequiredToggleContext`
 
-无内置 `label` entry——只有宿主覆盖。自定义后 **不会** 再派发 `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`。
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `required` | `boolean` | 是否必填 |
+| `path` | `string[]` | 路径 |
+| `readOnly?` | `boolean` | 只读 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onToggle` | `() => void` | 切换必填 |
 
-### 4.4 自定义 `typeSelector`
+Playground：`/required-toggle`。
 
-```ts
-import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
-import { markRaw } from "vue";
-import PillTypeSelector from "./PillTypeSelector.vue";
+#### `deleteButton` → `DeleteButtonContext`
 
-const typeRenderers = [
-  defineRendererEntry({
-    name: "pillType",
-    renderer: markRaw(PillTypeSelector),
-    tester: rankWith(5, isSlot("typeSelector")),
-    defaultOptions: { dense: false },
-  }),
-];
-```
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `path` | `string[]` | 路径 |
+| `readOnly?` | `boolean` | 只读 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onDelete` | `() => void` | 删除属性 |
 
-组件实现 [`TypeSelectorContext`](../packages/ui-schema/src/types.ts)：用 `options` 渲染可选 `EditorFieldType`，经 `onUpdate(nextType)` 提交。完整示例见 playground 的 `PillTypeSelector.vue`。注册更高 rank 的 `typeSelector` entry 即可全局覆盖默认下拉。
+Playground：`/delete-button`。
 
-收窄可选类型时请同步传 `:disabled-field-types`（或 `enableEnumType`）。**当自定义了 `typeSelector`，且当前 property type 不在启用选项中时，展开面板不予展示**（避免空白坏面板）。无匹配 `typePanel` 的未知 type 同样不渲染占位。
+#### `typePanel` → `TypePanelContext`
 
-### 4.5 自定义 `typePanel`（任意 type 的展开面板）
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `schema` | `JSONSchema` | 当前节点 |
+| `path` | `string[]` | 路径 |
+| `fieldType` | `EditorFieldType` | 面板对应类型 |
+| `readOnly?` | `boolean` | 只读 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onChange` | `(nextSchema) => void` | 提交下一份**标准** JSON Schema（勿写 `ui:*`） |
 
-展开区按 `fieldType` 派发，不限于 oneOf：
-
-```ts
-import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse/ui-schema";
-import { markRaw } from "vue";
-import CompactStringPanel from "./CompactStringPanel.vue";
-
-const panelRenderers = [
-  defineRendererEntry({
-    name: "compactStringPanel",
-    renderer: markRaw(CompactStringPanel),
-    tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("string")),
-    defaultOptions: { showPattern: false },
-  }),
-];
-```
-
-组件契约见 [`TypePanelContext`](../packages/ui-schema/src/types.ts)（Vue 侧常用 `@change` emit，等价于 `onChange`）。playground：string → `/type-panel`；object → `/object-panel`；array → `/array-panel`（`fieldTypeIs("array")`）。
-
-Choice / 字典导入：注册整块 enum `typePanel`（可在面板内组合导出的 `DefaultOneOfInput`），**整表**一次提交选项，避免触发 store 防循环限速。示例见 playground `/enum-panel`。已**移除**嵌套 `oneOfInput` 槽。
-
-只换 string 的 format 控件（不必整块换 `typePanel`）：
+Vue 侧常用 `@change` emit，等价于 `onChange`。Playground：`/type-panel`、`/object-panel`、`/array-panel`、`/enum-panel`。
 
 ```ts
 defineRendererEntry({
-  name: "pillStringFormat",
-  renderer: markRaw(PillStringFormat),
-  tester: rankWith(5, isSlot("stringFormat")),
+  name: "compactStringPanel",
+  renderer: markRaw(CompactStringPanel),
+  tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("string")),
 });
 ```
 
-实现 [`StringFormatContext`](../packages/ui-schema/src/types.ts)：用 `options` 渲染，经 `onUpdate` 写回 `format`（`"none"` 清除）。选项列表仍可用 `:string-formats` 配置。playground：`/string-formats`。
+#### `stringFormat` → `StringFormatContext`
 
-### 4.6 （已移除）路径 `EditorUiSchema`
+由默认 string `typePanel` 组合派发；整块替换 string `typePanel` 后默认不再出现，除非自定义面板再组合 `StringFormatField`。
 
-`JsonSchemaEditor` / `SchemaVisualEditor` **不再**暴露 `:editor-ui-schema`。历史上的 `ui:renderer` / `ui:options` / `ui:readonly` 等路径指令与 `ui:keyWidget` 等命名槽位指令均已删除。路径细分请用 tester（如 `pathEndsWith("country")`）。
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `modelValue` | `string` | 当前 format（无则空/`none`） |
+| `options` | `{ label, value }[]` | 可选项（受 `:string-formats` 影响） |
+| `path` | `string[]` | 路径 |
+| `schema` | `JSONSchema` | 当前节点 |
+| `readOnly?` | `boolean` | 只读 |
+| `uiOptions?` | `Record<string, unknown>` | entry `defaultOptions` |
+| `onUpdate` | `(nextFormat) => void` | 写回 `format`；`"none"`/空清除 |
 
-### 4.7 推荐用法（本仓唯一主路径）
+Playground：`/string-formats`。
+
+### 4.3 Vue 路径查询 hooks
+
+在 `JsonSchemaEditor` / `SchemaVisualEditor` 子树内（或自行 `provideSchemaStore` + `providePropertyExpandState`）：
+
+| API | 用途 |
+| --- | --- |
+| `useSchemaStore()` | 已有：`getAtPath(path)`、响应式 `schema` |
+| `useSchemaAtPath(path)` | 响应式读取指定路径的 schema 节点 |
+| `usePropertyNode(path)` | schema + `fieldType` + `required` + `name` |
+| `usePropertyExpanded(path)` | `{ expanded, setExpanded, toggle }` UI 展开状态 |
+
+Playground：`/property-hooks`。
+
+### 4.4 （已移除）路径 `EditorUiSchema`
+
+`JsonSchemaEditor` / `SchemaVisualEditor` **不再**暴露 `:editor-ui-schema`。路径细分请用 tester（如 `pathEndsWith("country")`）。
+
+### 4.5 推荐用法（本仓唯一主路径）
 
 1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store）。
-2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发上下文，并将 entry `defaultOptions` 并入组件 `uiOptions`。
+2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架 **provide / inject** 下发 Context，并将 entry `defaultOptions` 并入 `uiOptions`。
+3. 组件 props 类型与槽对齐：`EditorSlotContextMap[slot]`。
 
-本仓库**已移除**路径 `editorUiSchema`、`UiSchemaEditor` / entry `propsSchema` / docgen extractors 元编辑管线。Form UI Schema 与表单控件映射若需要，后续另开 apps/ 或独立仓，勿与核心 Schema 编辑混为一谈。见 [`architecture.md` §3](./architecture.md)。
-
----
+本仓库**已移除**路径 `editorUiSchema`、`UiSchemaEditor` / entry `propsSchema` 元编辑管线。见 [`architecture.md` §3](./architecture.md)。
 
 ## 5. 与参考框架的关系
 

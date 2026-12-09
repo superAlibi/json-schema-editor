@@ -13,7 +13,6 @@ import {
   validateFieldName,
 } from "@jse/core";
 import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse/ui-schema";
-import { ChevronDown, ChevronRight } from "lucide-vue-next";
 import { computed, ref, useId, watch } from "vue";
 import {
   canExpandPropertyBody,
@@ -22,10 +21,12 @@ import {
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "../../composables/useEditorRenderers.ts";
+import { usePropertyExpanded } from "../../composables/usePropertyExpand.ts";
 import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import DeleteButtonField from "../fallbacks/DeleteButtonField.vue";
+import ExpandSymbolField from "../fallbacks/ExpandSymbolField.vue";
 import KeyInputField from "../fallbacks/KeyInputField.vue";
 import RequiredToggleField from "../fallbacks/RequiredToggleField.vue";
 import TitleInputField from "../fallbacks/TitleInputField.vue";
@@ -52,7 +53,6 @@ const t = useTranslation();
 const registry = useEditorRenderers();
 const theme = useThemeClasses();
 
-const expanded = ref(false);
 const isEditingName = ref(false);
 const isEditingTitle = ref(false);
 const tempName = ref(props.name);
@@ -83,6 +83,11 @@ watch(
 );
 
 const currentPath = computed(() => [...props.path, props.name]);
+const {
+  expanded,
+  setExpanded,
+  toggle: toggleExpanded,
+} = usePropertyExpanded(() => currentPath.value);
 
 const effectiveReadOnly = computed(() => Boolean(props.readOnly));
 const hidePropertyMeta = computed(() => shouldHidePropertyMeta(registry.value, currentPath.value));
@@ -128,7 +133,7 @@ const canExpand = computed(() =>
 );
 
 watch(canExpand, (ok) => {
-  if (!ok) expanded.value = false;
+  if (!ok) setExpanded(false);
 });
 
 const title = computed(() => getSchemaTitle(props.schema));
@@ -274,6 +279,8 @@ const labelContext = computed<PropertyLabelContext>(() => ({
   typeOptions: typeOptions.value,
   required: Boolean(props.required),
   existingKeys: siblingKeys.value,
+  expanded: expanded.value,
+  canExpand: canExpand.value,
   readOnly: effectiveReadOnly.value,
   errorCount: errorCount.value,
   uiOptions: labelEntry.value?.defaultOptions,
@@ -282,6 +289,7 @@ const labelContext = computed<PropertyLabelContext>(() => ({
   onTypeChange: handleTypeChange,
   onRequiredToggle: handleRequiredToggle,
   onDelete: handleDelete,
+  onToggleExpand: toggleExpanded,
 }));
 
 const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
@@ -316,29 +324,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
     :data-jse-property="name"
   >
     <div :class="mergeThemeClass('jse-property-row', theme.row)">
-      <button
-        v-if="canExpand"
-        type="button"
-        class="jse-btn jse-btn-ghost jse-btn-icon"
-        :aria-label="expanded ? t.collapse : t.expand"
-        :aria-expanded="expanded"
-        data-jse-expand-toggle
-        @click="expanded = !expanded"
-      >
-        <ChevronDown v-if="expanded" :size="15" aria-hidden="true" />
-        <ChevronRight v-else :size="15" aria-hidden="true" />
-      </button>
-      <span
-        v-else
-        class="jse-btn jse-btn-ghost jse-btn-icon"
-        aria-hidden="true"
-        data-jse-expand-spacer
-        style="visibility: hidden; pointer-events: none;"
-      >
-        <ChevronRight :size="15" />
-      </span>
-
-      <!-- Custom label: whole-row chrome takeover; child slots suppressed. -->
+      <!-- Custom label: whole-row chrome takeover; LABEL_CHILD_SLOTS (incl. expandSymbol) suppressed. -->
       <component
         v-if="labelEntry"
         :is="labelEntry.renderer"
@@ -348,6 +334,15 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
       />
 
       <template v-else>
+        <ExpandSymbolField
+          :expanded="expanded"
+          :can-expand="canExpand"
+          :path="currentPath"
+          :read-only="effectiveReadOnly"
+          :schema="schema"
+          :on-toggle="toggleExpanded"
+        />
+
         <div class="jse-property-main">
           <div class="jse-property-identity">
             <div v-if="!effectiveReadOnly && isEditingName" class="jse-property-key-edit">
