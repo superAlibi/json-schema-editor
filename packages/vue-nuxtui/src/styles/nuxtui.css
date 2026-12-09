@@ -12,7 +12,9 @@
 }
 
 .jse-nuxtui[data-theme="dark"],
-.jse-nuxtui.dark {
+.jse-nuxtui.dark,
+.dark .jse-nuxtui,
+[data-theme="dark"] .jse-nuxtui {
   --jse-nuxtui-bg: #0f172a;
   --jse-nuxtui-elevated: #1e293b;
   --jse-nuxtui-fg: #f8fafc;

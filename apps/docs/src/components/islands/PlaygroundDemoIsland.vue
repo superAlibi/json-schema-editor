@@ -7,26 +7,62 @@ import {
   PLAYGROUND_THEME_KEY,
   type ShellLocale,
 } from "@playground/shellI18n.ts";
-import { type Component, computed, defineAsyncComponent, provide, ref } from "vue";
+import {
+  type Component,
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  provide,
+  ref,
+  watch,
+} from "vue";
+import { watchStarlightDark } from "../../lib/starlightColorMode.ts";
+import { type UiLibKey, UI_LIB_OPTIONS, uiLibToThemeKey } from "../../lib/uiLib.ts";
 
 const props = withDefaults(
   defineProps<{
     demo: string;
     locale?: ShellLocale;
-    theme?: ThemeKey;
+    /** Initial UI kit; color mode always follows Starlight. */
+    uiLib?: UiLibKey;
   }>(),
   {
     locale: "zh",
-    theme: "light",
+    uiLib: "default",
   },
 );
 
 const locale = ref<ShellLocale>(props.locale);
-const themeKey = ref<ThemeKey>(props.theme);
+const uiLib = ref<UiLibKey>(props.uiLib);
+const isDark = ref(false);
+const themeKey = ref<ThemeKey>(uiLibToThemeKey(props.uiLib));
+
+watch(
+  uiLib,
+  (next) => {
+    themeKey.value = uiLibToThemeKey(next);
+  },
+  { immediate: true },
+);
 
 provideTranslation(() => (locale.value === "zh" ? zh : en));
 provide(PLAYGROUND_LOCALE_KEY, locale);
 provide(PLAYGROUND_THEME_KEY, themeKey);
+
+const uiLibAria = computed(() =>
+  locale.value === "zh" ? "UI 库预设" : "UI library preset",
+);
+
+let stopColorWatch: (() => void) | undefined;
+onMounted(() => {
+  stopColorWatch = watchStarlightDark((dark) => {
+    isDark.value = dark;
+  });
+});
+onUnmounted(() => {
+  stopColorWatch?.();
+});
 
 const loaders: Record<string, () => Promise<{ default: Component }>> = {
   schema: () => import("@playground/pages/schema.vue"),
@@ -57,8 +93,9 @@ const DemoPage = computed(() => {
 
 <template>
   <div
-    class="demo-island-shell not-content min-h-[24rem] bg-slate-50 text-slate-900"
-    :class="{ 'dark bg-slate-950 text-slate-100': themeKey === 'dark' }"
+    class="demo-island-shell not-content min-h-[24rem]"
+    :class="isDark ? 'dark' : ''"
+    :data-theme="isDark ? 'dark' : 'light'"
   >
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
       <p class="text-xs text-slate-500 dark:text-slate-400">
@@ -66,19 +103,22 @@ const DemoPage = computed(() => {
         <code class="ml-1">/{{ demo }}</code>
         ·
         <code>client:only="vue"</code>
+        ·
+        <span>{{ isDark ? (locale === "zh" ? "暗色（随站点）" : "Dark (site)") : locale === "zh" ? "亮色（随站点）" : "Light (site)" }}</span>
       </p>
       <div class="flex items-center gap-2">
         <select
-          v-model="themeKey"
+          v-model="uiLib"
           class="jse-select w-auto text-xs"
-          aria-label="Theme"
+          :aria-label="uiLibAria"
         >
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-          <option value="indigo">Indigo</option>
-          <option value="emerald">Emerald</option>
-          <option value="shadcn">shadcn</option>
-          <option value="nuxtui">Nuxt UI</option>
+          <option
+            v-for="opt in UI_LIB_OPTIONS"
+            :key="opt.value"
+            :value="opt.value"
+          >
+            {{ locale === "zh" ? opt.labelZh : opt.labelEn }}
+          </option>
         </select>
         <button
           type="button"
@@ -91,7 +131,7 @@ const DemoPage = computed(() => {
     </div>
 
     <component :is="DemoPage" v-if="DemoPage" />
-    <p v-else class="text-sm text-red-600">
+    <p v-else class="text-sm text-red-600 dark:text-red-400">
       Unknown playground demo:
       <code>{{ demo }}</code>
     </p>
