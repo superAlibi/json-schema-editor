@@ -20,7 +20,7 @@
 | [`specs/`](./specs/) | 能力规格 |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
 
-人读浏览站：[`apps/docs`](../apps/docs)（Astro）。它**链到**本目录 Markdown，不另维护一份正文；Vue playground 案例以 islands 嵌入；React 示例后续也可嵌同一站。编辑器绑定不做 Astro。
+人读浏览站：[`apps/docs`](../apps/docs)（Astro Starlight，三栏由浅入深）。`pnpm sync-docs` 从本目录生成页面（源真相仍在这里）；Vue playground 以 islands 嵌入；不做站级内容 i18n。编辑器绑定不做 Astro。
 
 ## 写新决策时
 

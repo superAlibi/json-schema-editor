@@ -15,7 +15,7 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
 | [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: themes, Choice vs combinator samples, custom renderers, live form preview. |
-| [`@jse/docs`](./apps/docs) | Astro docs site: renders repo `docs/` and embeds playground Vue pages as islands (`client:only="vue"`). Not an Astro editor binding; React islands can share this site later. |
+| [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, embeds playground Vue islands. Not an Astro editor binding; no site-wide content i18n. |
 
 ## Field-type dual mode (important)
 

@@ -1,0 +1,31 @@
+---
+title: 自定义组件
+description: renderer registry（tester + rank）与 playground 示例入口
+sidebar:
+  order: 3
+---
+
+UI 扩展走 **JSON Forms 风格 renderer registry**（`defineRendererEntry` + `tester` / `rank`），不是 RJSF 式 `widgets` map。契约见 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry/) 与 [renderer-registry spec](/deep/specs/renderer-registry/)。
+
+## 思路
+
+1. 用 `defineRendererEntry` 注册组件，并用 `rankWith` / `isSlot(...)` 描述何时命中。
+2. 把 entries 传给 `JsonSchemaEditor` 的 `renderers`（或主题包自带的 entries）。
+3. 自定义组件**自管**状态与参数；框架在渲染时 provide/inject 上下文。
+
+完整代码与注意事项见 [使用指南 · 自定义 renderer](/guides/usage/)。
+
+## 可交互示例
+
+下列页面直接嵌入 `apps/playground` 的 Vue 单页（`client:only="vue"`）。按槽位 / typePanel 拆开，互不影响：
+
+| 示例 | 演示什么 |
+| --- | --- |
+| [Schema Editor](/demos/schema/) | 默认编辑器（无自定义插槽） |
+| [keyInput](/demos/key-input/) | 自定义属性名输入 |
+| [titleInput](/demos/title-input/) | 自定义标题输入 |
+| [typeSelector](/demos/type-selector/) | 自定义类型选择 |
+| [typePanel 系列](/demos/type-panel/) | 类型面板（string / object / array / enum） |
+| [property hooks](/demos/property-hooks/) | 展开与路径 hooks |
+
+完整列表见 [Vue 示例](/demos/)。独立 playground 壳层仍可用：`pnpm --filter @jse/playground dev`。

@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync-docs": "node ./scripts/sync-repo-docs.mjs && node ./scripts/generate-demo-pages.mjs",
+    "predev": "pnpm sync-docs",
     "dev": "astro dev --host 0.0.0.0 --port 4321",
+    "prebuild": "pnpm sync-docs",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0 --port 4321",
+    "pretypecheck": "pnpm sync-docs",
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@astrojs/starlight": "^0.34.8",
     "@astrojs/vue": "^5.1.0",
     "@jse/core": "workspace:*",
     "@jse/ui-schema": "workspace:*",
@@ -17,7 +22,6 @@
     "@jse/vue-nuxtui": "workspace:*",
     "@jse/vue-shadcn": "workspace:*",
     "astro": "^5.13.0",
-    "marked": "^15.0.12",
     "vue": "^3.5.24"
   },
   "devDependencies": {

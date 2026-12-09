@@ -12,7 +12,7 @@
 | [`docs/adr/`](./docs/adr/) | **为什么**这样定（决策，接受后不改写，只 supersede） |
 | [`docs/specs/`](./docs/specs/) | **系统现在怎样表现**（RFC 2119 需求） |
 | [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md) | 与 jsonjoy-builder 的缺口跟踪 |
-| [`apps/docs`](./apps/docs) | Astro 文档站（渲染 `docs/` + Vue playground islands；**非** Astro 编辑器绑定） |
+| [`apps/docs`](./apps/docs) | Astro **Starlight** 文档站（由浅入深侧栏；同步 `docs/` + Vue islands；**非** Astro 编辑器绑定；不做站级 i18n） |
 
 组织原则（相对纯 ADR+Spec 的补充）：**ADR = 决策记忆，Spec = 当前真相，AGENTS.md = 路由**。不引入完整 OpenSpec `changes/` 流水线，除非变更开始需要并行提案评审。
 

@@ -1,0 +1,28 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+---
+
+<Default>
+  <slot />
+</Default>
+<p class="jse-site-footer-note">
+  <a href="/about/acknowledgements/">致谢</a>
+  · 灵感来自 jsonjoy-builder / JSON Forms / RJSF 等 · 详见
+  <a href="https://github.com/superAlibi/json-schema-editor/blob/main/NOTICE">NOTICE</a>
+</p>
+
+<style>
+  .jse-site-footer-note {
+    margin: 1.25rem 0 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    text-align: center;
+  }
+  .jse-site-footer-note a {
+    color: var(--sl-color-gray-2);
+    text-underline-offset: 0.12em;
+  }
+  .jse-site-footer-note a:hover {
+    color: var(--sl-color-white);
+  }
+</style>

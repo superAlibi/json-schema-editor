@@ -1,0 +1,65 @@
+---
+title: 安装与快速开始
+description: 最小依赖装好 @jse/vue，渲染第一个 JsonSchemaEditor
+sidebar:
+  order: 1
+---
+
+面向集成方的最短路径。完整说明见 [使用指南](/guides/usage/)。
+
+## 安装
+
+```bash
+pnpm add @jse/vue vue
+
+# 可选主题包
+pnpm add @jse/vue-shadcn
+# 或
+pnpm add @jse/vue-nuxtui
+```
+
+样式按需引入：
+
+```ts
+import "@jse/vue/styles.css";   // 完整编辑器样式 + tokens
+import "@jse/vue/tokens.css";   // 仅 --jse-* 变量
+import "@jse/vue/tailwind.css"; // Tailwind v4 @theme 映射
+```
+
+本仓库本地：
+
+```bash
+pnpm install
+pnpm docs        # 本文档站 → http://0.0.0.0:4321
+pnpm dev         # Vue playground → http://0.0.0.0:5173
+```
+
+## 最小示例
+
+`JsonSchemaEditor` 使用 `:schema` + `@update:schema`（**不是** `v-model`）。
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/vue";
+import "@jse/vue/styles.css";
+
+const schema = ref<JSONSchema>({
+  type: "object",
+  properties: {
+    username: { type: "string", title: "Username" },
+    age: { type: "integer", minimum: 0, title: "Age" },
+  },
+});
+</script>
+
+<template>
+  <JsonSchemaEditor :schema="schema" @update:schema="schema = $event" />
+</template>
+```
+
+## 接下来
+
+1. 读 [使用指南](/guides/usage/)：编辑行为、Choice vs combinator、主题。
+2. 需要换控件时看 [自定义组件](/guides/custom-components/) 与 [Vue 示例](/demos/)。
+3. 设计取舍再进 [架构](/deep/architecture/) / [ADR](/deep/adr/0001-jsonforms-style-renderer-registry/)。

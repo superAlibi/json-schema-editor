@@ -1,0 +1,29 @@
+---
+title: Vue 示例
+description: playground 页面以 Vue islands 嵌入文档站
+sidebar:
+  order: 0
+---
+
+import { LinkCard, CardGrid } from "@astrojs/starlight/components";
+
+每个示例对应 `apps/playground/src/pages/<id>.vue`，在本站用 `client:only="vue"` 水合。  
+React 示例后续可经 `@astrojs/react` 嵌同一文档站。
+
+<CardGrid>
+  <LinkCard title="Schema Editor" href="/demos/schema/" description="默认数据 Schema 编辑器" />
+  <LinkCard title="keyInput" href="/demos/key-input/" description="DictKeySelect" />
+  <LinkCard title="titleInput" href="/demos/title-input/" description="CatalogTitleInput" />
+  <LinkCard title="typeSelector" href="/demos/type-selector/" description="PillTypeSelector" />
+  <LinkCard title="requiredToggle" href="/demos/required-toggle/" />
+  <LinkCard title="deleteButton" href="/demos/delete-button/" />
+  <LinkCard title="expandSymbol" href="/demos/expand-symbol/" />
+  <LinkCard title="label" href="/demos/property-label/" description="父槽位压制子槽位" />
+  <LinkCard title="enum typePanel" href="/demos/enum-panel/" />
+  <LinkCard title="string typePanel" href="/demos/type-panel/" />
+  <LinkCard title="object typePanel" href="/demos/object-panel/" />
+  <LinkCard title="array typePanel" href="/demos/array-panel/" />
+  <LinkCard title="stringFormats" href="/demos/string-formats/" />
+  <LinkCard title="property hooks" href="/demos/property-hooks/" />
+  <LinkCard title="Live preview" href="/demos/preview/" description="表单预览 + Ajv" />
+</CardGrid>

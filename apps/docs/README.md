@@ -1,23 +1,27 @@
 # `@jse/docs`
 
-Astro 文档站（**不是**编辑器 Astro 绑定）。
+Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。
 
-- 渲染仓库根目录 [`docs/`](../../docs/)（usage / architecture / ADR / specs）——不复制正文。
-- 将 [`@jse/playground`](../playground) 的 Vue 页面以 **Vue islands**（`client:only="vue"`）嵌入 `/demos/*`。
-- React 示例后续可用 `@astrojs/react` 嵌同一站；与并行中的 React schema binding 无关。
+- 三栏文档布局：左侧栏 · 正文 · 右侧本页 TOC（Starlight 默认）
+- 侧栏由浅入深：**开始 → 自定义组件 / Vue 示例 → 深入（架构 / ADR / Specs）**
+- 仓库 [`docs/`](../../docs/) 仍是 Markdown 源真相；`pnpm sync-docs` 生成对应页面
+- playground Vue 页以 `client:only="vue"` islands 嵌入 `/demos/*`
+- **不做站级内容国际化**（Starlight UI 固定简体中文 chrome）
+- [致谢](./src/content/docs/about/acknowledgements.mdx)页 + 页脚入口（对齐 README / NOTICE）
+- React 示例后续可用 `@astrojs/react` 嵌同一站
 
-## 运行
+## 运行 / 预览
 
 ```bash
 # 仓库根目录
 pnpm install
 pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build
-pnpm --filter @jse/vue-shadcn build && pnpm --filter @jse/vue-nuxtui build   # demos 主题包
-pnpm --filter @jse/docs dev
+pnpm --filter @jse/vue-shadcn build && pnpm --filter @jse/vue-nuxtui build   # demos 主题
+pnpm docs
 # → http://0.0.0.0:4321
 ```
 
-构建静态站：
+静态构建：
 
 ```bash
 pnpm --filter @jse/docs build
@@ -28,32 +32,15 @@ pnpm --filter @jse/docs preview
 
 ```text
 apps/docs/
-  astro.config.mjs          # @astrojs/vue + alias → playground / docs
-  src/
-    layouts/DocsLayout.astro
-    lib/repoDocs.ts         # 读取并渲染 ../../docs/*.md
-    lib/demos.ts            # playground 路由目录
-    components/islands/
-      PlaygroundDemoIsland.vue   # provide locale/theme，动态 import playground 页
-    pages/
-      index.astro
-      guide/[slug].astro    # usage / architecture / …
-      adr/[slug].astro
-      specs/[slug].astro
-      demos/[id].astro      # Vue islands
+  astro.config.mjs              # Starlight sidebar + @astrojs/vue
+  scripts/sync-repo-docs.mjs    # docs/ → src/content/docs/deep|guides
+  scripts/generate-demo-pages.mjs
+  src/content/docs/
+    index.mdx                   # splash
+    guides/                     # 开始 / 用法 / 自定义概览
+    demos/*.mdx                 # Vue islands
+    deep/                       # architecture · adr · specs
+  src/components/islands/PlaygroundDemoIsland.vue
 ```
 
-Vite aliases：
-
-| Alias | Target |
-| --- | --- |
-| `@repo-docs` | 仓库 `docs/` |
-| `@playground` | `apps/playground/src` |
-
-## 与 playground 的关系
-
-| | Playground | Docs site |
-| --- | --- | --- |
-| 用途 | 完整交互 demo 壳 | 文档浏览 + 嵌入式 islands |
-| 命令 | `pnpm --filter @jse/playground dev` | `pnpm --filter @jse/docs dev` |
-| 源码 | 页面权威实现 | import 同一 `.vue` 文件 |
+改了仓库 `docs/*.md` 后跑一次 `pnpm --filter @jse/docs sync-docs`（`dev` / `build` 会自动 pre 跑）。

@@ -1,0 +1,33 @@
+---
+title: 致谢
+description: 灵感来源与第三方版权说明（与根目录 README / NOTICE 对齐）
+sidebar:
+  order: 1
+---
+
+本仓库是**可视化编写 JSON Schema** 的编辑器，不是通用「按 Schema 渲染业务表单」运行时。设计与实现借鉴了下列项目；版权与许可证细节以仓库根目录 [`NOTICE`](https://github.com/superAlibi/json-schema-editor/blob/main/NOTICE) 与 [README · Attribution & License](https://github.com/superAlibi/json-schema-editor/blob/main/README.md#attribution--license) 为准。本站许可证为 MIT（[`LICENSE`](https://github.com/superAlibi/json-schema-editor/blob/main/LICENSE)）。
+
+## 灵感与参考
+
+| 项目 | 在本仓库中的角色 |
+| --- | --- |
+| [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) | Vue 移植基线（schema 类型、store 模式、属性行 UX 等） |
+| [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) | 原 React schema builder；组合子编辑与相关编辑行为 |
+| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | JSON Forms 风格 **renderer registry**（`tester` + `rank`） |
+| [`rjsf-team/react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form) | 早期 UI Schema / widgets 思路；本仓库**已切换**为 JSON Forms 风格 registry，请勿按 RJSF widget map 集成 |
+
+Clone 参考：
+
+```text
+git@github.com:lovasoa/jsonjoy-builder.git
+git@github.com:eclipsesource/jsonforms.git
+git@github.com:rjsf-team/react-jsonschema-form.git
+```
+
+## 本仓库的主要差异（摘要）
+
+- 无头核心抽到 `@jse/core`，UI 定义在 `@jse/ui-schema`，视图适配器（如 `@jse/vue`）可替换
+- 扩展点是 `{ renderer, tester }[]`，不是 RJSF 式 `widgets` / `fields` map
+- 产品 Choice（带标签的 `oneOf`）与真组合子 `oneOf` / `anyOf` / `allOf` 双模式
+
+更多对标与缺口： [jsonjoy-builder 缺口](/deep/jsonjoy-builder-gap/) · 决策背景：[ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry/) · 用法里的致谢表：[使用指南](/guides/usage/)。
