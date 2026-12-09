@@ -1,14 +1,25 @@
 ---
 title: "label"
 description: "自定义 label 父槽位。"
+template: splash
+tableOfContents: false
+prev: false
+next: false
 sidebar:
   order: 8
 ---
 
 import PlaygroundDemoIsland from "../../../components/islands/PlaygroundDemoIsland.vue";
 
-源页面 `apps/playground/src/pages/property-label.vue`。
+<div class="jse-demo-page">
+  <p class="jse-demo-toolbar">
+    <a href="/demos/">← Vue 示例</a>
+    <span class="jse-demo-toolbar__meta">
+      playground <code>/property-label</code> · 全宽演示（无侧栏 / TOC）
+    </span>
+  </p>
 
-<PlaygroundDemoIsland client:only="vue" demo="property-label">
-  <p slot="fallback">正在加载 Vue island…</p>
-</PlaygroundDemoIsland>
+  <PlaygroundDemoIsland client:only="vue" demo="property-label">
+    <p slot="fallback">正在加载 Vue island…</p>
+  </PlaygroundDemoIsland>
+</div>

@@ -4,6 +4,7 @@
     "baseUrl": ".",
     "paths": {
       "@playground/*": ["../playground/src/*"],
+      "@playground-react/*": ["../playground-react/src/*"],
       "@repo-docs/*": ["../../docs/*"]
     },
     "jsx": "preserve"

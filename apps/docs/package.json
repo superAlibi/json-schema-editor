@@ -4,30 +4,39 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync-docs": "node ./scripts/sync-repo-docs.mjs && node ./scripts/generate-demo-pages.mjs",
+    "sync-docs": "node ./scripts/sync-repo-docs.mjs && node ./scripts/generate-demo-pages.mjs && node ./scripts/generate-react-demo-pages.mjs",
     "predev": "pnpm sync-docs",
     "dev": "astro dev --host 0.0.0.0 --port 4321",
     "prebuild": "pnpm sync-docs",
     "build": "astro build",
+    "build:site": "node ./scripts/build-site.mjs",
     "preview": "astro preview --host 0.0.0.0 --port 4321",
+    "deploy": "pnpm build:site && wrangler pages deploy dist --project-name=jse-docs",
     "pretypecheck": "pnpm sync-docs",
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@astrojs/react": "^4.4.2",
     "@astrojs/starlight": "^0.34.8",
     "@astrojs/vue": "^5.1.0",
     "@jse/core": "workspace:*",
+    "@jse/react": "workspace:*",
     "@jse/ui-schema": "workspace:*",
     "@jse/vue": "workspace:*",
     "@jse/vue-nuxtui": "workspace:*",
     "@jse/vue-shadcn": "workspace:*",
     "astro": "^5.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "vue": "^3.5.24"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@tailwindcss/vite": "^4.1.18",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.1.18",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "wrangler": "^4.172.1"
   }
 }

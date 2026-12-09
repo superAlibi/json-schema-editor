@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import vue from "@astrojs/vue";
 import tailwindcss from "@tailwindcss/vite";
@@ -14,7 +15,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "JSE Docs",
-      description: "可扩展 JSON Schema 编辑器文档（Astro Starlight + Vue islands）",
+      description: "可扩展 JSON Schema 编辑器文档（Astro Starlight + Vue/React islands）",
       // Monolingual Chinese UI chrome — not full content i18n.
       defaultLocale: "root",
       locales: {
@@ -44,6 +45,10 @@ export default defineConfig({
               label: "Vue 示例",
               autogenerate: { directory: "demos" },
             },
+            {
+              label: "React 示例",
+              autogenerate: { directory: "demos-react" },
+            },
           ],
         },
         {
@@ -72,12 +77,14 @@ export default defineConfig({
       customCss: ["./src/styles/global.css"],
     }),
     vue({ appEntrypoint: "/src/vue-app.ts" }),
+    react(),
   ],
   vite: {
     plugins: [tailwindcss()],
     resolve: {
       alias: {
         "@playground": path.resolve(repoRoot, "apps/playground/src"),
+        "@playground-react": path.resolve(repoRoot, "apps/playground-react/src"),
         "@repo-docs": path.resolve(repoRoot, "docs"),
       },
     },
@@ -90,12 +97,16 @@ export default defineConfig({
     optimizeDeps: {
       include: [
         "vue",
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
         "zod",
         "clsx",
         "tailwind-merge",
         "ajv",
         "ajv-formats",
         "lucide-vue-next",
+        "lucide-react",
         "@codemirror/view",
         "@codemirror/state",
         "@codemirror/lang-json",
@@ -106,4 +117,3 @@ export default defineConfig({
     },
   },
 });
-

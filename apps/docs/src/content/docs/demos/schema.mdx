@@ -1,14 +1,25 @@
 ---
 title: "Schema Editor"
 description: "默认数据 Schema 编辑器（推断 / 校验）。"
+template: splash
+tableOfContents: false
+prev: false
+next: false
 sidebar:
   order: 1
 ---
 
 import PlaygroundDemoIsland from "../../../components/islands/PlaygroundDemoIsland.vue";
 
-源页面 `apps/playground/src/pages/schema.vue`。
+<div class="jse-demo-page">
+  <p class="jse-demo-toolbar">
+    <a href="/demos/">← Vue 示例</a>
+    <span class="jse-demo-toolbar__meta">
+      playground <code>/schema</code> · 全宽演示（无侧栏 / TOC）
+    </span>
+  </p>
 
-<PlaygroundDemoIsland client:only="vue" demo="schema">
-  <p slot="fallback">正在加载 Vue island…</p>
-</PlaygroundDemoIsland>
+  <PlaygroundDemoIsland client:only="vue" demo="schema">
+    <p slot="fallback">正在加载 Vue island…</p>
+  </PlaygroundDemoIsland>
+</div>

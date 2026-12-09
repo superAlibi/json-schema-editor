@@ -25,7 +25,7 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
     [安装与快速开始](/guides/getting-started/) · [完整使用指南](/guides/usage/)
   </Card>
   <Card title="自定义组件" icon="puzzle">
-    [扩展点概览](/guides/custom-components/) · [Vue playground islands](/demos/)
+    [扩展点概览](/guides/custom-components/) · [Vue 示例](/demos/) · [React 示例](/demos-react/)
   </Card>
   <Card title="深入" icon="open-book">
     [架构](/deep/architecture/) · [ADR](/deep/adr/0001-jsonforms-style-renderer-registry/) · [Specs](/deep/specs/renderer-registry/)
@@ -38,5 +38,5 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
 ## 边界
 
 - 文档站用 **Astro Starlight**；**不做** Astro 编辑器绑定。
-- Vue 示例以 islands（`client:only="vue"`）嵌入；React 示例后续可用 `@astrojs/react` 同站嵌入。
+- Vue / React 示例以 islands 嵌入（`client:only="vue"` / `client:only="react"`）；demo 页为全宽 splash。
 - 仓库 [`docs/`](https://github.com/superAlibi/json-schema-editor/tree/main/docs) 仍是 Markdown 源真相（本站 `pnpm sync-docs` 生成对应页面）。

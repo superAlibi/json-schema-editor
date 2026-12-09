@@ -1,5 +1,6 @@
 /**
  * Emit Starlight MDX pages that embed playground Vue islands.
+ * Individual demos use splash (full-width, no sidebar/TOC).
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -32,21 +33,32 @@ async function main() {
     const body = `---
 title: ${JSON.stringify(title)}
 description: ${JSON.stringify(description)}
+template: splash
+tableOfContents: false
+prev: false
+next: false
 sidebar:
   order: ${order}
 ---
 
 import PlaygroundDemoIsland from "../../../components/islands/PlaygroundDemoIsland.vue";
 
-源页面 \`apps/playground/src/pages/${id}.vue\`。
+<div class="jse-demo-page">
+  <p class="jse-demo-toolbar">
+    <a href="/demos/">← Vue 示例</a>
+    <span class="jse-demo-toolbar__meta">
+      playground <code>/${id}</code> · 全宽演示（无侧栏 / TOC）
+    </span>
+  </p>
 
-<PlaygroundDemoIsland client:only="vue" demo="${id}">
-  <p slot="fallback">正在加载 Vue island…</p>
-</PlaygroundDemoIsland>
+  <PlaygroundDemoIsland client:only="vue" demo="${id}">
+    <p slot="fallback">正在加载 Vue island…</p>
+  </PlaygroundDemoIsland>
+</div>
 `;
     await fs.writeFile(path.join(outDir, `${id}.mdx`), body, "utf8");
   }
-  console.log(`Generated ${demos.length} demo MDX pages`);
+  console.log(`Generated ${demos.length} full-width demo MDX pages`);
 }
 
 main().catch((err) => {

@@ -4,15 +4,80 @@
 /* Island demos only — Starlight owns the chrome / prose theme. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Full-width demo splash pages: stretch Starlight content column. */
+main:has(.jse-demo-page) {
+  --sl-content-width: min(96rem, calc(100vw - 2rem));
+}
+
+.jse-demo-page {
+  width: 100%;
+  max-width: min(96rem, 100%);
+  margin-inline: auto;
+}
+
+.jse-demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+.jse-demo-toolbar a {
+  color: var(--sl-color-accent-high);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.jse-demo-toolbar a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.jse-demo-toolbar__meta code {
+  font-size: 0.85em;
+}
+
 .demo-island-shell {
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.75rem;
   background: var(--sl-color-bg);
   padding: 1rem;
-  margin-block: 1rem;
+  margin-block: 0.25rem 1rem;
+  min-height: min(70vh, 48rem);
 }
 
 /* Keep playground Tailwind utilities usable inside islands without fighting Starlight. */
 .demo-island-shell :where(a) {
   color: inherit;
+}
+
+/* React playground-react pill stringFormat (island-local). */
+.react-demo-island .pill-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.react-demo-island .pill-format button {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.react-demo-island .pill-format button[data-active="true"] {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.react-demo-island .pill-format button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
