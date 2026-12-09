@@ -86,5 +86,24 @@ export default defineConfig({
         allow: [repoRoot],
       },
     },
+    // Pre-bundle island deps so cold `astro dev` does not 504 mid-hydration.
+    optimizeDeps: {
+      include: [
+        "vue",
+        "zod",
+        "clsx",
+        "tailwind-merge",
+        "ajv",
+        "ajv-formats",
+        "lucide-vue-next",
+        "@codemirror/view",
+        "@codemirror/state",
+        "@codemirror/lang-json",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/theme-one-dark",
+      ],
+    },
   },
 });
+
