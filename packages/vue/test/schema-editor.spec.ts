@@ -81,9 +81,17 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
         schema: { type: "object", properties: {} },
         showJsonEditor: true,
       },
+      attachTo: document.body,
     });
+    await nextTick();
 
-    const textarea = wrapper.find("[data-jse-json-textarea]");
+    const host = wrapper.find("[data-jse-json-textarea]").element as HTMLElement;
+    const editorEl = host.querySelector(".cm-editor");
+    expect(editorEl).toBeTruthy();
+    const { EditorView } = await import("../src/components/editor/jsonSourceEditor.ts");
+    const view = EditorView.findFromDOM(editorEl as HTMLElement);
+    expect(view).toBeTruthy();
+
     const nextSchema: JSONSchema = {
       type: "object",
       properties: {
@@ -92,12 +100,19 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
       required: ["title"],
     };
 
-    await textarea.setValue(JSON.stringify(nextSchema, null, 2));
+    view!.dispatch({
+      changes: {
+        from: 0,
+        to: view!.state.doc.length,
+        insert: JSON.stringify(nextSchema, null, 2),
+      },
+    });
     await nextTick();
 
     expect(wrapper.find('[data-jse-property="title"]').exists()).toBe(true);
     const emitted = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect(emitted.properties?.title).toEqual({ type: "string" });
+    wrapper.unmount();
   });
 
   it("allows SchemaVisualEditor to work standalone with :schema and @update:schema", async () => {

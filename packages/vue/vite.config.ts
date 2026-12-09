@@ -21,7 +21,13 @@ export default defineConfig({
       cssFileName: "styles",
     },
     rollupOptions: {
-      external: ["vue", "@jse/core", "@jse/ui-schema", "lucide-vue-next"],
+      external: [
+        "vue",
+        "@jse/core",
+        "@jse/ui-schema",
+        "lucide-vue-next",
+        /^@codemirror\//,
+      ],
     },
     cssCodeSplit: false,
     sourcemap: true,
