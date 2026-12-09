@@ -1,0 +1,26 @@
+---
+title: "React stringFormat"
+description: "自定义 stringFormat renderer（PillStringFormat，对齐 playground-react）。"
+template: splash
+tableOfContents: false
+prev: false
+next: false
+sidebar:
+  order: 2
+---
+
+import PlaygroundReactDemoIsland from "../../../components/islands/PlaygroundReactDemoIsland.tsx";
+
+{/* not-content: opt out of Starlight markdown margins / svg display:block */}
+<div class="jse-demo-page not-content">
+  <p class="jse-demo-toolbar">
+    <a href="/demos-react/">← React 示例</a>
+    <span class="jse-demo-toolbar__meta">
+      playground-react <code>/string-format</code> · 全宽演示（无侧栏 / TOC）
+    </span>
+  </p>
+
+  <PlaygroundReactDemoIsland client:only="react" demo="string-format">
+    <p slot="fallback">正在加载 React island…</p>
+  </PlaygroundReactDemoIsland>
+</div>

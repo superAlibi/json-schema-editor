@@ -20,6 +20,8 @@
 | [`specs/`](./specs/) | 能力规格 |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
 
+人读浏览站：[`apps/docs`](../apps/docs)（Astro Starlight，三栏由浅入深）。`pnpm sync-docs` 从本目录生成页面（源真相仍在这里）；Vue playground 以 islands 嵌入；不做站级内容 i18n。编辑器绑定不做 Astro。
+
 ## 写新决策时
 
 1. 在 `docs/adr/` 新增 `NNNN-slug.md`（序号递增）。

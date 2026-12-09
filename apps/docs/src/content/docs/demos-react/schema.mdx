@@ -1,0 +1,26 @@
+---
+title: "React Schema Editor"
+description: "默认 @jse/react JsonSchemaEditor（无自定义插槽）。"
+template: splash
+tableOfContents: false
+prev: false
+next: false
+sidebar:
+  order: 1
+---
+
+import PlaygroundReactDemoIsland from "../../../components/islands/PlaygroundReactDemoIsland.tsx";
+
+{/* not-content: opt out of Starlight markdown margins / svg display:block */}
+<div class="jse-demo-page not-content">
+  <p class="jse-demo-toolbar">
+    <a href="/demos-react/">← React 示例</a>
+    <span class="jse-demo-toolbar__meta">
+      playground-react <code>/schema</code> · 全宽演示（无侧栏 / TOC）
+    </span>
+  </p>
+
+  <PlaygroundReactDemoIsland client:only="react" demo="schema">
+    <p slot="fallback">正在加载 React island…</p>
+  </PlaygroundReactDemoIsland>
+</div>

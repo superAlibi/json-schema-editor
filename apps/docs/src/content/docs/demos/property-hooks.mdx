@@ -1,0 +1,26 @@
+---
+title: "property hooks"
+description: "属性树 hooks / expand。"
+template: splash
+tableOfContents: false
+prev: false
+next: false
+sidebar:
+  order: 14
+---
+
+import PlaygroundDemoIsland from "../../../components/islands/PlaygroundDemoIsland.vue";
+
+{/* not-content: opt out of Starlight markdown margins / svg display:block */}
+<div class="jse-demo-page not-content">
+  <p class="jse-demo-toolbar">
+    <a href="/demos/">← Vue 示例</a>
+    <span class="jse-demo-toolbar__meta">
+      playground <code>/property-hooks</code> · 全宽演示（无侧栏 / TOC）
+    </span>
+  </p>
+
+  <PlaygroundDemoIsland client:only="vue" demo="property-hooks">
+    <p slot="fallback">正在加载 Vue island…</p>
+  </PlaygroundDemoIsland>
+</div>

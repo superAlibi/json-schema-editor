@@ -46,6 +46,7 @@ body {
 .pill-format button {
   border: 1px solid #d1d5db;
   background: #fff;
+  color: #111827;
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   font-size: 0.8rem;
