@@ -7,8 +7,6 @@
   "sideEffects": [
     "*.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -16,15 +14,15 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css",
-    "./tokens.css": "./dist/tokens.css",
-    "./tailwind.css": "./dist/tailwind.css"
+    "./styles.css": "./dist/styles/editor.css",
+    "./tokens.css": "./dist/styles/tokens.css",
+    "./tailwind.css": "./dist/styles/tailwind-preset.css"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "vite build && cp src/styles/tokens.css dist/tokens.css && cp src/styles/tailwind-preset.css dist/tailwind.css",
+    "build": "tsc -p tsconfig.build.json && cp -R src/styles dist/styles",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -51,7 +49,6 @@
     "happy-dom": "^20.8.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "vite": "^6.4.1",
-    "vite-plugin-dts": "^4.5.4"
+    "vite": "^6.4.1"
   }
 }
