@@ -205,7 +205,7 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 3. **不**暴露路径级 `editorUiSchema` / `ui:*`；覆盖内置 = 注册更高 rank 的同 slot entry（路径细分可用 `pathEndsWith`）。
 4. 内置 defaults 通常为 rank `1`；主题包 rank `2`；应用覆盖建议 `≥ 5`。
 
-槽位树（包含关系）：
+槽位树（包含关系；mermaid 图见 [ADR-0002 §1](./adr/0002-property-slot-hierarchy-and-type-panels.md#1-属性树--插槽层级)）：
 
 ```text
 label                 ← 可选父槽：整块接管属性行 chrome

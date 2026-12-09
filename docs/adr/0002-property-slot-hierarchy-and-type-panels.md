@@ -34,6 +34,36 @@ typePanel             ← 与 label 同级：按 fieldType 展开的面板
 └── stringFormat      ← string 面板内控件子槽（首批；其它 type 可按需追加）
 ```
 
+```mermaid
+flowchart TB
+  card["SchemaPropertyEditor<br/>属性卡片"]
+
+  subgraph row["属性行 chrome"]
+    direction TB
+    label["label<br/>可选父槽 · 无内置 entry"]
+    keyInput["keyInput"]
+    titleInput["titleInput"]
+    typeSelector["typeSelector"]
+    requiredToggle["requiredToggle"]
+    deleteButton["deleteButton"]
+    label -.->|自定义 label 时<br/>子槽全部不派发| keyInput
+    label -.-> titleInput
+    label -.-> typeSelector
+    label -.-> requiredToggle
+    label -.-> deleteButton
+  end
+
+  subgraph panel["展开区"]
+    direction TB
+    typePanel["typePanel<br/>按 fieldType 派发"]
+    stringFormat["stringFormat<br/>string 面板内子槽 · 首批"]
+    typePanel -->|默认 StringEditor 组合| stringFormat
+  end
+
+  card --> row
+  card --> panel
+```
+
 规则：
 
 - **未**注册自定义 `label` 时：其子槽可各自用更高 rank 覆盖内置实现。
