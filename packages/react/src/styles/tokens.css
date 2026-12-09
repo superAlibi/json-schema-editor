@@ -1,0 +1,56 @@
+/* Semantic design tokens for @jse/vue (and future @jse/react / @jse/solid) */
+
+:root,
+.jse-root {
+  --jse-bg: #ffffff;
+  --jse-surface: #ffffff;
+  --jse-surface-muted: #f8fafc;
+  --jse-surface-hover: #f1f5f9;
+  --jse-border: #e2e8f0;
+  --jse-border-strong: #cbd5e1;
+  --jse-text: #0f172a;
+  --jse-text-muted: #64748b;
+  --jse-primary: #2563eb;
+  --jse-primary-hover: #1d4ed8;
+  --jse-primary-fg: #ffffff;
+  --jse-primary-soft: rgba(37, 99, 235, 0.1);
+  --jse-danger: #dc2626;
+  --jse-danger-soft: rgba(220, 38, 38, 0.1);
+  --jse-success: #16a34a;
+  --jse-success-soft: rgba(22, 163, 74, 0.12);
+  --jse-warning: #d97706;
+  --jse-warning-soft: rgba(217, 119, 6, 0.12);
+  --jse-ring: rgba(37, 99, 235, 0.25);
+  --jse-radius: 0.5rem;
+  --jse-radius-sm: 0.375rem;
+  --jse-font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --jse-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --jse-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+}
+
+.dark .jse-root,
+.jse-root.dark,
+[data-theme="dark"] .jse-root,
+.jse-root[data-theme="dark"] {
+  --jse-bg: #0f172a;
+  --jse-surface: #1e293b;
+  --jse-surface-muted: #162032;
+  --jse-surface-hover: #334155;
+  --jse-border: #334155;
+  --jse-border-strong: #475569;
+  --jse-text: #f8fafc;
+  --jse-text-muted: #94a3b8;
+  --jse-primary: #60a5fa;
+  --jse-primary-hover: #3b82f6;
+  --jse-primary-fg: #0f172a;
+  --jse-primary-soft: rgba(96, 165, 250, 0.16);
+  --jse-danger: #f87171;
+  --jse-danger-soft: rgba(248, 113, 113, 0.16);
+  --jse-success: #4ade80;
+  --jse-success-soft: rgba(74, 222, 128, 0.16);
+  --jse-warning: #fbbf24;
+  --jse-warning-soft: rgba(251, 191, 36, 0.16);
+  --jse-ring: rgba(96, 165, 250, 0.3);
+  --jse-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.55);
+}

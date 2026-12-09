@@ -16,7 +16,7 @@
 | --- | --- |
 | [`usage.md`](./usage.md) | 安装、快速开始、编辑用法、自定义 renderer |
 | [`architecture.md`](./architecture.md) | 包拓扑与分层总览 |
-| [`adr/`](./adr/) | 架构决策记录（如 [0001](./adr/0001-jsonforms-style-renderer-registry.md)、[0002](./adr/0002-property-slot-hierarchy-and-type-panels.md)） |
+| [`adr/`](./adr/) | 架构决策记录（如 [0001](./adr/0001-jsonforms-style-renderer-registry.md)、[0002](./adr/0002-property-slot-hierarchy-and-type-panels.md)、[0003 框架绑定范围](./adr/0003-framework-bindings-scope.md)） |
 | [`specs/`](./specs/) | 能力规格 |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
 

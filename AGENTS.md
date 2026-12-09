@@ -19,17 +19,21 @@
 ## 包与命令
 
 ```text
-@jse/core → @jse/ui-schema → @jse/vue → theme packs / playground
-                                         ↘ @jse/docs (Astro + Vue islands)
+@jse/core → @jse/ui-schema → @jse/vue | @jse/react → theme packs / playground(s)
+                                         ↘ @jse/docs (Astro Starlight + Vue islands)
 ```
 
 ```bash
 pnpm test
 pnpm typecheck
 pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build
+pnpm --filter @jse/react build
 pnpm --filter @jse/playground dev
+pnpm --filter @jse/playground-react dev
 pnpm --filter @jse/docs dev          # 或 pnpm docs → http://0.0.0.0:4321
 ```
+
+框架范围：Vue + React 一等绑定；**不做 Astro 编辑器绑定**（见 ADR-0003）。文档站可用 Astro。
 
 ## 硬约束
 

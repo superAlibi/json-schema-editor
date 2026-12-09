@@ -1,0 +1,230 @@
+import type { EditorFieldType, JSONSchema, StringFormatsConfig } from "@jse/core";
+import {
+  type EditorRendererEntry,
+  type EditorThemeClasses,
+  type EditorThemePreset,
+  mergeThemePresets,
+} from "@jse/ui-schema";
+import { Maximize2, Minimize2 } from "lucide-react";
+import {
+  type ComponentType,
+  type CSSProperties,
+  type FC,
+  type PointerEvent as ReactPointerEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  EditorRenderersProvider,
+  type ReactRenderer,
+} from "../../hooks/useEditorRenderers.ts";
+import { PropertyExpandProvider } from "../../hooks/usePropertyExpand.ts";
+import {
+  SchemaStoreProvider,
+  useControlledSchemaStore,
+  useSchemaSnapshot,
+  useSchemaStore,
+} from "../../hooks/useSchemaStore.ts";
+import {
+  mergeThemeClass,
+  ThemeClassesProvider,
+  useThemeClasses,
+} from "../../hooks/useThemeClasses.ts";
+import { useTranslation } from "../../hooks/useTranslation.ts";
+import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
+import { JseButton } from "../primitives/JseButton.tsx";
+import { JsonSchemaPreview } from "./JsonSchemaPreview.tsx";
+import { SchemaVisualEditor } from "./SchemaVisualEditor.tsx";
+
+export type JsonSchemaEditorProps = {
+  schema?: JSONSchema;
+  readOnly?: boolean;
+  showJsonEditor?: boolean;
+  showFullscreen?: boolean;
+  /** JSON Forms–style renderer entries (appended after defaults + theme). */
+  renderers?: EditorRendererEntry<ComponentType<any>>[];
+  theme?: EditorThemeClasses;
+  themePreset?: EditorThemePreset<ComponentType<any>>;
+  enableEnumType?: boolean;
+  disabledFieldTypes?: EditorFieldType[];
+  hidePropertyMeta?: boolean;
+  /**
+   * Customize string `format` options.
+   * Pass a string to append one format, or an array to replace all built-ins.
+   * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
+   */
+  stringFormats?: StringFormatsConfig;
+  onSchemaChange?: (schema: JSONSchema) => void;
+};
+
+const JsonSchemaEditorBody: FC<{
+  readOnly: boolean;
+  showJsonEditor: boolean;
+  showFullscreen: boolean;
+  tokenStyle: CSSProperties;
+}> = ({ readOnly, showJsonEditor, showFullscreen, tokenStyle }) => {
+  const t = useTranslation();
+  const theme = useThemeClasses();
+  const store = useSchemaStore();
+  const snapshot = useSchemaSnapshot(store);
+
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const splitRef = useRef<HTMLDivElement>(null);
+  const [jsonPanelWidthPercent, setJsonPanelWidthPercent] = useState(40);
+  const [isSplitDragging, setIsSplitDragging] = useState(false);
+
+  const splitStyle = {
+    "--jse-json-panel-width": `${jsonPanelWidthPercent}%`,
+  } as CSSProperties;
+
+  const startSplitDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!showJsonEditor) return;
+    const split = splitRef.current;
+    if (!split) return;
+
+    event.preventDefault();
+    setIsSplitDragging(true);
+    const rect = split.getBoundingClientRect();
+    const pointerId = event.pointerId;
+    const target = event.currentTarget;
+    target.setPointerCapture?.(pointerId);
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const ratio = (moveEvent.clientX - rect.left) / rect.width;
+      const jsonPercent = (1 - ratio) * 100;
+      setJsonPanelWidthPercent(Math.min(75, Math.max(20, jsonPercent)));
+    };
+
+    const onUp = () => {
+      setIsSplitDragging(false);
+      target.releasePointerCapture?.(pointerId);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
+
+  const handleJsonPanelChange = (nextSchema: JSONSchema) => {
+    store.replaceSchema(nextSchema);
+  };
+
+  return (
+    <div
+      className={mergeThemeClass(
+        isFullscreen ? "jse-root jse-fullscreen" : "jse-root",
+        theme.root,
+      )}
+      style={tokenStyle}
+      data-jse-root=""
+    >
+      <div className={mergeThemeClass("jse-toolbar", theme.header)}>
+        <div className="jse-row-gap">
+          <span className="jse-title">{t.schemaEditorTitle}</span>
+          {readOnly ? <span className="jse-badge jse-badge-null">RO</span> : null}
+        </div>
+
+        {showFullscreen ? (
+          <JseButton
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t.schemaEditorToggleFullscreen}
+            onClick={() => setIsFullscreen(!isFullscreen)}
+          >
+            {isFullscreen ? (
+              <Minimize2 size={15} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={15} aria-hidden="true" />
+            )}
+          </JseButton>
+        ) : null}
+      </div>
+
+      <div
+        ref={splitRef}
+        className={`jse-split${showJsonEditor ? "" : " jse-split-single"}`}
+        style={splitStyle}
+      >
+        <SchemaVisualEditor readOnly={readOnly} />
+        {showJsonEditor ? (
+          <button
+            type="button"
+            className={`jse-split-divider${isSplitDragging ? " is-dragging" : ""}`}
+            aria-label={t.schemaEditorResizePanels}
+            aria-orientation="vertical"
+            data-jse-split-divider=""
+            onPointerDown={startSplitDrag}
+          />
+        ) : null}
+        {showJsonEditor ? (
+          <JsonSchemaPreview
+            schema={snapshot}
+            readOnly={readOnly}
+            onSchemaChange={handleJsonPanelChange}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+};
+
+export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
+  schema = { type: "object", properties: {} },
+  readOnly = false,
+  showJsonEditor = true,
+  showFullscreen = true,
+  renderers,
+  theme,
+  themePreset,
+  enableEnumType = true,
+  disabledFieldTypes = [],
+  hidePropertyMeta,
+  stringFormats,
+  onSchemaChange,
+}) => {
+  const defaultRenderers = useMemo(() => createDefaultEditorRenderers(), []);
+
+  const mergedPreset = useMemo(
+    () =>
+      mergeThemePresets<ReactRenderer>(
+        themePreset as EditorThemePreset<ReactRenderer> | undefined,
+        theme ? { classes: theme } : undefined,
+      ),
+    [themePreset, theme],
+  );
+
+  const store = useControlledSchemaStore(schema, onSchemaChange);
+  const tokenStyle = (mergedPreset.tokens ?? {}) as CSSProperties;
+
+  return (
+    <SchemaStoreProvider store={store}>
+      <EditorRenderersProvider
+        defaultRenderers={defaultRenderers}
+        renderers={renderers as EditorRendererEntry<ReactRenderer>[] | undefined}
+        themePreset={mergedPreset}
+        enableEnumType={enableEnumType}
+        disabledFieldTypes={disabledFieldTypes}
+        hidePropertyMeta={hidePropertyMeta}
+        stringFormats={stringFormats}
+      >
+        <ThemeClassesProvider theme={mergedPreset.classes}>
+          <PropertyExpandProvider>
+            <JsonSchemaEditorBody
+              readOnly={readOnly}
+              showJsonEditor={showJsonEditor}
+              showFullscreen={showFullscreen}
+              tokenStyle={tokenStyle}
+            />
+          </PropertyExpandProvider>
+        </ThemeClassesProvider>
+      </EditorRenderersProvider>
+    </SchemaStoreProvider>
+  );
+};
+
+export default JsonSchemaEditor;
