@@ -2,9 +2,29 @@ import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
-import { JsonSchemaEditor, SchemaVisualEditor } from "../src/index.ts";
+import {
+  JsonSchemaEditor,
+  JsonSchemaPreview,
+  SchemaVisualEditor,
+} from "../src/index.ts";
 
 describe("JsonSchemaEditor & SchemaVisualEditor", () => {
+  it("exports JsonSchemaPreview as a standalone package component", async () => {
+    const wrapper = mount(JsonSchemaPreview, {
+      props: {
+        schema: { type: "object", properties: { a: { type: "string" } } },
+        readOnly: true,
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    expect(wrapper.find(".jse-json-panel").exists()).toBe(true);
+    expect(wrapper.find(".cm-editor").exists()).toBe(true);
+    expect(wrapper.find(".cm-lineNumbers").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it("renders existing properties and emits update:schema when toggling required or deleting", async () => {
     const initial: ObjectJSONSchema = {
       type: "object",

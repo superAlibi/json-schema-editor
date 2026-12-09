@@ -10,6 +10,8 @@ import {
   EditorView,
 } from "./jsonSourceEditor.ts";
 
+defineOptions({ name: "JsonSchemaPreview" });
+
 const props = withDefaults(
   defineProps<{
     schema: JSONSchema;
