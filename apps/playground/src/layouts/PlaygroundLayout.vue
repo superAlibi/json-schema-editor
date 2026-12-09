@@ -111,6 +111,13 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabTypeSelector }}
         </RouterLink>
         <RouterLink
+          to="/string-formats"
+          :aria-current="route.path === '/string-formats' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/string-formats')"
+        >
+          {{ shell.tabStringFormats }}
+        </RouterLink>
+        <RouterLink
           to="/preview"
           :aria-current="route.path === '/preview' ? 'page' : undefined"
           :class="navLinkClass(route.path === '/preview')"

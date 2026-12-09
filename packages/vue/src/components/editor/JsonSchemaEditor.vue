@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EditorFieldType, JSONSchema } from "@jse/core";
+import type { EditorFieldType, JSONSchema, StringFormatsConfig } from "@jse/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -30,6 +30,12 @@ const props = withDefaults(
     enableEnumType?: boolean;
     disabledFieldTypes?: EditorFieldType[];
     hidePropertyMeta?: boolean;
+    /**
+     * Customize string `format` options.
+     * Pass a string to append one format, or an array to replace all built-ins.
+     * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
+     */
+    stringFormats?: StringFormatsConfig;
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
@@ -39,6 +45,7 @@ const props = withDefaults(
     enableEnumType: true,
     disabledFieldTypes: () => [],
     hidePropertyMeta: undefined,
+    stringFormats: undefined,
   },
 );
 
@@ -102,6 +109,7 @@ provideEditorRenderers({
   enableEnumType: () => props.enableEnumType,
   disabledFieldTypes: () => props.disabledFieldTypes,
   hidePropertyMeta: () => props.hidePropertyMeta,
+  stringFormats: () => props.stringFormats,
 });
 
 const theme = provideThemeClasses(() => mergedPreset.value.classes);

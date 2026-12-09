@@ -36,6 +36,12 @@ export {
   validateFieldName,
 } from "./schema/operations.ts";
 export {
+  BUILTIN_STRING_FORMATS,
+  type BuiltinStringFormat,
+  resolveStringFormats,
+  type StringFormatsConfig,
+} from "./schema/stringFormats.ts";
+export {
   ALL_EDITOR_FIELD_TYPES,
   asObjectSchema,
   baseSchema,

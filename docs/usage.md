@@ -110,8 +110,24 @@ const schema = ref<JSONSchema>({
 | `enableEnumType` | `true` | 是否暴露产品 Choice（UI `enum`） |
 | `disabledFieldTypes` | `[]` | 从类型选择器隐藏的类型，如 `['boolean','allOf']` |
 | `hidePropertyMeta` | — | 隐藏属性行内置 title/description 元信息控件 |
+| `stringFormats` | — | 自定义 string `format` 选项：传 **字符串** 追加一种；传 **数组** 覆盖全部内置。内置列表见 `@jse/core` 的 `BUILTIN_STRING_FORMATS` |
 
 事件：`update:schema`。
+
+```vue
+<script setup lang="ts">
+import { BUILTIN_STRING_FORMATS } from "@jse/core";
+import { JsonSchemaEditor } from "@jse/vue";
+</script>
+
+<template>
+  <!-- 追加一种 -->
+  <JsonSchemaEditor :string-formats="'phone'" />
+  <!-- 覆盖为子集，或自行组合 builtins -->
+  <JsonSchemaEditor :string-formats="['email', 'uri']" />
+  <JsonSchemaEditor :string-formats="[...BUILTIN_STRING_FORMATS, 'phone']" />
+</template>
+```
 
 ### 3.2 字段类型双模式（重要）
 

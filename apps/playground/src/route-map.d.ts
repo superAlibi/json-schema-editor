@@ -66,6 +66,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/string-formats': RouteRecordInfo<
+      '/string-formats',
+      '/string-formats',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/type-selector': RouteRecordInfo<
       '/type-selector',
       '/type-selector',
@@ -121,6 +128,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/schema.vue': {
       routes:
         | '/schema'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/string-formats.vue': {
+      routes:
+        | '/string-formats'
       views:
         | never
       pathParamNames:

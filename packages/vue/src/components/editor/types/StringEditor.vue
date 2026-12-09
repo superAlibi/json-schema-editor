@@ -3,16 +3,31 @@ import {
   isBooleanSchema,
   type JSONSchema,
   type ObjectJSONSchema,
+  resolveStringFormats,
+  type Translation,
   type ValidationTreeNode,
   withObjectSchema,
 } from "@jse/core";
 import { computed, useId } from "vue";
+import { useEditorRenderers } from "../../../composables/useEditorRenderers.ts";
 import { useTranslation } from "../../../composables/useTranslation.ts";
 import JseInput from "../../primitives/JseInput.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 import JseSelect from "../../primitives/JseSelect.vue";
 
 type StringProperty = "minLength" | "maxLength" | "pattern" | "format";
+
+const FORMAT_LABEL_KEYS: Record<string, keyof Translation> = {
+  "date-time": "stringFormatDateTime",
+  date: "stringFormatDate",
+  time: "stringFormatTime",
+  email: "stringFormatEmail",
+  uri: "stringFormatUri",
+  uuid: "stringFormatUuid",
+  hostname: "stringFormatHostname",
+  ipv4: "stringFormatIpv4",
+  ipv6: "stringFormatIpv6",
+};
 
 const props = withDefaults(
   defineProps<{
@@ -30,6 +45,7 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
+const registry = useEditorRenderers();
 const minLengthId = useId();
 const maxLengthId = useId();
 const patternId = useId();
@@ -69,18 +85,26 @@ const maxLengthError = computed(
     props.validationNode?.validation.errors?.find((err) => err.path[0] === "maxLength")?.message,
 );
 
-const formatOptions = computed(() => [
-  { label: t.value.stringFormatNone, value: "none" },
-  { label: t.value.stringFormatDateTime, value: "date-time" },
-  { label: t.value.stringFormatDate, value: "date" },
-  { label: t.value.stringFormatTime, value: "time" },
-  { label: t.value.stringFormatEmail, value: "email" },
-  { label: t.value.stringFormatUri, value: "uri" },
-  { label: t.value.stringFormatUuid, value: "uuid" },
-  { label: t.value.stringFormatHostname, value: "hostname" },
-  { label: t.value.stringFormatIpv4, value: "ipv4" },
-  { label: t.value.stringFormatIpv6, value: "ipv6" },
-]);
+const formatLabel = (value: string): string => {
+  const key = FORMAT_LABEL_KEYS[value];
+  return key ? String(t.value[key]) : value;
+};
+
+const formatOptions = computed(() => {
+  const values = resolveStringFormats(registry.value.stringFormats);
+  const options = [
+    { label: t.value.stringFormatNone, value: "none" },
+    ...values.map((value) => ({ label: formatLabel(value), value })),
+  ];
+
+  // Keep a currently selected custom format visible even if not in the config.
+  const current = format.value;
+  if (current !== "none" && !options.some((opt) => opt.value === current)) {
+    options.push({ label: formatLabel(current), value: current });
+  }
+
+  return options;
+});
 
 const hasAnyConstraint = computed(
   () =>
@@ -142,13 +166,14 @@ const hasAnyConstraint = computed(
       />
     </div>
 
-    <div v-if="!readOnly || format !== 'none'" class="jse-field">
+    <div v-if="!readOnly || format !== 'none'" class="jse-field" data-jse-string-format>
       <label :for="formatId" class="jse-label">{{ t.stringFormatLabel }}</label>
       <JseSelect
         :id="formatId"
         :model-value="format"
         :options="formatOptions"
         :disabled="readOnly"
+        data-jse-string-format-select
         @update:model-value="(v) => handleValidationChange('format', v === 'none' ? undefined : v)"
       />
     </div>

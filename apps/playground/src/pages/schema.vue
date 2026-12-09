@@ -15,13 +15,13 @@ const copy = computed(() =>
         inferFromJson: "从 JSON 推断",
         validateJson: "校验 JSON",
         blurb:
-          "独立示例：默认 Schema 编辑器（无自定义插槽）。自定义 keyInput / oneOfInput / typeSelector 见各自路由。",
+          "独立示例：默认 Schema 编辑器（无自定义插槽）。自定义 keyInput / oneOfInput / typeSelector / stringFormats 见各自路由。",
       }
     : {
         inferFromJson: "Infer from JSON",
         validateJson: "Validate JSON",
         blurb:
-          "Standalone demo: default schema editor (no custom slots). See separate routes for custom keyInput / oneOfInput / typeSelector.",
+          "Standalone demo: default schema editor (no custom slots). See separate routes for custom keyInput / oneOfInput / typeSelector / stringFormats.",
       },
 );
 
