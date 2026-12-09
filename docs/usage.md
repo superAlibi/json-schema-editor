@@ -355,7 +355,7 @@ const panelRenderers = [
 ];
 ```
 
-组件契约见 [`TypePanelContext`](../packages/ui-schema/src/types.ts)（Vue 侧常用 `@change` emit，等价于 `onChange`）。playground：`/type-panel`。
+组件契约见 [`TypePanelContext`](../packages/ui-schema/src/types.ts)（Vue 侧常用 `@change` emit，等价于 `onChange`）。playground：string → `/type-panel`；object → `/object-panel`（`fieldTypeIs("object")`）。
 
 Choice / 字典导入：注册整块 enum `typePanel`（可在面板内组合导出的 `DefaultOneOfInput`），**整表**一次提交选项，避免触发 store 防循环限速。示例见 playground `/enum-panel`。已**移除**嵌套 `oneOfInput` 槽。
 

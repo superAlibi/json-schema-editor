@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/object-panel': RouteRecordInfo<
+      '/object-panel',
+      '/object-panel',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/preview': RouteRecordInfo<
       '/preview',
       '/preview',
@@ -155,6 +162,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/key-input.vue': {
       routes:
         | '/key-input'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/object-panel.vue': {
+      routes:
+        | '/object-panel'
       views:
         | never
       pathParamNames:

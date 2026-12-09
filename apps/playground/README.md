@@ -34,6 +34,7 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | `src/pages/property-label.vue` | `/property-label` | Custom `label` parent (suppresses child slots) |
 | `src/pages/enum-panel.vue` | `/enum-panel` | Custom enum `typePanel` (`DictEnumPanel` + batch import) |
 | `src/pages/type-panel.vue` | `/type-panel` | Custom `typePanel` (string) + unsupported type hides panel |
+| `src/pages/object-panel.vue` | `/object-panel` | Custom object `typePanel` (`CompactObjectPanel`) |
 | `src/pages/string-formats.vue` | `/string-formats` | `stringFormats` options + optional `stringFormat` slot |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
@@ -60,6 +61,7 @@ Shared helpers kept intentionally small:
 | Custom `label` (whole property row) | `/property-label` |
 | Custom enum `typePanel` (batch dict) | `/enum-panel` |
 | Custom `typePanel` + unsupported type | `/type-panel` |
+| Custom object `typePanel` | `/object-panel` |
 | Live form preview | `/preview` |
 
 No product API is defined here; this app only validates the packages.

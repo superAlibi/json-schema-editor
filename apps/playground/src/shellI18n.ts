@@ -24,6 +24,7 @@ export type ShellMessages = {
   tabPropertyLabel: string;
   tabEnumPanel: string;
   tabTypePanel: string;
+  tabObjectPanel: string;
   tabStringFormats: string;
   tabPreview: string;
 };
@@ -49,6 +50,7 @@ const zh: ShellMessages = {
   tabPropertyLabel: "自定义 label",
   tabEnumPanel: "自定义 enum 面板",
   tabTypePanel: "自定义 typePanel",
+  tabObjectPanel: "自定义 object 面板",
   tabStringFormats: "自定义 stringFormats",
   tabPreview: "实时表单预览",
 };
@@ -74,6 +76,7 @@ const en: ShellMessages = {
   tabPropertyLabel: "Custom label",
   tabEnumPanel: "Custom enum typePanel",
   tabTypePanel: "Custom typePanel",
+  tabObjectPanel: "Custom object typePanel",
   tabStringFormats: "Custom stringFormats",
   tabPreview: "Live Form Preview",
 };

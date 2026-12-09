@@ -146,6 +146,13 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabTypePanel }}
         </RouterLink>
         <RouterLink
+          to="/object-panel"
+          :aria-current="route.path === '/object-panel' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/object-panel')"
+        >
+          {{ shell.tabObjectPanel }}
+        </RouterLink>
+        <RouterLink
           to="/string-formats"
           :aria-current="route.path === '/string-formats' ? 'page' : undefined"
           :class="navLinkClass(route.path === '/string-formats')"
