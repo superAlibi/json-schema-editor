@@ -2,7 +2,6 @@
 import type { JSONSchema } from "@jse/core";
 import { Download } from "lucide-vue-next";
 import { ref, watch } from "vue";
-import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import JseButton from "../primitives/JseButton.vue";
 
@@ -19,7 +18,6 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const theme = useThemeClasses();
 
 const text = ref(JSON.stringify(props.schema, null, 2));
 const parseError = ref<string | null>(null);
@@ -72,8 +70,9 @@ const handleDownload = () => {
 </script>
 
 <template>
-  <div :class="mergeThemeClass('jse-json-panel', theme.panel)">
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
+  <!-- Fixed black body: do not inherit shell theme.panel / theme.header. -->
+  <div class="jse-json-panel">
+    <div class="jse-toolbar">
       <span class="jse-title">{{ t.schemaEditorEditModeJson }}</span>
       <JseButton type="button" variant="ghost" size="sm" @click="handleDownload">
         <Download :size="14" aria-hidden="true" />

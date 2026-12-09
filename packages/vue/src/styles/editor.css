@@ -126,7 +126,26 @@
   padding: 0.85rem;
 }
 
+/* JSON source panel: always black body (independent of shell light/dark). */
 .jse-json-panel {
+  --jse-json-panel-bg: #050505;
+  --jse-json-panel-surface: #0a0a0a;
+  --jse-json-panel-border: #262626;
+  --jse-json-panel-text: #e5e7eb;
+  --jse-json-panel-text-muted: #9ca3af;
+  --jse-json-panel-ring: rgba(148, 163, 184, 0.35);
+
+  /* Local token remap so toolbar/ghost controls stay readable on black. */
+  --jse-bg: #000000;
+  --jse-surface: var(--jse-json-panel-surface);
+  --jse-surface-muted: var(--jse-json-panel-surface);
+  --jse-surface-hover: #1a1a1a;
+  --jse-border: var(--jse-json-panel-border);
+  --jse-border-strong: #404040;
+  --jse-text: var(--jse-json-panel-text);
+  --jse-text-muted: var(--jse-json-panel-text-muted);
+  --jse-ring: var(--jse-json-panel-ring);
+
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
@@ -134,9 +153,20 @@
   min-width: 12rem;
   max-width: 75%;
   min-height: 0;
-  border-left: 1px solid var(--jse-border);
-  background: var(--jse-surface-muted);
+  border-left: 1px solid var(--jse-json-panel-border);
+  background: var(--jse-json-panel-bg);
+  color: var(--jse-json-panel-text);
   overflow: hidden;
+  color-scheme: dark;
+}
+
+.jse-json-panel .jse-toolbar {
+  background: var(--jse-json-panel-surface);
+  border-bottom-color: var(--jse-json-panel-border);
+}
+
+.jse-json-panel .jse-title {
+  color: var(--jse-json-panel-text);
 }
 
 .jse-json-textarea {
@@ -152,8 +182,9 @@
   border-radius: 0;
   resize: both;
   overflow: auto;
-  background: var(--jse-bg);
-  color: var(--jse-text);
+  background: #000000;
+  color: var(--jse-json-panel-text);
+  caret-color: var(--jse-json-panel-text);
   font-family: var(--jse-font-mono);
   font-size: 0.8rem;
   line-height: 1.5;
@@ -161,7 +192,7 @@
 }
 
 .jse-json-textarea:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--jse-ring);
+  box-shadow: inset 0 0 0 2px var(--jse-json-panel-ring);
 }
 
 .jse-json-error {
