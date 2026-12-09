@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { en, zh } from "@jse/core";
 import { provideTranslation } from "@jse/vue";
-import type { ThemeKey } from "@playground/playground/themes.ts";
+import type { ThemeKey } from "@vue-demos/lib/themes.ts";
 import {
   PLAYGROUND_LOCALE_KEY,
   PLAYGROUND_THEME_KEY,
   type ShellLocale,
-} from "@playground/shellI18n.ts";
+} from "@vue-demos/shellI18n.ts";
 import {
   type Component,
   computed,
@@ -65,21 +65,21 @@ onUnmounted(() => {
 });
 
 const loaders: Record<string, () => Promise<{ default: Component }>> = {
-  schema: () => import("@playground/pages/schema.vue"),
-  "key-input": () => import("@playground/pages/key-input.vue"),
-  "title-input": () => import("@playground/pages/title-input.vue"),
-  "type-selector": () => import("@playground/pages/type-selector.vue"),
-  "required-toggle": () => import("@playground/pages/required-toggle.vue"),
-  "delete-button": () => import("@playground/pages/delete-button.vue"),
-  "expand-symbol": () => import("@playground/pages/expand-symbol.vue"),
-  "property-label": () => import("@playground/pages/property-label.vue"),
-  "enum-panel": () => import("@playground/pages/enum-panel.vue"),
-  "type-panel": () => import("@playground/pages/type-panel.vue"),
-  "object-panel": () => import("@playground/pages/object-panel.vue"),
-  "array-panel": () => import("@playground/pages/array-panel.vue"),
-  "string-formats": () => import("@playground/pages/string-formats.vue"),
-  "property-hooks": () => import("@playground/pages/property-hooks.vue"),
-  preview: () => import("@playground/pages/preview.vue"),
+  schema: () => import("@vue-demos/pages/schema.vue"),
+  "key-input": () => import("@vue-demos/pages/key-input.vue"),
+  "title-input": () => import("@vue-demos/pages/title-input.vue"),
+  "type-selector": () => import("@vue-demos/pages/type-selector.vue"),
+  "required-toggle": () => import("@vue-demos/pages/required-toggle.vue"),
+  "delete-button": () => import("@vue-demos/pages/delete-button.vue"),
+  "expand-symbol": () => import("@vue-demos/pages/expand-symbol.vue"),
+  "property-label": () => import("@vue-demos/pages/property-label.vue"),
+  "enum-panel": () => import("@vue-demos/pages/enum-panel.vue"),
+  "type-panel": () => import("@vue-demos/pages/type-panel.vue"),
+  "object-panel": () => import("@vue-demos/pages/object-panel.vue"),
+  "array-panel": () => import("@vue-demos/pages/array-panel.vue"),
+  "string-formats": () => import("@vue-demos/pages/string-formats.vue"),
+  "property-hooks": () => import("@vue-demos/pages/property-hooks.vue"),
+  preview: () => import("@vue-demos/pages/preview.vue"),
 };
 
 const DemoPage = computed(() => {
@@ -99,7 +99,7 @@ const DemoPage = computed(() => {
   >
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
       <p class="text-xs text-slate-500 dark:text-slate-400">
-        Vue island · playground
+        Vue island · docs demo
         <code class="ml-1">/{{ demo }}</code>
         ·
         <code>client:only="vue"</code>
@@ -132,7 +132,7 @@ const DemoPage = computed(() => {
 
     <component :is="DemoPage" v-if="DemoPage" />
     <p v-else class="text-sm text-red-600 dark:text-red-400">
-      Unknown playground demo:
+      Unknown docs demo:
       <code>{{ demo }}</code>
     </p>
   </div>

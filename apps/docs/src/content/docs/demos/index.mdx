@@ -1,14 +1,15 @@
 ---
 title: Vue 示例
-description: playground 页面以 Vue islands 嵌入文档站
+description: Vue 交互案例以 islands 嵌入文档站
 sidebar:
   order: 0
 ---
 
 import { LinkCard, CardGrid } from "@astrojs/starlight/components";
 
-每个示例对应 `apps/playground/src/pages/<id>.vue`，在本站用 `client:only="vue"` 水合。  
-亮/暗色跟随站点 Starlight 主题；岛内可切换 UI 库（默认 / shadcn / Nuxt UI）。
+每个示例源码在 `apps/docs/src/demos/vue/pages/<id>.vue`，本站用 `client:only="vue"` 水合。  
+亮/暗色跟随站点 Starlight 主题；岛内可切换 UI 库（默认 / shadcn / Nuxt UI）。  
+React 示例见 [React 示例](/demos-react/)。
 
 <CardGrid>
   <LinkCard title="Schema Editor" href="/demos/schema/" description="默认数据 Schema 编辑器" />

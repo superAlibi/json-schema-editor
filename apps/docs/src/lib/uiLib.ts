@@ -1,4 +1,4 @@
-import type { ThemeKey } from "@playground/playground/themes.ts";
+import type { ThemeKey } from "@vue-demos/lib/themes.ts";
 
 /** Docs Vue island: UI kit binding (color mode follows Starlight separately). */
 export type UiLibKey = "default" | "shadcn" | "nuxtui";
@@ -13,7 +13,7 @@ export const UI_LIB_OPTIONS: ReadonlyArray<{
   { value: "nuxtui", labelZh: "Nuxt UI", labelEn: "Nuxt UI" },
 ];
 
-/** Map UI kit → playground ThemeKey used by demo pages' THEME_PRESETS. */
+/** Map UI kit → demo ThemeKey used by demo pages' THEME_PRESETS. */
 export function uiLibToThemeKey(uiLib: UiLibKey): ThemeKey {
   switch (uiLib) {
     case "shadcn":

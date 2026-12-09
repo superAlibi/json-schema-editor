@@ -6,7 +6,7 @@ Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独�
 - 侧栏由浅入深：**开始 → 自定义组件（Vue / React 示例）→ 深入（架构 / ADR / Specs）→ 关于**
 - **单一文档站**：Vue/React demo 都嵌在本站；不另开独立 demo 站。Demo 页用 **splash 全宽** + `not-content` / CSS 隔离，避免 Starlight 主题打乱编辑器行布局
 - 仓库 [`docs/`](../../docs/) 仍是 Markdown 源真相；`pnpm sync-docs` 生成对应页面
-- Vue / React playground 以 islands 嵌入（`client:only="vue"` / `client:only="react"`）
+- Vue / React 交互案例以 islands 嵌入（`client:only="vue"` / `client:only="react"`）；源码在 `src/demos/`
 - Vue demo：**颜色模式跟随 Starlight**（亮/暗自适应，无岛内主题切换）；工具栏可切换 **UI 库**（默认 / shadcn / Nuxt UI）
 - **不做站级内容国际化**（Starlight UI 固定简体中文 chrome）
 - [致谢](./src/content/docs/about/acknowledgements.mdx)页 + 页脚入口（对齐 README / NOTICE）
@@ -79,6 +79,9 @@ apps/docs/
   scripts/sync-repo-docs.mjs
   scripts/generate-demo-pages.mjs
   scripts/generate-react-demo-pages.mjs
+  src/demos/
+    vue/                        # Vue 案例页 / 组件 / 主题
+    react/                      # React 案例组件
   src/content/docs/
     guides/ · demos/ · demos-react/ · deep/ · about/
   src/components/islands/

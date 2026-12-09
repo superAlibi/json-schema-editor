@@ -3,7 +3,7 @@
 title: "Spec: Renderer Registry"
 description: "来自 docs/specs/renderer-registry.md"
 sidebar:
-  order: 1
+  order: 2
 ---
 
 > 源文件仍在仓库 `docs/specs/renderer-registry.md`；本页由 sync 生成。

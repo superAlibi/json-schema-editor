@@ -6,7 +6,7 @@ import {
   rankWith,
 } from "@jse/react";
 import "@jse/react/styles.css";
-import { PillStringFormat } from "@playground-react/PillStringFormat.tsx";
+import { PillStringFormat } from "@react-demos/PillStringFormat.tsx";
 import { useMemo, useState } from "react";
 
 type DemoId = "schema" | "string-format";
@@ -44,7 +44,7 @@ export default function PlaygroundReactDemoIsland({
   return (
     <div className="demo-island-shell react-demo-island not-content bg-slate-50 text-slate-900">
       <p className="mb-3 border-b border-slate-200 pb-2 text-xs text-slate-500">
-        React island · playground-react · <code>/{demo}</code> ·{" "}
+        React island · docs demo · <code>/{demo}</code> ·{" "}
         <code>client:only=&quot;react&quot;</code>
       </p>
       <JsonSchemaEditor

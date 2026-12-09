@@ -94,7 +94,9 @@ main:has(.jse-demo-page) {
   --jse-ring: rgba(96, 165, 250, 0.3);
 }
 
-/* Keep playground / editor chrome free of Starlight link & list styling. */
+/* Keep demo / editor chrome free of Starlight link & list styling.
+ * Kit dark colors live in vue-shadcn / vue-nuxtui CSS (no docs !important overrides).
+ */
 .demo-island-shell :where(a) {
   color: inherit;
   text-decoration: none;
@@ -113,7 +115,7 @@ main:has(.jse-demo-page) {
   align-items: center;
 }
 
-/* React playground-react pill stringFormat (island-local).
+/* React docs demo pill stringFormat (island-local).
  * Explicit colors: Starlight/dark docs inherit light text onto white pills. */
 .react-demo-island .pill-format {
   display: flex;

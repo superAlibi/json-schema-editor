@@ -1,6 +1,6 @@
 ---
 title: 自定义组件
-description: renderer registry（tester + rank）与 playground 示例入口
+description: renderer registry（tester + rank）与 docs 示例入口
 sidebar:
   order: 3
 ---
@@ -17,9 +17,9 @@ UI 扩展走 **JSON Forms 风格 renderer registry**（`defineRendererEntry` + `
 
 ## 可交互示例
 
-示例页使用 **splash 全宽**（无侧栏 / TOC），避免编辑器挤在文档中栏。
+示例页使用 **splash 全宽**（无侧栏 / TOC），避免编辑器挤在文档中栏。源码只维护在 `apps/docs/src/demos/`。
 
-### Vue（`apps/playground`）
+### Vue
 
 `client:only="vue"`，按槽位 / typePanel 拆开：
 
@@ -32,9 +32,9 @@ UI 扩展走 **JSON Forms 风格 renderer registry**（`defineRendererEntry` + `
 | [typePanel 系列](/demos/type-panel/) | 类型面板（string / object / array / enum） |
 | [property hooks](/demos/property-hooks/) | 展开与路径 hooks |
 
-完整列表：[Vue 示例](/demos/)。独立壳：`pnpm --filter @jse/playground dev`。
+完整列表：[Vue 示例](/demos/)。
 
-### React（`apps/playground-react` / `@jse/react`）
+### React（`@jse/react`）
 
 `client:only="react"`，与 Vue 并列：
 
@@ -43,4 +43,4 @@ UI 扩展走 **JSON Forms 风格 renderer registry**（`defineRendererEntry` + `
 | [React Schema Editor](/demos-react/schema/) | 默认 React 编辑器 |
 | [React stringFormat](/demos-react/string-format/) | 自定义 `stringFormat`（PillStringFormat） |
 
-完整列表：[React 示例](/demos-react/)。独立壳：`pnpm --filter @jse/playground-react dev`。
+完整列表：[React 示例](/demos-react/)。
