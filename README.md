@@ -104,7 +104,7 @@ const customRenderers = [
 />
 ```
 
-Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Custom widgets own their parameters (`defaultOptions` / component state); the editor only provide/injects render context. There is no path-level `editorUiSchema`. More examples (`typeSelector`, `oneOfInput`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
+Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Custom widgets own their parameters (`defaultOptions` / component state); the editor only provide/injects render context. There is no path-level `editorUiSchema`. More examples (`typeSelector`, `typePanel`, `oneOfInput`): [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
 
 ## Theming (`--jse-*` + Tailwind CSS)
 
@@ -124,7 +124,7 @@ In the demo:
 
 - Theme select → **shadcn key/title inputs** swaps default `JseInput` for `@jse/vue-shadcn`.
 - Sample fields: `country` / `role` = labeled Choice; `paymentMethod` = combinator `oneOf`.
-- Separate routes for custom `keyInput` / batch `oneOfInput` / pill `typeSelector`, plus live preview.
+- Separate routes for custom `keyInput` / batch `oneOfInput` / pill `typeSelector` / `typePanel`, plus live preview.
 
 See [`apps/playground/README.md`](./apps/playground/README.md).
 

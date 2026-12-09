@@ -32,6 +32,7 @@ export type {
   OneOfInputContext,
   RankedTester,
   TitleInputContext,
+  TypePanelContext,
   TypeSelectorContext,
 } from "./types.ts";
 export { mergeThemePresets } from "./uiSchema.ts";

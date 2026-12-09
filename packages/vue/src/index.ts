@@ -40,6 +40,7 @@ export type {
   RankedTester,
   RendererRegistry,
   TitleInputContext,
+  TypePanelContext,
   TypeSelectorContext,
 } from "@jse/ui-schema";
 export {
@@ -101,9 +102,12 @@ export type {
   ResolvedEditorRenderers,
 } from "./composables/useEditorRenderers.ts";
 export {
+  canExpandPropertyBody,
+  DEFAULT_TYPE_SELECTOR_NAME,
   dispatchAtPath,
   EditorRenderersKey,
   provideEditorRenderers,
+  resolveTypePanelEntry,
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "./composables/useEditorRenderers.ts";

@@ -1,4 +1,9 @@
-import type { EditorFieldType, JSONSchema, StringFormatsConfig } from "@jse/core";
+import {
+  type EditorFieldType,
+  type JSONSchema,
+  listEditorFieldTypes,
+  type StringFormatsConfig,
+} from "@jse/core";
 import {
   dispatchRenderer,
   type EditorRenderContext,
@@ -19,6 +24,9 @@ import {
   provide,
   toValue,
 } from "vue";
+
+/** Built-in typeSelector entry name; anything else is treated as a host override. */
+export const DEFAULT_TYPE_SELECTOR_NAME = "defaultTypeSelector";
 
 export interface ResolvedEditorRenderers {
   renderers: EditorRendererEntry<Component>[];
@@ -121,6 +129,65 @@ export function dispatchAtPath(
   ctx: EditorRenderContext,
 ): EditorRendererEntry<Component> | undefined {
   return dispatchRenderer(registry.renderers, ctx);
+}
+
+/**
+ * Resolve the per-type expansion panel renderer.
+ *
+ * Rules:
+ * 1. Always require a matching `typePanel` entry (unknown types → no panel).
+ * 2. When the host replaced `typeSelector`, also require the type to appear in
+ *    the selector's enabled options (`listEditorFieldTypes` / `disabledFieldTypes`).
+ *    Unsupported types must not open a blank broken panel.
+ */
+export function resolveTypePanelEntry(
+  registry: ResolvedEditorRenderers,
+  ctx: {
+    path: string[];
+    schema: JSONSchema;
+    fieldType: EditorFieldType;
+  },
+): EditorRendererEntry<Component> | undefined {
+  const typeSelectorEntry = dispatchRenderer(registry.renderers, {
+    slot: "typeSelector",
+    path: ctx.path,
+    schema: ctx.schema,
+    fieldType: ctx.fieldType,
+  });
+  const typeSelectorIsCustom =
+    Boolean(typeSelectorEntry) && typeSelectorEntry!.name !== DEFAULT_TYPE_SELECTOR_NAME;
+
+  if (typeSelectorIsCustom) {
+    const enabled = listEditorFieldTypes({
+      enableEnumType: registry.enableEnumType,
+      disabledFieldTypes: registry.disabledFieldTypes,
+      includeNull: true,
+    });
+    // Disabled / unknown types (not offered by the custom selector) → no panel.
+    if (!enabled.includes(ctx.fieldType)) {
+      return undefined;
+    }
+  }
+
+  return dispatchRenderer(registry.renderers, {
+    slot: "typePanel",
+    path: ctx.path,
+    schema: ctx.schema,
+    fieldType: ctx.fieldType,
+  });
+}
+
+/** Whether the property row should offer an expand control for type panel / meta. */
+export function canExpandPropertyBody(
+  registry: ResolvedEditorRenderers,
+  ctx: {
+    path: string[];
+    schema: JSONSchema;
+    fieldType: EditorFieldType;
+  },
+): boolean {
+  if (resolveTypePanelEntry(registry, ctx)) return true;
+  return !shouldHidePropertyMeta(registry, ctx.path, ctx.schema);
 }
 
 export function shouldHidePropertyMeta(

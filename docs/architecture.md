@@ -82,7 +82,7 @@ JsonSchemaEditor
 | --- | --- | --- |
 | **参数与状态** | 自定义组件 / 宿主**自管** | Form UI Schema / 表单控件映射产品 |
 | **框架职责** | 渲染时 **provide / inject** 下发上下文 | — |
-| **playground** | `/schema`、`/key-input`、`/one-of-input`、`/type-selector`、`/preview` 第三方集成示例 | — |
+| **playground** | `/schema`、`/key-input`、`/one-of-input`、`/type-selector`、`/type-panel`、`/preview` 第三方集成示例 | — |
 
 见 [`usage.md` §4.6](./usage.md)。
 
@@ -95,7 +95,7 @@ JsonSchemaEditor
 1. `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest（Form UI 元编辑闭环）——**已删**。
 2. 路径级 `EditorUiSchema` / `ui:renderer` / `ui:options`（宿主经 `:editor-ui-schema` 传入）——**已删**；组件不再暴露该属性。
 
-本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry（插槽 + tester + rank）与自定义 `keyInput` / `titleInput` / `oneOfInput` / `typeSelector` 插槽。
+本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry（插槽 + tester + rank）与自定义 `keyInput` / `titleInput` / `typeSelector` / `typePanel` / `oneOfInput` 插槽。
 
 ---
 

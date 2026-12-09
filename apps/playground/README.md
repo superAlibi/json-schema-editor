@@ -29,6 +29,8 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | `src/pages/key-input.vue` | `/key-input` | Custom `keyInput` slot (`DictKeySelect`) |
 | `src/pages/one-of-input.vue` | `/one-of-input` | Custom `oneOfInput` slot (`DictOneOfImporter`) |
 | `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
+| `src/pages/type-panel.vue` | `/type-panel` | Custom `typePanel` (string) + unsupported type hides panel |
+| `src/pages/string-formats.vue` | `/string-formats` | Custom string `format` picker values |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
 Shell chrome only (locale / theme / nav) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.
@@ -49,6 +51,7 @@ Shared helpers kept intentionally small:
 | Custom `keyInput` | `/key-input` |
 | Custom batch `oneOfInput` | `/one-of-input` |
 | Custom pill `typeSelector` | `/type-selector` |
+| Custom `typePanel` + unsupported type | `/type-panel` |
 | Live form preview | `/preview` |
 
 No product API is defined here; this app only validates the packages.

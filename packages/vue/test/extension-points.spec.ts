@@ -1,5 +1,5 @@
 import type { ObjectJSONSchema } from "@jse/core";
-import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
@@ -300,5 +300,115 @@ describe("Renderer registry extension points", () => {
 
     const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect((latest.properties?.nickname as ObjectJSONSchema).title).toBe("Display Name");
+  });
+
+  it("custom typePanel replaces string expansion panel", async () => {
+    const CustomStringPanel = defineComponent({
+      name: "CustomStringPanel",
+      props: ["schema", "path", "readOnly", "uiOptions"],
+      emits: ["change"],
+      setup(props) {
+        return () =>
+          h(
+            "div",
+            {
+              "data-custom-string-panel": String(props.uiOptions?.tag ?? ""),
+            },
+            "custom string panel",
+          );
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            title: { type: "string", minLength: 1 },
+          },
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "customStringPanel",
+            renderer: CustomStringPanel,
+            tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("string")),
+            defaultOptions: { tag: "demo" },
+          }),
+        ],
+      },
+    });
+
+    await wrapper.find('[data-jse-property="title"] [data-jse-expand-toggle]').trigger("click");
+    await nextTick();
+
+    expect(wrapper.find('[data-custom-string-panel="demo"]').exists()).toBe(true);
+    expect(wrapper.find('[data-jse-type-panel][data-jse-renderer="customStringPanel"]').exists()).toBe(
+      true,
+    );
+  });
+
+  it("custom typeSelector + unsupported type hides expand panel", async () => {
+    const NarrowTypeSelector = defineComponent({
+      name: "NarrowTypeSelector",
+      props: ["modelValue", "options", "onUpdate", "readOnly"],
+      setup(props) {
+        return () =>
+          h(
+            "div",
+            { "data-narrow-type-selector": props.modelValue },
+            (props.options as string[]).join(","),
+          );
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            ok: { type: "string" },
+            legacy: { type: "boolean" },
+          },
+        },
+        disabledFieldTypes: ["boolean", "null", "object", "array", "oneOf", "anyOf", "allOf", "ref"],
+        renderers: [
+          defineRendererEntry({
+            name: "narrowType",
+            renderer: NarrowTypeSelector,
+            tester: rankWith(5, isSlot("typeSelector")),
+          }),
+        ],
+        hidePropertyMeta: true,
+      },
+    });
+
+    const okCard = wrapper.find('[data-jse-property="ok"]');
+    const legacyCard = wrapper.find('[data-jse-property="legacy"]');
+
+    expect(okCard.find("[data-jse-expand-toggle]").exists()).toBe(true);
+    expect(legacyCard.find("[data-jse-expand-toggle]").exists()).toBe(false);
+    expect(legacyCard.find("[data-jse-type-panel]").exists()).toBe(false);
+    expect(legacyCard.text()).not.toMatch(/\bnull\b/);
+  });
+
+  it("unknown type without typePanel renders no blank placeholder", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            empty: { type: "null" },
+          },
+        },
+        hidePropertyMeta: true,
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="empty"]');
+    // null has no default typePanel → no expand when meta is hidden
+    expect(card.find("[data-jse-expand-toggle]").exists()).toBe(false);
+    expect(card.find("[data-jse-type-panel]").exists()).toBe(false);
+    // Former blank placeholder was an italic "null" node inside the body — must stay gone.
+    expect(card.find(".jse-property-body").exists()).toBe(false);
   });
 });

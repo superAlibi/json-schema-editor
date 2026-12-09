@@ -12,13 +12,15 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | In scope | Out of scope |
 | --- | --- |
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
-| Slots: `keyInput` \| `titleInput` \| `oneOfInput` \| `typeSelector` \| `field` | Path-level `editorUiSchema` / `ui:*` directives |
+| Slots: `keyInput` \| `titleInput` \| `typeSelector` \| `typePanel` \| `oneOfInput` | Path-level `editorUiSchema` / `ui:*` directives |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
 - **Renderer**: framework component that edits one editor concern.
-- **Slot**: concern kind — `keyInput` | `titleInput` | `oneOfInput` | `typeSelector` | `field`.
+- **Slot**: concern kind — `keyInput` | `titleInput` | `typeSelector` | `typePanel` | `oneOfInput`.
+- **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …).
+- **oneOfInput**: nested Choice option-list editor inside the enum / `OneOfEditor` panel — **not** the type-panel entry point.
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
 - **Entry**: `{ name, renderer, tester, defaultOptions?, title?, description? }`.
 
@@ -39,17 +41,26 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
    - `schema: JSONSchema`
    - optional `fieldType`, `mode`
 6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
+7. The library SHOULD export slot context types: `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `TypePanelContext`, `OneOfInputContext`.
 
 ### Selection
 
-7. The system MUST evaluate every entry's `tester(ctx)` and choose the maximum rank among results `>= 0`.
-8. If multiple entries share the maximum rank, the system MUST prefer the **later** entry in the renderer list.
-9. If no entry applies, dispatch MUST return `undefined` and the host MAY render a built-in fallback only if that fallback is itself registered as an entry (hosts SHOULD register defaults at low rank instead of hard-coding).
-10. The system MUST NOT select renderers by forcing a name from path `ui:renderer`.
+8. The system MUST evaluate every entry's `tester(ctx)` and choose the maximum rank among results `>= 0`.
+9. If multiple entries share the maximum rank, the system MUST prefer the **later** entry in the renderer list.
+10. If no entry applies, dispatch MUST return `undefined` and the host MAY render a built-in fallback only if that fallback is itself registered as an entry (hosts SHOULD register defaults at low rank instead of hard-coding).
+11. The system MUST NOT select renderers by forcing a name from path `ui:renderer`.
+
+### typePanel & unsupported types
+
+12. Default type editors (`StringEditor`, `OneOfEditor`, `CombinatorEditor`, …) MUST register as `slot: "typePanel"` entries (typically rank `1`) matched with `fieldTypeIs(...)` (or equivalent testers).
+13. Hosts MUST be able to replace the expansion panel for **any** `EditorFieldType` by registering a higher-rank `typePanel` entry — not only `oneOf` / Choice.
+14. When no `typePanel` entry matches the current context, the Vue host MUST NOT render a blank / placeholder panel (including the former italic `"null"` fallback).
+15. When the active `typeSelector` entry is a host override (name ≠ built-in default) **and** the current `fieldType` is not in the enabled selector options (`listEditorFieldTypes` / `disabledFieldTypes` / `enableEnumType`), the Vue host MUST NOT show that property's type expansion panel.
+16. `oneOfInput` MUST remain the nested Choice option-list slot; it MUST NOT be the only documented way to customize an expansion panel.
 
 ### Testers
 
-11. The library MUST export:
+17. The library MUST export:
     - `NOT_APPLICABLE = -1`
     - `rankWith(rank, ...predicates)`
     - `and` / `or` / `not`
@@ -58,21 +69,23 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
     - `schemaHasRef()`
     - `pathEndsWith(...segments)`
     - `always()`
-12. Predicates returning false MUST make `rankWith` return `NOT_APPLICABLE`.
-13. The library MUST NOT export path-UI helpers that only served `ui:options` / `ui:renderer` matching (`optionIs`, `uiRendererIs`, `resolveUiSchemaAtPath`, compile/decompile path UI entries).
+18. Predicates returning false MUST make `rankWith` return `NOT_APPLICABLE`.
+19. The library MUST NOT export path-UI helpers that only served `ui:options` / `ui:renderer` matching (`optionIs`, `uiRendererIs`, `resolveUiSchemaAtPath`, compile/decompile path UI entries).
 
 ### Rejected / removed models
 
-14. The system MUST NOT expose path-level `editorUiSchema` / `ui:renderer` / `ui:options` / `ui:readonly` / `ui:placeholder` / `ui:classNames` / `ui:globalOptions` / `ui:hidePropertyMeta` / `"*"` wildcards on `JsonSchemaEditor` or `SchemaVisualEditor`.
-15. The system MUST NOT support legacy RJSF-style `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`, nor `:components` / named widget-map registries as the extension API.
-16. The system MUST NOT ship `UiSchemaEditor` / entry `propsSchema` meta-edit APIs in this repository.
+20. The system MUST NOT expose path-level `editorUiSchema` / `ui:renderer` / `ui:options` / `ui:readonly` / `ui:placeholder` / `ui:classNames` / `ui:globalOptions` / `ui:hidePropertyMeta` / `"*"` wildcards on `JsonSchemaEditor` or `SchemaVisualEditor`.
+21. The system MUST NOT support legacy RJSF-style `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`, nor `:components` / named widget-map registries as the extension API.
+22. The system MUST NOT ship `UiSchemaEditor` / entry `propsSchema` meta-edit APIs in this repository.
+23. The system MUST NOT use the legacy slot name `field` for type expansion panels; the slot name is `typePanel`.
 
 ### Vue host
 
-17. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
-18. Default key/title/oneOf/type/field editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
-19. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
-20. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
+24. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
+25. Default key/title/oneOf/type/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
+26. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
+27. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
+28. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.
 
 ## Scenarios
 
@@ -94,6 +107,24 @@ No path `editorUiSchema` is consulted.
 Given theme title renderer rank 2 and app title renderer rank 2 appended later  
 When both testers apply  
 Then the app renderer wins (later at equal rank).
+
+### Custom string typePanel
+
+Given `rankWith(5, isSlot("typePanel"), fieldTypeIs("string"))`  
+When expanding a string property  
+Then the custom panel is selected instead of `StringEditor`.
+
+### Custom typeSelector + unsupported type → no panel
+
+Given a custom `typeSelector` entry and `disabledFieldTypes: ["boolean"]`  
+When a property's derived type is `boolean`  
+Then no type expansion panel is rendered (and the expand control is omitted when there is also nothing else to show in the body).
+
+### Unknown type → no blank panel
+
+Given a property whose derived `fieldType` matches no `typePanel` entry (e.g. `null` without a default panel)  
+When `TypeEditor` resolves the panel  
+Then it renders nothing — not a placeholder `"null"` node.
 
 ### Rejected: force via ui:renderer
 

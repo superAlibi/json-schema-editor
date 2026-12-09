@@ -64,6 +64,20 @@ export interface TypeSelectorContext {
   onUpdate: (nextType: EditorFieldType) => void;
 }
 
+/**
+ * Framework-agnostic context for per-type expansion panels (`typePanel` slot).
+ * Hosts own widget state; the editor only provide/injects this render context.
+ * Vue adapters may surface `onChange` as a `change` emit — same contract.
+ */
+export interface TypePanelContext {
+  schema: JSONSchema;
+  path: string[];
+  fieldType: EditorFieldType;
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onChange: (nextSchema: JSONSchema) => void;
+}
+
 /** Semantic slot class overrides merged via `tailwind-merge`. */
 export interface EditorThemeClasses {
   root?: string;
@@ -80,13 +94,20 @@ export interface EditorThemeClasses {
   dialog?: string;
 }
 
-/** Editor concern used for tester matching (JSON Forms–style). */
+/**
+ * Editor concern used for tester matching (JSON Forms–style).
+ *
+ * - `keyInput` / `titleInput` — property identity row
+ * - `typeSelector` — property type picker
+ * - `typePanel` — expanded body for a given `fieldType` (any type, not only oneOf)
+ * - `oneOfInput` — nested Choice option list inside the enum/`OneOfEditor` panel
+ */
 export type EditorSlot =
   | "keyInput"
   | "titleInput"
   | "oneOfInput"
   | "typeSelector"
-  | "field";
+  | "typePanel";
 
 /** Context passed to testers and dispatch. */
 export interface EditorRenderContext {

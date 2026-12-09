@@ -2,17 +2,18 @@
 
 ## Status
 
-Accepted（修订：路径级 `EditorUiSchema` / `ui:*` 已裁掉）
+Accepted（修订：路径级 `EditorUiSchema` / `ui:*` 已裁掉；`field` 槽位更名为开放的 `typePanel`）
 
 ## Context
 
-Schema editor 需要可替换的 UI 控件（key / title / oneOf / type / field editors）。初版借鉴 RJSF：`widgets` / `fields` / `templates` 命名表 + `ui:keyWidget` 等路径绑定。
+Schema editor 需要可替换的 UI 控件（key / title / type selector / per-type expansion panels / Choice option editors）。初版借鉴 RJSF：`widgets` / `fields` / `templates` 命名表 + `ui:keyWidget` 等路径绑定。
 
 问题：
 
 - 扩展依赖「记住槽位名 + 在 uiSchema 里绑名字」，而不是声明「我能渲染什么」。
 - 主题包只能合并 named map，覆盖语义弱于「提高 rank」。
-- 同一能力（例如所有 string field）无法用一条规则统一接管。
+- 同一能力（例如所有 string 展开面板）无法用一条规则统一接管。
+- 若只把 `oneOfInput` 当作「展开区」定制口，会错误地把 per-type 面板收窄成仅 oneOf。
 
 JSON Forms 用 `{ renderer, tester }[]`：tester 对上下文打分，最高分胜出。更灵活，也更适合主题包 ` [...defaults, ...theme, custom] ` 组合。
 
@@ -23,7 +24,7 @@ JSON Forms 用 `{ renderer, tester }[]`：tester 对上下文打分，最高分�
 | 做 | 不做 |
 | --- | --- |
 | JSON Schema **编辑与生成** | Form UI Schema / 业务表单控件映射产品 |
-| 自定义插槽：`keyInput` / `titleInput` / `oneOfInput` / `typeSelector`（及预留 `field`） | 路径级 `editorUiSchema` / `ui:renderer` / `ui:options` 等 `ui:*` 指令 |
+| 自定义插槽：`keyInput` / `titleInput` / `typeSelector` / **`typePanel`（任意 type）** / `oneOfInput`（Choice 选项表嵌套槽） | 路径级 `editorUiSchema` / `ui:renderer` / `ui:options` 等 `ui:*` 指令 |
 | 宿主自管自定义控件状态与参数；框架只 provide/inject 渲染上下文 | `UiSchemaEditor` / entry `propsSchema` 元编辑闭环 |
 
 Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑器核心。
@@ -45,6 +46,8 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 5. 主题包通过 **`renderers: EditorRendererEntry[]`** 贡献条目，不再提供 `registry.widgets|fields|templates` map。
 6. **宿主自管参数**：自定义控件状态与选项由宿主维护；框架只 provide/inject 渲染上下文，并可将 entry `defaultOptions` 传入组件 `uiOptions`。
 7. Vue 侧删除 `:components` 简写、`#key-input` 等 scoped slot 覆盖、以及 `:editor-ui-schema`；统一 `:renderers`（及 theme preset 内的 renderers）。
+8. Per-type 展开面板槽位名为 **`typePanel`**（取代预留名 `field`）；可用 `fieldTypeIs` 匹配任意 `EditorFieldType`。`oneOfInput` 仅嵌套于 Choice 选项编辑。
+9. 无匹配 `typePanel`、或自定义 `typeSelector` 下当前 type 不在启用选项中时，**不渲染**展开面板占位。
 
 ## Rationale
 
@@ -52,13 +55,15 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 - tester 组合子（`rankWith` / `and` / `or` / `isSlot` / `pathEndsWith` / …）比槽位表或路径 `ui:*` 更可组合。
 - 设计阶段无迁移成本，直接切到目标 API 优于长期兼容层。
 - 本仓库产品范围是 JSON Schema 编辑与生成。
+- 开放 `typePanel` 避免把「展开区自定义」误收窄成仅 `oneOfInput`。
 
 ## Consequences
 
 - **更容易**：主题与业务自定义都变成数组展开；按 slot / schema 类型 / 路径段 matcher 匹配；参数留在宿主。
 - **更难**：调用方需理解 tester/rank；调试时要看谁赢了 dispatch。
 - **破坏性（已落地）**：`EditorRegistry` / `createComponentRegistry` / `ui:*Widget` / `:components`、路径 `editorUiSchema` / `ui:*`、以及 `UiSchemaEditor` / propsSchema 管线均已移出。
-- **后续**：field editors（`StringEditor` 等）也应注册为 `slot: "field"` 的低 rank 默认条目，由 `TypeEditor` dispatch。
+- **typePanel（已落地）**：内置 `StringEditor` 等以 `slot: "typePanel"` + `fieldTypeIs(...)` 注册；宿主可用更高 rank 覆盖**任意** type 的展开面板。`oneOfInput` 仅负责 Choice 选项表，不是面板总入口。
+- **未知 / 不支持 type**：无匹配 `typePanel` 时不渲染占位空白；当宿主替换了 `typeSelector` 且当前 type 不在启用选项中时，展开面板不予展示。
 
 ## Spec
 

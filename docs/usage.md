@@ -196,7 +196,7 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 
 ---
 
-## 4. 扩展：自定义 renderer / typeSelector
+## 4. 扩展：自定义 renderer / typeSelector / typePanel
 
 ### 4.1 心智模型
 
@@ -205,10 +205,16 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 3. **不**暴露路径级 `editorUiSchema` / `ui:*`；覆盖内置 = 注册更高 rank 的同 slot entry（路径细分可用 `pathEndsWith`）。
 4. 内置 defaults 通常为 rank `1`；主题包 rank `2`；应用覆盖建议 `≥ 5`。
 
-可用 slot：`keyInput` | `titleInput` | `oneOfInput` | `typeSelector` | `field`。
+| Slot | 自定义什么 |
+| --- | --- |
+| `keyInput` | 属性 **key** 区域 |
+| `titleInput` | 属性 title（行内元信息） |
+| `typeSelector` | 属性 **类型选择器** |
+| `typePanel` | 按 property type **展开的面板**（任意 type，用 `fieldTypeIs`） |
+| `oneOfInput` | Choice 选项表（嵌套在 enum/`OneOfEditor` 面板内，不是面板总入口） |
 
 ```ts
-import { defineRendererEntry, isSlot, rankWith, pathEndsWith, and } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, fieldTypeIs, rankWith, pathEndsWith, and } from "@jse/ui-schema";
 // 也可从 @jse/vue 再导出导入
 ```
 
@@ -259,7 +265,32 @@ const typeRenderers = [
 
 组件实现 [`TypeSelectorContext`](../packages/ui-schema/src/types.ts)：用 `options` 渲染可选 `EditorFieldType`，经 `onUpdate(nextType)` 提交。完整示例见 playground 的 `PillTypeSelector.vue`。注册更高 rank 的 `typeSelector` entry 即可全局覆盖默认下拉。
 
-### 4.4 自定义 `oneOfInput`（原子批量更新）
+收窄可选类型时请同步传 `:disabled-field-types`（或 `enableEnumType`）。**当自定义了 `typeSelector`，且当前 property type 不在启用选项中时，展开面板不予展示**（避免空白坏面板）。无匹配 `typePanel` 的未知 type 同样不渲染占位。
+
+### 4.4 自定义 `typePanel`（任意 type 的展开面板）
+
+展开区按 `fieldType` 派发，不限于 oneOf：
+
+```ts
+import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse/ui-schema";
+import { markRaw } from "vue";
+import CompactStringPanel from "./CompactStringPanel.vue";
+
+const panelRenderers = [
+  defineRendererEntry({
+    name: "compactStringPanel",
+    renderer: markRaw(CompactStringPanel),
+    tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("string")),
+    defaultOptions: { showPattern: false },
+  }),
+];
+```
+
+组件契约见 [`TypePanelContext`](../packages/ui-schema/src/types.ts)（Vue 侧常用 `@change` emit，等价于 `onChange`）。playground：`/type-panel`。
+
+### 4.5 自定义 `oneOfInput`（Choice 选项表，原子批量更新）
+
+`oneOfInput` 只替换 **enum / Choice 面板内部**的选项列表控件，不是「唯一可自定义的展开区」。任意 type 的展开面板请用 `typePanel`（§4.4）。
 
 Choice / 字典导入应**整表**调用 `onUpdate(nextOptions)`，一次 `store.updateProperty`，避免大批量写入触发 store 防循环限速。
 
@@ -274,11 +305,11 @@ defineRendererEntry({
 
 组件自行维护预设选择等状态；`defaultOptions` 仅作初始提示。**不要**再写路径级 `ui:renderer` / `ui:options`——组件已不再接受 `editorUiSchema`。
 
-### 4.5 （已移除）路径 `EditorUiSchema`
+### 4.6 （已移除）路径 `EditorUiSchema`
 
 `JsonSchemaEditor` / `SchemaVisualEditor` **不再**暴露 `:editor-ui-schema`。历史上的 `ui:renderer` / `ui:options` / `ui:readonly` 等路径指令与 `ui:keyWidget` 等命名槽位指令均已删除。路径细分请用 tester（如 `pathEndsWith("country")`）。
 
-### 4.6 推荐用法（本仓唯一主路径）
+### 4.7 推荐用法（本仓唯一主路径）
 
 1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store）。
 2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发上下文，并将 entry `defaultOptions` 并入组件 `uiOptions`。

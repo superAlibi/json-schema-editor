@@ -15,6 +15,8 @@ import type { KeyInputMetaPatch } from "@jse/ui-schema";
 import { ChevronDown, ChevronRight, Trash2 } from "lucide-vue-next";
 import { computed, ref, useId, watch } from "vue";
 import {
+  canExpandPropertyBody,
+  resolveTypePanelEntry,
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "../../composables/useEditorRenderers.ts";
@@ -89,6 +91,26 @@ const siblingKeys = computed(() =>
 const fieldType = computed<EditorFieldType>(() =>
   deriveEditorFieldType(props.schema, registry.value.enableEnumType),
 );
+
+const typePanelEntry = computed(() =>
+  resolveTypePanelEntry(registry.value, {
+    path: currentPath.value,
+    schema: props.schema,
+    fieldType: fieldType.value,
+  }),
+);
+
+const canExpand = computed(() =>
+  canExpandPropertyBody(registry.value, {
+    path: currentPath.value,
+    schema: props.schema,
+    fieldType: fieldType.value,
+  }),
+);
+
+watch(canExpand, (ok) => {
+  if (!ok) expanded.value = false;
+});
 
 const title = computed(() => getSchemaTitle(props.schema));
 const description = computed(() => getSchemaDescription(props.schema));
@@ -235,6 +257,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
   >
     <div :class="mergeThemeClass('jse-property-row', theme.row)">
       <button
+        v-if="canExpand"
         type="button"
         class="jse-btn jse-btn-ghost jse-btn-icon"
         :aria-label="expanded ? t.collapse : t.expand"
@@ -245,6 +268,15 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
         <ChevronDown v-if="expanded" :size="15" aria-hidden="true" />
         <ChevronRight v-else :size="15" aria-hidden="true" />
       </button>
+      <span
+        v-else
+        class="jse-btn jse-btn-ghost jse-btn-icon"
+        aria-hidden="true"
+        data-jse-expand-spacer
+        style="visibility: hidden; pointer-events: none;"
+      >
+        <ChevronRight :size="15" />
+      </span>
 
       <div class="jse-property-main">
         <div class="jse-property-identity">
@@ -349,7 +381,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
       </div>
     </div>
 
-    <div v-if="expanded" class="jse-property-body">
+    <div v-if="expanded && canExpand" class="jse-property-body">
       <div
         v-if="!hidePropertyMeta && (!effectiveReadOnly || description)"
         class="jse-field"
@@ -372,6 +404,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
       </div>
 
       <TypeEditor
+        v-if="typePanelEntry"
         :read-only="effectiveReadOnly"
         :schema="schema"
         :path="currentPath"

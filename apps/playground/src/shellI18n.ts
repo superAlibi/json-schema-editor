@@ -19,6 +19,7 @@ export type ShellMessages = {
   tabKeyInput: string;
   tabOneOfInput: string;
   tabTypeSelector: string;
+  tabTypePanel: string;
   tabStringFormats: string;
   tabPreview: string;
 };
@@ -39,6 +40,7 @@ const zh: ShellMessages = {
   tabKeyInput: "自定义 keyInput",
   tabOneOfInput: "自定义 oneOfInput",
   tabTypeSelector: "自定义 typeSelector",
+  tabTypePanel: "自定义 typePanel",
   tabStringFormats: "自定义 stringFormats",
   tabPreview: "实时表单预览",
 };
@@ -59,6 +61,7 @@ const en: ShellMessages = {
   tabKeyInput: "Custom keyInput",
   tabOneOfInput: "Custom oneOfInput",
   tabTypeSelector: "Custom typeSelector",
+  tabTypePanel: "Custom typePanel",
   tabStringFormats: "Custom stringFormats",
   tabPreview: "Live Form Preview",
 };
