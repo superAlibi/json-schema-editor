@@ -2,8 +2,4 @@
 
 Future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`.
 
-Planned shape:
-
-- Wrap `createSchemaStore` with signals + `store.subscribe`.
-- Provide renderer entries via context; render with `<Dynamic>` (slot + tester + rank; no path `editorUiSchema`).
-- Reuse `--jse-*` tokens / Tailwind preset.
+See [ADR-0003](../../docs/adr/0003-framework-bindings-scope.md): Vue + React are first-class; **Astro is out of scope**.

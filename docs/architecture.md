@@ -20,14 +20,17 @@ jse-monorepo/
 │   ├── vue/           # @jse/vue — Vue 3 视图组件、--jse-* 样式、Tailwind 预设、默认 renderers
 │   ├── vue-shadcn/    # @jse/vue-shadcn — shadcn 风格 key/title 主题包
 │   ├── vue-nuxtui/    # @jse/vue-nuxtui — Nuxt UI 风格 key/title 主题包
-│   ├── react/         # （预留）@jse/react — 未来 React 18/19 适配器
+│   ├── react/         # @jse/react — React 18/19 适配器（进行中；Context + useSyncExternalStore）
 │   ├── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
 │   └── themes/        # （预留）更多第三方 UI 主题包（如 antd、naive）
 ├── apps/
-│   └── playground/    # @jse/playground — 第三方集成式演示（自定义控件 + 自管参数）
+│   ├── playground/         # @jse/playground — Vue 第三方集成式演示
+│   └── playground-react/   # @jse/playground-react — React 最小宿主示例
 └── docs/
     └── architecture.md
 ```
+
+> **框架范围：** 一等绑定 = Vue + React。**不规划 Astro**（非动态 UI 框架定位）。Solid 等后续可选。见 [ADR-0003](./adr/0003-framework-bindings-scope.md)。
 
 ### 依赖方向（严格无环）
 
@@ -55,7 +58,7 @@ jse-monorepo/
 | --- | --- | --- | --- |
 | **数据 Schema 层** | `@jse/core` | 描述数据结构与约束。UI 字段类型包括 `string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及双模式 **`enum`（带标签的 Choice oneOf）** 与组合子 **`oneOf` / `anyOf` / `allOf`**。 | 标准 JSON Schema（`JSONSchema`） |
 | **编辑器扩展层** | `@jse/ui-schema` | renderer registry（tester + rank）、slot context 类型、主题包。 | `EditorRendererEntry` / `EditorThemePreset` |
-| **视图与主题层** | `@jse/vue`、主题包（及未来 react/solid） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
+| **视图与主题层** | `@jse/vue`、`@jse/react`（进行中）、主题包（及未来 solid） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
 - **无路径 EditorUiSchema**：`JsonSchemaEditor` **不**暴露 `editorUiSchema` / `ui:*`；匹配靠 slot tester + rank（可选 `pathEndsWith` 等）。
@@ -139,18 +142,25 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 
 ---
 
-## 8. 扩展到 React（`@jse/react`）与 SolidJS（`@jse/solid`）
+## 8. 框架绑定：React（进行中）、Solid（预留）、Astro（不做）
 
-因为 `@jse/core` 与 `@jse/ui-schema` 均为 100% 框架无关：
+因为 `@jse/core` 与 `@jse/ui-schema` 均为 100% 框架无关。决策见 [ADR-0003](./adr/0003-framework-bindings-scope.md)。
 
-### React 适配器（`packages/react`）
+### React 适配器（`packages/react` → `@jse/react`）— **进行中**
 
 - **Store 绑定**：用 React 18+ 的 `useSyncExternalStore(store.subscribe, store.getSnapshot)` 包装 `createSchemaStore`。
-- **Renderer registry**：经 `React.createContext` 提供 `EditorRendererEntry[]`。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`mergeRendererEntries`。
-- **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。
+- **Renderer registry**：经 `React.createContext` 提供 `EditorRendererEntry[]`（替代 Vue provide/inject）。直接从 `@jse/ui-schema` 调用 `dispatchRenderer`、`mergeRendererEntries`。
+- **槽位**：与 Vue 同一套（`label` → `expandSymbol` / `keyInput` / …；`typePanel` → `stringFormat` 等）。
+- **入口**：`JsonSchemaEditor`（`schema` + `onSchemaChange`）、`createDefaultEditorRenderers`、`useSchemaAtPath` / `usePropertyNode` / `usePropertyExpanded`。
+- **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设（`@jse/react/styles.css` 等）。
+- **演示**：`apps/playground-react`（最小宿主）；完整插槽演示仍以 Vue playground 为准。
 
-### SolidJS 适配器（`packages/solid`）
+### SolidJS 适配器（`packages/solid`）— **预留**
 
 - **Store 绑定**：用 `createSignal` + `store.subscribe(...)` + `onCleanup(unsubscribe)` 包装 `createSchemaStore`。
 - **Renderer registry**：经 `createContext` / `useContext` 提供 `renderers`，用 `<Dynamic component={dispatched()} {...ctx} />` 渲染。
 - **样式**：复用完全相同的 `--jse-*` CSS 变量与 Tailwind 预设。
+
+### Astro — **明确排除**
+
+不实现、不规划 Astro 一等绑定。Astro 非持续交互的动态 UI 框架；Schema 编辑器的 registry 派发与展开态不作为 Astro 岛屿产品目标。

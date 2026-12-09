@@ -18,15 +18,19 @@
 ## 包与命令
 
 ```text
-@jse/core → @jse/ui-schema → @jse/vue → theme packs / playground
+@jse/core → @jse/ui-schema → @jse/vue | @jse/react → theme packs / playground(s)
 ```
 
 ```bash
 pnpm test
 pnpm typecheck
 pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build
+pnpm --filter @jse/react build
 pnpm --filter @jse/playground dev
+pnpm --filter @jse/playground-react dev
 ```
+
+框架范围：Vue + React 一等绑定；**不做 Astro**（见 ADR-0003）。
 
 ## 硬约束
 

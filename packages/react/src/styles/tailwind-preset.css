@@ -1,0 +1,19 @@
+/* Tailwind CSS v4 @theme preset mapping utilities to --jse-* semantic tokens.
+ * Import this after `@import "tailwindcss";` in your application stylesheet.
+ */
+@theme {
+  --color-jse-bg: var(--jse-bg);
+  --color-jse-surface: var(--jse-surface);
+  --color-jse-surface-muted: var(--jse-surface-muted);
+  --color-jse-surface-hover: var(--jse-surface-hover);
+  --color-jse-border: var(--jse-border);
+  --color-jse-text: var(--jse-text);
+  --color-jse-text-muted: var(--jse-text-muted);
+  --color-jse-primary: var(--jse-primary);
+  --color-jse-primary-fg: var(--jse-primary-fg);
+  --color-jse-danger: var(--jse-danger);
+  --color-jse-success: var(--jse-success);
+  --color-jse-warning: var(--jse-warning);
+  --radius-jse: var(--jse-radius);
+  --radius-jse-sm: var(--jse-radius-sm);
+}
