@@ -7,7 +7,8 @@
   "packageManager": "pnpm@10.33.4",
   "scripts": {
     "dev": "pnpm --filter @jse/playground dev",
-    "build": "pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build && pnpm --filter @jse/vue-shadcn build && pnpm --filter @jse/vue-nuxtui build && pnpm --filter @jse/playground build",
+    "docs": "pnpm --filter @jse/docs dev",
+    "build": "pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build && pnpm --filter @jse/vue-shadcn build && pnpm --filter @jse/vue-nuxtui build && pnpm --filter @jse/playground build && pnpm --filter @jse/docs build",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "biome check .",

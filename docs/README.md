@@ -20,6 +20,8 @@
 | [`specs/`](./specs/) | 能力规格 |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
 
+人读浏览站：[`apps/docs`](../apps/docs)（Astro）。它**链到**本目录 Markdown，不另维护一份正文；Vue playground 案例以 islands 嵌入；React 示例后续也可嵌同一站。编辑器绑定不做 Astro。
+
 ## 写新决策时
 
 1. 在 `docs/adr/` 新增 `NNNN-slug.md`（序号递增）。

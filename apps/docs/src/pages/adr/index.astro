@@ -1,0 +1,25 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { listRepoDocs } from "../../lib/repoDocs";
+
+const adrs = await listRepoDocs("adr");
+---
+
+<DocsLayout title="ADR">
+  <h1 class="mb-2 text-2xl font-semibold tracking-tight">Architecture Decision Records</h1>
+  <p class="mb-6 text-sm text-slate-600">
+    决策记忆；接受后不改写，只被新 ADR supersede。源目录 <code>docs/adr/</code>。
+  </p>
+  <ul class="space-y-2">
+    {
+      adrs.map((item) => (
+        <li>
+          <a class="text-sm font-medium" href={`/adr/${item.slug}`}>
+            {item.title}
+          </a>
+          <code class="ml-2 text-xs text-slate-400">docs/{item.relPath}</code>
+        </li>
+      ))
+    }
+  </ul>
+</DocsLayout>

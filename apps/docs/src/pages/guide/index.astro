@@ -1,0 +1,41 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { listRepoDocs } from "../../lib/repoDocs";
+
+const rootDocs = (await listRepoDocs("")).filter((d) => d.slug !== "README");
+const guideLinks = [
+  { href: "/guide/usage", slug: "usage", title: "使用指南" },
+  { href: "/guide/architecture", slug: "architecture", title: "架构" },
+  { href: "/guide/jsonjoy-builder-gap", slug: "jsonjoy-builder-gap", title: "jsonjoy-builder 缺口" },
+];
+
+for (const doc of rootDocs) {
+  if (!guideLinks.some((g) => g.slug === doc.slug)) {
+    guideLinks.push({
+      href: `/guide/${doc.slug}`,
+      slug: doc.slug,
+      title: doc.title,
+    });
+  }
+}
+---
+
+<DocsLayout title="Guide">
+  <h1 class="mb-2 text-2xl font-semibold tracking-tight">Guide</h1>
+  <p class="mb-6 text-sm text-slate-600">
+    内容来自仓库 <code>docs/*.md</code>（不复制正文到 apps/docs）。索引见
+    <a href="https://github.com/superAlibi/json-schema-editor/blob/main/docs/README.md">docs/README.md</a>。
+  </p>
+  <ul class="space-y-2">
+    {
+      guideLinks.map((item) => (
+        <li>
+          <a class="text-sm font-medium" href={item.href}>
+            {item.title}
+          </a>
+          <code class="ml-2 text-xs text-slate-400">docs/{item.slug}.md</code>
+        </li>
+      ))
+    }
+  </ul>
+</DocsLayout>

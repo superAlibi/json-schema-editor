@@ -1,0 +1,67 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+---
+
+<DocsLayout title="JSE Docs" description="Astro 文档站：渲染仓库 docs/，并以 Vue islands 嵌入 playground 案例">
+  <section class="max-w-3xl space-y-6">
+    <p class="text-xs font-medium uppercase tracking-[0.14em] text-teal-800">json-schema-editor</p>
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">JSE Docs</h1>
+    <p class="text-base text-slate-600 sm:text-lg">
+      文档站使用 <strong>Astro</strong>。仓库 <code>docs/</code> 仍是源真相；本应用负责浏览渲染，并把现有 Vue
+      playground 案例以 <code>client:*</code> islands 嵌入。
+    </p>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <a
+        href="/guide/usage"
+        class="rounded-xl border border-slate-200 bg-white/90 p-4 no-underline shadow-sm transition hover:border-teal-600"
+      >
+        <h2 class="text-sm font-semibold text-slate-900">Usage</h2>
+        <p class="mt-1 text-xs text-slate-500">安装 / 快速开始 / renderer 扩展（链到 docs/usage.md）</p>
+      </a>
+      <a
+        href="/adr"
+        class="rounded-xl border border-slate-200 bg-white/90 p-4 no-underline shadow-sm transition hover:border-teal-600"
+      >
+        <h2 class="text-sm font-semibold text-slate-900">ADR</h2>
+        <p class="mt-1 text-xs text-slate-500">架构决策：renderer registry、属性树槽位…</p>
+      </a>
+      <a
+        href="/demos"
+        class="rounded-xl border border-slate-200 bg-white/90 p-4 no-underline shadow-sm transition hover:border-teal-600"
+      >
+        <h2 class="text-sm font-semibold text-slate-900">Vue demos</h2>
+        <p class="mt-1 text-xs text-slate-500">playground 页面作为 Vue islands 嵌入</p>
+      </a>
+      <a
+        href="/guide/architecture"
+        class="rounded-xl border border-slate-200 bg-white/90 p-4 no-underline shadow-sm transition hover:border-teal-600"
+      >
+        <h2 class="text-sm font-semibold text-slate-900">Architecture</h2>
+        <p class="mt-1 text-xs text-slate-500">包拓扑与分层（docs/architecture.md）</p>
+      </a>
+    </div>
+
+    <aside class="rounded-xl border border-dashed border-teal-700/40 bg-teal-50/70 p-4 text-sm text-slate-700">
+      <p class="font-medium text-teal-900">框架边界</p>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        <li>
+          <strong>不做</strong> Astro 编辑器绑定——Astro 不是动态 UI 框架定位；绑定仍走 Vue（已有）/ React（并行进行）等。
+        </li>
+        <li>
+          <strong>可以</strong>在同一文档站用 <code>@astrojs/react</code> 嵌 React 示例 islands（后续）；与 Vue islands 并存。
+        </li>
+        <li>
+          完整交互 playground 仍可用：<code>pnpm --filter @jse/playground dev</code>
+        </li>
+      </ul>
+    </aside>
+
+    <section class="space-y-2 text-sm text-slate-600">
+      <h2 class="text-base font-semibold text-slate-900">本地运行</h2>
+      <pre><code>pnpm install
+pnpm --filter @jse/vue build   # 若尚未构建 workspace 包
+pnpm --filter @jse/docs dev    # http://0.0.0.0:4321</code></pre>
+    </section>
+  </section>
+</DocsLayout>

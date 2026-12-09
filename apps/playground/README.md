@@ -71,3 +71,5 @@ Shared helpers kept intentionally small:
 | Live form preview | `/preview` |
 
 No product API is defined here; this app only validates the packages.
+
+The Astro docs site ([`apps/docs`](../docs)) embeds these page SFCs as Vue islands (`client:only="vue"`). Keep pages standalone so that import works without the playground router shell.

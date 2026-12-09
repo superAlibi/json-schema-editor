@@ -15,6 +15,7 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
 | [`@jse/playground`](./apps/playground) | Interactive Vue 3 + Tailwind CSS v4 demo: themes, Choice vs combinator samples, custom renderers, live form preview. |
+| [`@jse/docs`](./apps/docs) | Astro docs site: renders repo `docs/` and embeds playground Vue pages as islands (`client:only="vue"`). Not an Astro editor binding; React islands can share this site later. |
 
 ## Field-type dual mode (important)
 
@@ -30,7 +31,7 @@ Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum
 
 ## Usage guide
 
-End-to-end integration (install, editing, custom `renderer` / `typeSelector`, attribution): **[`docs/usage.md`](./docs/usage.md)** (中文). Architecture and ADR/Spec remain the source of truth for design decisions.
+End-to-end integration (install, editing, custom `renderer` / `typeSelector`, attribution): **[`docs/usage.md`](./docs/usage.md)** (中文). Architecture and ADR/Spec remain the source of truth for design decisions. Browse locally via the Astro site: `pnpm docs` ([`apps/docs`](./apps/docs)).
 
 ## Quick Start (Vue 3)
 
