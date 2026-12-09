@@ -1,4 +1,11 @@
-import type { EditorFieldType, JSONSchema, StringFormatsConfig } from "@jse/core";
+import type {
+  EditorFieldType,
+  JSONSchema,
+  LocaleCode,
+  MessageOverrides,
+  StringFormatsConfig,
+} from "@jse/core";
+import { resolveMessages } from "@jse/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -31,7 +38,7 @@ import {
   ThemeClassesProvider,
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
-import { useTranslation } from "../../hooks/useTranslation.ts";
+import { TranslationProvider, useTranslation } from "../../hooks/useTranslation.ts";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import { JseButton } from "../primitives/JseButton.tsx";
 import { JsonSchemaPreview } from "./JsonSchemaPreview.tsx";
@@ -55,6 +62,10 @@ export type JsonSchemaEditorProps = {
    * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
    */
   stringFormats?: StringFormatsConfig;
+  /** Optional locale (`en` / `zh` / registered). See ADR-0004. */
+  locale?: LocaleCode;
+  /** Partial message overlay on the resolved locale catalog. */
+  messages?: MessageOverrides;
   onSchemaChange?: (schema: JSONSchema) => void;
 };
 
@@ -185,9 +196,16 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   disabledFieldTypes = [],
   hidePropertyMeta,
   stringFormats,
+  locale,
+  messages,
   onSchemaChange,
 }) => {
   const defaultRenderers = useMemo(() => createDefaultEditorRenderers(), []);
+  const ancestorTranslation = useTranslation();
+  const translation = useMemo(() => {
+    if (locale === undefined && messages === undefined) return ancestorTranslation;
+    return resolveMessages({ locale, messages });
+  }, [ancestorTranslation, locale, messages]);
 
   const mergedPreset = useMemo(
     () =>
@@ -202,28 +220,30 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   const tokenStyle = (mergedPreset.tokens ?? {}) as CSSProperties;
 
   return (
-    <SchemaStoreProvider store={store}>
-      <EditorRenderersProvider
-        defaultRenderers={defaultRenderers}
-        renderers={renderers as EditorRendererEntry<ReactRenderer>[] | undefined}
-        themePreset={mergedPreset}
-        enableEnumType={enableEnumType}
-        disabledFieldTypes={disabledFieldTypes}
-        hidePropertyMeta={hidePropertyMeta}
-        stringFormats={stringFormats}
-      >
-        <ThemeClassesProvider theme={mergedPreset.classes}>
-          <PropertyExpandProvider>
-            <JsonSchemaEditorBody
-              readOnly={readOnly}
-              showJsonEditor={showJsonEditor}
-              showFullscreen={showFullscreen}
-              tokenStyle={tokenStyle}
-            />
-          </PropertyExpandProvider>
-        </ThemeClassesProvider>
-      </EditorRenderersProvider>
-    </SchemaStoreProvider>
+    <TranslationProvider translation={translation}>
+      <SchemaStoreProvider store={store}>
+        <EditorRenderersProvider
+          defaultRenderers={defaultRenderers}
+          renderers={renderers as EditorRendererEntry<ReactRenderer>[] | undefined}
+          themePreset={mergedPreset}
+          enableEnumType={enableEnumType}
+          disabledFieldTypes={disabledFieldTypes}
+          hidePropertyMeta={hidePropertyMeta}
+          stringFormats={stringFormats}
+        >
+          <ThemeClassesProvider theme={mergedPreset.classes}>
+            <PropertyExpandProvider>
+              <JsonSchemaEditorBody
+                readOnly={readOnly}
+                showJsonEditor={showJsonEditor}
+                showFullscreen={showFullscreen}
+                tokenStyle={tokenStyle}
+              />
+            </PropertyExpandProvider>
+          </ThemeClassesProvider>
+        </EditorRenderersProvider>
+      </SchemaStoreProvider>
+    </TranslationProvider>
   );
 };
 

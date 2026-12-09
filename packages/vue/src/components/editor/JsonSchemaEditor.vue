@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import type { EditorFieldType, JSONSchema, StringFormatsConfig } from "@jse/core";
+import type {
+  EditorFieldType,
+  JSONSchema,
+  LocaleCode,
+  MessageOverrides,
+  StringFormatsConfig,
+} from "@jse/core";
+import { resolveMessages } from "@jse/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -12,7 +19,7 @@ import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts"
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
-import { useTranslation } from "../../composables/useTranslation.ts";
+import { provideTranslation, useTranslation } from "../../composables/useTranslation.ts";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import JseButton from "../primitives/JseButton.vue";
 import JsonSchemaPreview from "./JsonSchemaPreview.vue";
@@ -37,6 +44,10 @@ const props = withDefaults(
      * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
      */
     stringFormats?: StringFormatsConfig;
+    /** Optional locale (`en` / `zh` / registered). See ADR-0004. */
+    locale?: LocaleCode;
+    /** Partial message overlay on the resolved locale catalog. */
+    messages?: MessageOverrides;
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
@@ -47,6 +58,8 @@ const props = withDefaults(
     disabledFieldTypes: () => [],
     hidePropertyMeta: undefined,
     stringFormats: undefined,
+    locale: undefined,
+    messages: undefined,
   },
 );
 
@@ -54,7 +67,13 @@ const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
 }>();
 
-const t = useTranslation();
+const ancestorTranslation = useTranslation();
+const t = provideTranslation(() => {
+  if (props.locale === undefined && props.messages === undefined) {
+    return ancestorTranslation.value;
+  }
+  return resolveMessages({ locale: props.locale, messages: props.messages });
+});
 const isFullscreen = ref(false);
 const splitRef = ref<HTMLElement | null>(null);
 const jsonPanelWidthPercent = ref(40);

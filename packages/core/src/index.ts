@@ -1,4 +1,18 @@
-export { en, type Translation, zh } from "./i18n/index.ts";
+export {
+  createTranslator,
+  DEFAULT_LOCALE,
+  en,
+  type I18nConfig,
+  type LocaleCode,
+  listRegisteredLocales,
+  type MessageKey,
+  type MessageOverrides,
+  registerLocale,
+  resolveMessages,
+  type TranslateFn,
+  type Translation,
+  zh,
+} from "./i18n/index.ts";
 export { createSchemaFromJson, inferSchema } from "./inference/schemaInference.ts";
 export {
   buildOneOfSchema,
