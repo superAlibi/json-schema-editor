@@ -17,8 +17,14 @@ export type ShellMessages = {
   themeNuxtui: string;
   tabSchema: string;
   tabKeyInput: string;
-  tabOneOfInput: string;
+  tabTitleInput: string;
   tabTypeSelector: string;
+  tabRequiredToggle: string;
+  tabDeleteButton: string;
+  tabPropertyLabel: string;
+  tabEnumPanel: string;
+  tabTypePanel: string;
+  tabObjectPanel: string;
   tabStringFormats: string;
   tabPreview: string;
 };
@@ -37,8 +43,14 @@ const zh: ShellMessages = {
   themeNuxtui: "主题：Nuxt UI 键名/标题输入",
   tabSchema: "Schema 编辑器",
   tabKeyInput: "自定义 keyInput",
-  tabOneOfInput: "自定义 oneOfInput",
+  tabTitleInput: "自定义 titleInput",
   tabTypeSelector: "自定义 typeSelector",
+  tabRequiredToggle: "自定义 requiredToggle",
+  tabDeleteButton: "自定义 deleteButton",
+  tabPropertyLabel: "自定义 label",
+  tabEnumPanel: "自定义 enum 面板",
+  tabTypePanel: "自定义 typePanel",
+  tabObjectPanel: "自定义 object 面板",
   tabStringFormats: "自定义 stringFormats",
   tabPreview: "实时表单预览",
 };
@@ -57,8 +69,14 @@ const en: ShellMessages = {
   themeNuxtui: "Theme: Nuxt UI key/title inputs",
   tabSchema: "Schema Editor",
   tabKeyInput: "Custom keyInput",
-  tabOneOfInput: "Custom oneOfInput",
+  tabTitleInput: "Custom titleInput",
   tabTypeSelector: "Custom typeSelector",
+  tabRequiredToggle: "Custom requiredToggle",
+  tabDeleteButton: "Custom deleteButton",
+  tabPropertyLabel: "Custom label",
+  tabEnumPanel: "Custom enum typePanel",
+  tabTypePanel: "Custom typePanel",
+  tabObjectPanel: "Custom object typePanel",
   tabStringFormats: "Custom stringFormats",
   tabPreview: "Live Form Preview",
 };

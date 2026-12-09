@@ -7,7 +7,7 @@ import {
 } from "@jse/core";
 import { computed } from "vue";
 import {
-  dispatchAtPath,
+  resolveTypePanelEntry,
   useEditorRenderers,
 } from "../../composables/useEditorRenderers.ts";
 
@@ -33,8 +33,7 @@ const resolvedType = computed(() =>
 );
 
 const entry = computed(() =>
-  dispatchAtPath(registry.value, {
-    slot: "field",
+  resolveTypePanelEntry(registry.value, {
     path: props.path,
     schema: props.schema,
     fieldType: resolvedType.value,
@@ -48,6 +47,7 @@ const combinatorProp = computed(() => {
 </script>
 
 <template>
+  <!-- No matching / unsupported type → render nothing (no blank placeholder panel). -->
   <component
     v-if="entry"
     :is="entry.renderer"
@@ -58,9 +58,9 @@ const combinatorProp = computed(() => {
     :depth="depth"
     :integer="resolvedType === 'integer'"
     :combinator="combinatorProp"
-    data-jse-field-renderer
+    :ui-options="entry.defaultOptions"
+    data-jse-type-panel
     :data-jse-renderer="entry.name"
     @change="emit('change', $event)"
   />
-  <div v-else class="jse-muted" style="font-style: italic;">null</div>
 </template>

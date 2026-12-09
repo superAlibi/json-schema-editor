@@ -16,8 +16,10 @@ import OneOfEditor from "../components/editor/types/OneOfEditor.vue";
 import RefEditor from "../components/editor/types/RefEditor.vue";
 import StringEditor from "../components/editor/types/StringEditor.vue";
 import TypeDropdown from "../components/editor/TypeDropdown.vue";
+import DefaultDeleteButton from "../components/fallbacks/DefaultDeleteButton.vue";
 import DefaultKeyInput from "../components/fallbacks/DefaultKeyInput.vue";
-import DefaultOneOfInput from "../components/fallbacks/DefaultOneOfInput.vue";
+import DefaultRequiredToggle from "../components/fallbacks/DefaultRequiredToggle.vue";
+import DefaultStringFormatSelect from "../components/fallbacks/DefaultStringFormatSelect.vue";
 import DefaultTitleInput from "../components/fallbacks/DefaultTitleInput.vue";
 
 /** Built-in low-rank renderers; custom / theme entries should use rank >= 2. */
@@ -34,74 +36,84 @@ export function createDefaultEditorRenderers(): EditorRendererEntry<Component>[]
       tester: rankWith(1, isSlot("titleInput")),
     }),
     defineRendererEntry({
-      name: "defaultOneOfInput",
-      renderer: markRaw(DefaultOneOfInput),
-      tester: rankWith(1, isSlot("oneOfInput")),
-    }),
-    defineRendererEntry({
       name: "defaultTypeSelector",
       renderer: markRaw(TypeDropdown),
       tester: rankWith(1, isSlot("typeSelector")),
     }),
     defineRendererEntry({
-      name: "defaultStringField",
+      name: "defaultRequiredToggle",
+      renderer: markRaw(DefaultRequiredToggle),
+      tester: rankWith(1, isSlot("requiredToggle")),
+    }),
+    defineRendererEntry({
+      name: "defaultDeleteButton",
+      renderer: markRaw(DefaultDeleteButton),
+      tester: rankWith(1, isSlot("deleteButton")),
+    }),
+    defineRendererEntry({
+      name: "defaultStringFormat",
+      renderer: markRaw(DefaultStringFormatSelect),
+      tester: rankWith(1, isSlot("stringFormat")),
+    }),
+    defineRendererEntry({
+      name: "defaultStringPanel",
       renderer: markRaw(StringEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("string")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("string")),
     }),
     defineRendererEntry({
-      name: "defaultNumberField",
+      name: "defaultNumberPanel",
       renderer: markRaw(NumberEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("number")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("number")),
     }),
     defineRendererEntry({
-      name: "defaultIntegerField",
+      name: "defaultIntegerPanel",
       renderer: markRaw(NumberEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("integer")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("integer")),
     }),
     defineRendererEntry({
-      name: "defaultBooleanField",
+      name: "defaultBooleanPanel",
       renderer: markRaw(BooleanEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("boolean")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("boolean")),
     }),
     defineRendererEntry({
-      name: "defaultEnumField",
+      name: "defaultEnumPanel",
       renderer: markRaw(OneOfEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("enum")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("enum")),
     }),
     defineRendererEntry({
-      name: "defaultOneOfField",
+      name: "defaultOneOfPanel",
       renderer: markRaw(CombinatorEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("oneOf")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("oneOf")),
     }),
     defineRendererEntry({
-      name: "defaultAnyOfField",
+      name: "defaultAnyOfPanel",
       renderer: markRaw(CombinatorEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("anyOf")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("anyOf")),
     }),
     defineRendererEntry({
-      name: "defaultAllOfField",
+      name: "defaultAllOfPanel",
       renderer: markRaw(CombinatorEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("allOf")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("allOf")),
     }),
     defineRendererEntry({
-      name: "defaultObjectField",
+      name: "defaultObjectPanel",
       renderer: markRaw(ObjectEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("object")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("object")),
     }),
     defineRendererEntry({
-      name: "defaultArrayField",
+      name: "defaultArrayPanel",
       renderer: markRaw(ArrayEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("array")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("array")),
     }),
     defineRendererEntry({
-      name: "defaultRefField",
+      name: "defaultRefPanel",
       renderer: markRaw(RefEditor),
-      tester: rankWith(1, isSlot("field"), fieldTypeIs("ref")),
+      tester: rankWith(1, isSlot("typePanel"), fieldTypeIs("ref")),
     }),
     defineRendererEntry({
-      name: "defaultRefFieldBySchema",
+      name: "defaultRefPanelBySchema",
       renderer: markRaw(RefEditor),
-      tester: rankWith(1, isSlot("field"), schemaHasRef()),
+      tester: rankWith(1, isSlot("typePanel"), schemaHasRef()),
     }),
   ];
 }

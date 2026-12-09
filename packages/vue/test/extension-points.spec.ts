@@ -1,5 +1,5 @@
 import type { ObjectJSONSchema } from "@jse/core";
-import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
@@ -61,31 +61,6 @@ const CustomTitlePicker = defineComponent({
             },
           },
           "Pick title",
-        ),
-      ]);
-  },
-});
-
-const CustomBatchOneOfImporter = defineComponent({
-  name: "CustomBatchOneOfImporter",
-  props: ["options", "valueType", "path", "schema", "readOnly", "onUpdate"],
-  setup(props) {
-    return () =>
-      h("div", { "data-custom-oneof-importer": props.valueType }, [
-        h(
-          "button",
-          {
-            type: "button",
-            "data-batch-import-25": "true",
-            onClick: () => {
-              const items = Array.from({ length: 25 }, (_, i) => ({
-                const: `CODE_${i + 1}`,
-                title: `Code ${i + 1}`,
-              }));
-              props.onUpdate(items);
-            },
-          },
-          "Import 25 items",
         ),
       ]);
   },
@@ -182,7 +157,36 @@ describe("Renderer registry extension points", () => {
     wrapper.unmount();
   });
 
-  it("imports 25 oneOf options via custom oneOf renderer", async () => {
+  it("imports 25 oneOf options via custom enum typePanel", async () => {
+    const CustomEnumPanel = defineComponent({
+      name: "CustomEnumPanel",
+      props: ["schema", "path", "readOnly", "uiOptions"],
+      emits: ["change"],
+      setup(props, { emit }) {
+        return () =>
+          h("div", { "data-custom-enum-panel": "true" }, [
+            h(
+              "button",
+              {
+                type: "button",
+                "data-batch-import-25": "true",
+                onClick: () => {
+                  const items = Array.from({ length: 25 }, (_, i) => ({
+                    const: `CODE_${i + 1}`,
+                    title: `Code ${i + 1}`,
+                  }));
+                  emit("change", {
+                    type: "string",
+                    oneOf: items,
+                  });
+                },
+              },
+              "Import 25 items",
+            ),
+          ]);
+      },
+    });
+
     const wrapper = mount(JsonSchemaEditor, {
       props: {
         schema: {
@@ -193,9 +197,9 @@ describe("Renderer registry extension points", () => {
         },
         renderers: [
           defineRendererEntry({
-            name: "batchOneOf",
-            renderer: CustomBatchOneOfImporter,
-            tester: rankWith(5, isSlot("oneOfInput")),
+            name: "batchEnumPanel",
+            renderer: CustomEnumPanel,
+            tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("enum")),
           }),
         ],
       },
@@ -203,6 +207,7 @@ describe("Renderer registry extension points", () => {
 
     await wrapper.find('[data-jse-property="country"] [data-jse-expand-toggle]').trigger("click");
     await nextTick();
+    expect(wrapper.find("[data-custom-enum-panel]").exists()).toBe(true);
     await wrapper.find("[data-batch-import-25]").trigger("click");
     await nextTick();
 
@@ -210,25 +215,13 @@ describe("Renderer registry extension points", () => {
     expect((latest.properties?.country as ObjectJSONSchema).oneOf).toHaveLength(25);
   });
 
-  it("slot-scoped oneOf importer does not replace typeSelector or show undefined chips", async () => {
-    const DictOneOfViaSlot = defineComponent({
-      name: "DictOneOfViaSlot",
-      props: ["options", "valueType", "path", "schema", "readOnly", "uiOptions", "onUpdate"],
+  it("enum typePanel does not replace typeSelector", async () => {
+    const DictEnumViaPanel = defineComponent({
+      name: "DictEnumViaPanel",
+      props: ["schema", "path", "readOnly", "uiOptions"],
       setup(props) {
         return () =>
-          h("div", { "data-dict-oneof-via-slot": String(props.uiOptions?.preset ?? "") }, [
-            ...(Array.isArray(props.options)
-              ? props.options.map((opt: { const?: unknown; title?: string }, index: number) =>
-                  h(
-                    "span",
-                    { "data-oneof-chip": String(index) },
-                    typeof opt === "object" && opt && "title" in opt
-                      ? String(opt.title)
-                      : `bad:${String(opt)}`,
-                  ),
-                )
-              : []),
-          ]);
+          h("div", { "data-dict-enum-via-panel": String(props.uiOptions?.preset ?? "") }, "enum panel");
       },
     });
 
@@ -248,9 +241,9 @@ describe("Renderer registry extension points", () => {
         },
         renderers: [
           defineRendererEntry({
-            name: "dictOneOf",
-            renderer: DictOneOfViaSlot,
-            tester: rankWith(5, isSlot("oneOfInput")),
+            name: "dictEnumPanel",
+            renderer: DictEnumViaPanel,
+            tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("enum")),
             defaultOptions: { preset: "countries" },
           }),
         ],
@@ -258,18 +251,14 @@ describe("Renderer registry extension points", () => {
     });
 
     const card = wrapper.find('[data-jse-property="country"]');
-    // typeSelector stays the default dropdown (not replaced by dictOneOf)
     expect(card.find("[data-jse-type-trigger]").exists()).toBe(true);
-    expect(card.find("[data-dict-oneof-via-slot]").exists()).toBe(false);
+    expect(card.find("[data-dict-enum-via-panel]").exists()).toBe(false);
 
     await card.find("[data-jse-expand-toggle]").trigger("click");
     await nextTick();
 
-    expect(card.find('[data-dict-oneof-via-slot="countries"]').exists()).toBe(true);
-    expect(card.text()).toContain("China");
-    expect(card.text()).toContain("United States");
-    expect(card.text()).not.toMatch(/bad:/);
-    expect(card.text()).not.toMatch(/undefined/);
+    expect(card.find('[data-dict-enum-via-panel="countries"]').exists()).toBe(true);
+    expect(card.find('[data-jse-role="default-oneof-input"]').exists()).toBe(false);
   });
 
   it("custom title renderer updates schema.title", async () => {
@@ -300,5 +289,239 @@ describe("Renderer registry extension points", () => {
 
     const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect((latest.properties?.nickname as ObjectJSONSchema).title).toBe("Display Name");
+  });
+
+  it("custom typePanel replaces string expansion panel", async () => {
+    const CustomStringPanel = defineComponent({
+      name: "CustomStringPanel",
+      props: ["schema", "path", "readOnly", "uiOptions"],
+      emits: ["change"],
+      setup(props) {
+        return () =>
+          h(
+            "div",
+            {
+              "data-custom-string-panel": String(props.uiOptions?.tag ?? ""),
+            },
+            "custom string panel",
+          );
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            title: { type: "string", minLength: 1 },
+          },
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "customStringPanel",
+            renderer: CustomStringPanel,
+            tester: rankWith(5, isSlot("typePanel"), fieldTypeIs("string")),
+            defaultOptions: { tag: "demo" },
+          }),
+        ],
+      },
+    });
+
+    await wrapper.find('[data-jse-property="title"] [data-jse-expand-toggle]').trigger("click");
+    await nextTick();
+
+    expect(wrapper.find('[data-custom-string-panel="demo"]').exists()).toBe(true);
+    expect(wrapper.find('[data-jse-type-panel][data-jse-renderer="customStringPanel"]').exists()).toBe(
+      true,
+    );
+  });
+
+  it("custom typeSelector + unsupported type hides expand panel", async () => {
+    const NarrowTypeSelector = defineComponent({
+      name: "NarrowTypeSelector",
+      props: ["modelValue", "options", "onUpdate", "readOnly"],
+      setup(props) {
+        return () =>
+          h(
+            "div",
+            { "data-narrow-type-selector": props.modelValue },
+            (props.options as string[]).join(","),
+          );
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            ok: { type: "string" },
+            legacy: { type: "boolean" },
+          },
+        },
+        disabledFieldTypes: ["boolean", "null", "object", "array", "oneOf", "anyOf", "allOf", "ref"],
+        renderers: [
+          defineRendererEntry({
+            name: "narrowType",
+            renderer: NarrowTypeSelector,
+            tester: rankWith(5, isSlot("typeSelector")),
+          }),
+        ],
+        hidePropertyMeta: true,
+      },
+    });
+
+    const okCard = wrapper.find('[data-jse-property="ok"]');
+    const legacyCard = wrapper.find('[data-jse-property="legacy"]');
+
+    expect(okCard.find("[data-jse-expand-toggle]").exists()).toBe(true);
+    expect(legacyCard.find("[data-jse-expand-toggle]").exists()).toBe(false);
+    expect(legacyCard.find("[data-jse-type-panel]").exists()).toBe(false);
+    expect(legacyCard.text()).not.toMatch(/\bnull\b/);
+  });
+
+  it("custom stringFormat replaces format control inside string typePanel", async () => {
+    const PillFormat = defineComponent({
+      name: "PillFormat",
+      props: ["modelValue", "options", "onUpdate", "readOnly"],
+      setup(props) {
+        return () =>
+          h(
+            "div",
+            { "data-custom-string-format": props.modelValue },
+            (props.options as Array<{ value: string }>).map((opt) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-pick-format": opt.value,
+                  onClick: () => props.onUpdate(opt.value),
+                },
+                opt.value,
+              ),
+            ),
+          );
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            email: { type: "string", format: "email" },
+          },
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "pillFormat",
+            renderer: PillFormat,
+            tester: rankWith(5, isSlot("stringFormat")),
+          }),
+        ],
+      },
+    });
+
+    await wrapper.find('[data-jse-property="email"] [data-jse-expand-toggle]').trigger("click");
+    await nextTick();
+
+    expect(wrapper.find('[data-custom-string-format="email"]').exists()).toBe(true);
+    expect(wrapper.find("[data-jse-string-format-select]").exists()).toBe(false);
+
+    await wrapper.find('[data-pick-format="none"]').trigger("click");
+    await nextTick();
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect((latest.properties?.email as ObjectJSONSchema).format).toBeUndefined();
+  });
+
+  it("custom label suppresses child key/title/type slots", async () => {
+    const CustomLabel = defineComponent({
+      name: "CustomLabel",
+      props: [
+        "name",
+        "title",
+        "fieldType",
+        "typeOptions",
+        "required",
+        "readOnly",
+        "onRename",
+        "onTypeChange",
+        "onRequiredToggle",
+        "onDelete",
+      ],
+      setup(props) {
+        return () =>
+          h("div", { "data-custom-property-label": props.name }, [
+            h("span", { "data-custom-label-type": props.fieldType }, String(props.fieldType)),
+            h(
+              "button",
+              {
+                type: "button",
+                "data-custom-label-req": "true",
+                onClick: () => props.onRequiredToggle(),
+              },
+              props.required ? "req" : "opt",
+            ),
+          ]);
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            userId: { type: "string", title: "User ID" },
+          },
+          required: ["userId"],
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "customLabel",
+            renderer: CustomLabel,
+            tester: rankWith(5, isSlot("label")),
+          }),
+          // Would win if label did not suppress children:
+          defineRendererEntry({
+            name: "shouldNotAppearKey",
+            renderer: CustomKeyPicker,
+            tester: rankWith(9, isSlot("keyInput")),
+          }),
+        ],
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="userId"]');
+    expect(card.find('[data-custom-property-label="userId"]').exists()).toBe(true);
+    expect(card.find("[data-jse-type-trigger]").exists()).toBe(false);
+    expect(card.find("[data-jse-property-name]").exists()).toBe(false);
+    expect(card.find("[data-jse-required-toggle]").exists()).toBe(false);
+    expect(card.find("[data-custom-key-picker]").exists()).toBe(false);
+
+    await card.find("[data-custom-label-req]").trigger("click");
+    await nextTick();
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(latest.required ?? []).not.toContain("userId");
+  });
+
+  it("unknown type without typePanel renders no blank placeholder", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            empty: { type: "null" },
+          },
+        },
+        hidePropertyMeta: true,
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="empty"]');
+    // null has no default typePanel → no expand when meta is hidden
+    expect(card.find("[data-jse-expand-toggle]").exists()).toBe(false);
+    expect(card.find("[data-jse-type-panel]").exists()).toBe(false);
+    // Former blank placeholder was an italic "null" node inside the body — must stay gone.
+    expect(card.find(".jse-property-body").exists()).toBe(false);
   });
 });

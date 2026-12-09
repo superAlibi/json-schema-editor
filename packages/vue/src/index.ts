@@ -29,6 +29,7 @@ export {
 } from "@jse/core";
 
 export type {
+  DeleteButtonContext,
   EditorRenderContext,
   EditorRendererEntry,
   EditorSlot,
@@ -37,9 +38,13 @@ export type {
   KeyInputContext,
   KeyInputMetaPatch,
   OneOfInputContext,
+  PropertyLabelContext,
   RankedTester,
   RendererRegistry,
+  RequiredToggleContext,
+  StringFormatContext,
   TitleInputContext,
+  TypePanelContext,
   TypeSelectorContext,
 } from "@jse/ui-schema";
 export {
@@ -49,6 +54,7 @@ export {
   dispatchRenderer,
   fieldTypeIs,
   isSlot,
+  LABEL_CHILD_SLOTS,
   mergeRendererEntries,
   mergeThemePresets,
   NOT_APPLICABLE,
@@ -56,6 +62,7 @@ export {
   pathEndsWith,
   rankWith,
   schemaTypeIs,
+  STRING_PANEL_CHILD_SLOTS,
 } from "@jse/ui-schema";
 
 export { default as AddFieldButton } from "./components/editor/AddFieldButton.vue";
@@ -78,11 +85,16 @@ export { default as ObjectEditor } from "./components/editor/types/ObjectEditor.
 export { default as OneOfEditor } from "./components/editor/types/OneOfEditor.vue";
 export { default as RefEditor } from "./components/editor/types/RefEditor.vue";
 export { default as StringEditor } from "./components/editor/types/StringEditor.vue";
+export { default as DefaultDeleteButton } from "./components/fallbacks/DefaultDeleteButton.vue";
 export { default as DefaultKeyInput } from "./components/fallbacks/DefaultKeyInput.vue";
 export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.vue";
+export { default as DefaultRequiredToggle } from "./components/fallbacks/DefaultRequiredToggle.vue";
+export { default as DefaultStringFormatSelect } from "./components/fallbacks/DefaultStringFormatSelect.vue";
 export { default as DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.vue";
+export { default as DeleteButtonField } from "./components/fallbacks/DeleteButtonField.vue";
 export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
-export { default as OneOfInputField } from "./components/fallbacks/OneOfInputField.vue";
+export { default as RequiredToggleField } from "./components/fallbacks/RequiredToggleField.vue";
+export { default as StringFormatField } from "./components/fallbacks/StringFormatField.vue";
 export { default as TitleInputField } from "./components/fallbacks/TitleInputField.vue";
 export { default as TypeSelectField } from "./components/fallbacks/TypeSelectField.vue";
 export { default as JsonValidator } from "./components/features/JsonValidator.vue";
@@ -101,9 +113,14 @@ export type {
   ResolvedEditorRenderers,
 } from "./composables/useEditorRenderers.ts";
 export {
+  canExpandPropertyBody,
+  DEFAULT_TYPE_SELECTOR_NAME,
   dispatchAtPath,
   EditorRenderersKey,
+  hasCustomLabel,
   provideEditorRenderers,
+  resolveLabelEntry,
+  resolveTypePanelEntry,
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "./composables/useEditorRenderers.ts";

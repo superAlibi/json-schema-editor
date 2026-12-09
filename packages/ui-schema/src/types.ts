@@ -43,7 +43,10 @@ export interface TitleInputContext {
   onCancel?: () => void;
 }
 
-/** Framework-agnostic context passed to oneOf choice / dictionary importer renderers. */
+/**
+ * Props shape for the built-in Choice option-list control (`DefaultOneOfInput`)
+ * and host-built enum `typePanel`s that reuse it. Not a registry slot.
+ */
 export interface OneOfInputContext {
   options: OneOfOption[];
   valueType: OneOfValueType;
@@ -64,6 +67,77 @@ export interface TypeSelectorContext {
   onUpdate: (nextType: EditorFieldType) => void;
 }
 
+/**
+ * Framework-agnostic context for per-type expansion panels (`typePanel` slot).
+ * Hosts own widget state; the editor only provide/injects this render context.
+ * Vue adapters may surface `onChange` as a `change` emit — same contract.
+ */
+export interface TypePanelContext {
+  schema: JSONSchema;
+  path: string[];
+  fieldType: EditorFieldType;
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onChange: (nextSchema: JSONSchema) => void;
+}
+
+/**
+ * Full property-row chrome (`label` slot). Replaces key/title/type/required/delete.
+ * When a custom `label` wins, child slots (`keyInput`, `titleInput`, `typeSelector`,
+ * `requiredToggle`, `deleteButton`) are not dispatched.
+ */
+export interface PropertyLabelContext {
+  name: string;
+  title: string;
+  description: string;
+  path: string[];
+  schema: JSONSchema;
+  fieldType: EditorFieldType;
+  typeOptions: EditorFieldType[];
+  required: boolean;
+  existingKeys: string[];
+  readOnly?: boolean;
+  errorCount?: number;
+  uiOptions?: Record<string, unknown>;
+  onRename: (newKey: string) => boolean | void;
+  onUpdateMeta: (meta: KeyInputMetaPatch) => void;
+  onTypeChange: (nextType: EditorFieldType) => void;
+  onRequiredToggle: () => void;
+  onDelete: () => void;
+}
+
+/** Context for the required/optional toggle child slot. */
+export interface RequiredToggleContext {
+  required: boolean;
+  path: string[];
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onToggle: () => void;
+}
+
+/** Context for the property delete control child slot. */
+export interface DeleteButtonContext {
+  path: string[];
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onDelete: () => void;
+}
+
+/**
+ * Context for the string typePanel's `format` control (`stringFormat` slot).
+ * Writes the standard JSON Schema `format` keyword (or clears it).
+ */
+export interface StringFormatContext {
+  modelValue: string;
+  options: Array<{ label: string; value: string }>;
+  path: string[];
+  schema: JSONSchema;
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  /** Pass `"none"` / empty to clear `format` on the schema. */
+  onUpdate: (nextFormat: string) => void;
+}
+
 /** Semantic slot class overrides merged via `tailwind-merge`. */
 export interface EditorThemeClasses {
   root?: string;
@@ -80,13 +154,47 @@ export interface EditorThemeClasses {
   dialog?: string;
 }
 
-/** Editor concern used for tester matching (JSON Forms–style). */
+/**
+ * Editor concern used for tester matching (JSON Forms–style).
+ *
+ * Hierarchy (containment):
+ * ```
+ * label          — optional parent; replaces entire property-row chrome
+ * ├── keyInput
+ * ├── titleInput
+ * ├── typeSelector
+ * ├── requiredToggle
+ * └── deleteButton
+ * typePanel      — expanded body by fieldType (sibling of label)
+ * └── stringFormat   — control inside the default string typePanel (first of more)
+ * ```
+ *
+ * When a custom `label` entry wins, none of its child slots are dispatched.
+ * Type-panel control slots (e.g. `stringFormat`) are composed by the active
+ * typePanel (default `StringEditor`); replacing the whole string `typePanel`
+ * omits them unless the host composes those field helpers again.
+ */
 export type EditorSlot =
+  | "label"
   | "keyInput"
   | "titleInput"
-  | "oneOfInput"
   | "typeSelector"
-  | "field";
+  | "requiredToggle"
+  | "deleteButton"
+  | "typePanel"
+  | "stringFormat";
+
+/** Child slots suppressed when a custom `label` renderer is active. */
+export const LABEL_CHILD_SLOTS = [
+  "keyInput",
+  "titleInput",
+  "typeSelector",
+  "requiredToggle",
+  "deleteButton",
+] as const satisfies readonly EditorSlot[];
+
+/** Control slots composed inside the default string `typePanel`. */
+export const STRING_PANEL_CHILD_SLOTS = ["stringFormat"] as const satisfies readonly EditorSlot[];
 
 /** Context passed to testers and dispatch. */
 export interface EditorRenderContext {

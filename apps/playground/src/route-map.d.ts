@@ -38,6 +38,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/delete-button': RouteRecordInfo<
+      '/delete-button',
+      '/delete-button',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/enum-panel': RouteRecordInfo<
+      '/enum-panel',
+      '/enum-panel',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/key-input': RouteRecordInfo<
       '/key-input',
       '/key-input',
@@ -45,9 +59,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/one-of-input': RouteRecordInfo<
-      '/one-of-input',
-      '/one-of-input',
+    '/object-panel': RouteRecordInfo<
+      '/object-panel',
+      '/object-panel',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -55,6 +69,20 @@ declare module 'vue-router/auto-routes' {
     '/preview': RouteRecordInfo<
       '/preview',
       '/preview',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/property-label': RouteRecordInfo<
+      '/property-label',
+      '/property-label',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/required-toggle': RouteRecordInfo<
+      '/required-toggle',
+      '/required-toggle',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -69,6 +97,20 @@ declare module 'vue-router/auto-routes' {
     '/string-formats': RouteRecordInfo<
       '/string-formats',
       '/string-formats',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/title-input': RouteRecordInfo<
+      '/title-input',
+      '/title-input',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/type-panel': RouteRecordInfo<
+      '/type-panel',
+      '/type-panel',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -101,6 +143,22 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/delete-button.vue': {
+      routes:
+        | '/delete-button'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/enum-panel.vue': {
+      routes:
+        | '/enum-panel'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/key-input.vue': {
       routes:
         | '/key-input'
@@ -109,9 +167,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/one-of-input.vue': {
+    'src/pages/object-panel.vue': {
       routes:
-        | '/one-of-input'
+        | '/object-panel'
       views:
         | never
       pathParamNames:
@@ -120,6 +178,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/preview.vue': {
       routes:
         | '/preview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/property-label.vue': {
+      routes:
+        | '/property-label'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/required-toggle.vue': {
+      routes:
+        | '/required-toggle'
       views:
         | never
       pathParamNames:
@@ -136,6 +210,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/string-formats.vue': {
       routes:
         | '/string-formats'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/title-input.vue': {
+      routes:
+        | '/title-input'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/type-panel.vue': {
+      routes:
+        | '/type-panel'
       views:
         | never
       pathParamNames:

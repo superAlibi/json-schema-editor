@@ -7,25 +7,30 @@ import {
   getSchemaDescription,
   getSchemaTitle,
   type JSONSchema,
+  listEditorFieldTypes,
   type ObjectJSONSchema,
   type ValidationTreeNode,
   validateFieldName,
 } from "@jse/core";
-import type { KeyInputMetaPatch } from "@jse/ui-schema";
-import { ChevronDown, ChevronRight, Trash2 } from "lucide-vue-next";
+import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse/ui-schema";
+import { ChevronDown, ChevronRight } from "lucide-vue-next";
 import { computed, ref, useId, watch } from "vue";
 import {
+  canExpandPropertyBody,
+  resolveLabelEntry,
+  resolveTypePanelEntry,
   shouldHidePropertyMeta,
   useEditorRenderers,
 } from "../../composables/useEditorRenderers.ts";
 import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import DeleteButtonField from "../fallbacks/DeleteButtonField.vue";
 import KeyInputField from "../fallbacks/KeyInputField.vue";
+import RequiredToggleField from "../fallbacks/RequiredToggleField.vue";
 import TitleInputField from "../fallbacks/TitleInputField.vue";
 import TypeSelectField from "../fallbacks/TypeSelectField.vue";
 import JseBadge from "../primitives/JseBadge.vue";
-import JseButton from "../primitives/JseButton.vue";
 import JseInput from "../primitives/JseInput.vue";
 import TypeEditor from "./TypeEditor.vue";
 
@@ -89,6 +94,42 @@ const siblingKeys = computed(() =>
 const fieldType = computed<EditorFieldType>(() =>
   deriveEditorFieldType(props.schema, registry.value.enableEnumType),
 );
+
+const typePanelEntry = computed(() =>
+  resolveTypePanelEntry(registry.value, {
+    path: currentPath.value,
+    schema: props.schema,
+    fieldType: fieldType.value,
+  }),
+);
+
+const labelEntry = computed(() =>
+  resolveLabelEntry(registry.value, {
+    path: currentPath.value,
+    schema: props.schema,
+    fieldType: fieldType.value,
+  }),
+);
+
+const typeOptions = computed(() =>
+  listEditorFieldTypes({
+    enableEnumType: registry.value.enableEnumType,
+    disabledFieldTypes: registry.value.disabledFieldTypes,
+    includeNull: true,
+  }),
+);
+
+const canExpand = computed(() =>
+  canExpandPropertyBody(registry.value, {
+    path: currentPath.value,
+    schema: props.schema,
+    fieldType: fieldType.value,
+  }),
+);
+
+watch(canExpand, (ok) => {
+  if (!ok) expanded.value = false;
+});
 
 const title = computed(() => getSchemaTitle(props.schema));
 const description = computed(() => getSchemaDescription(props.schema));
@@ -202,6 +243,47 @@ const handleDelete = () => {
   store.deleteProperty(props.path, props.name);
 };
 
+/** Used by custom `label` renderers — returns false when rename is rejected. */
+const handleLabelRename = (newKey: string): boolean => {
+  const trimmed = newKey.trim();
+  if (!trimmed || trimmed === props.name) return true;
+  if (!validateFieldName(trimmed)) {
+    renameError.value = t.value.fieldNameLabel;
+    return false;
+  }
+  if (siblingKeys.value.includes(trimmed)) {
+    renameError.value = t.value.fieldNameDuplicateError;
+    return false;
+  }
+  const ok = store.renameProperty(props.path, props.name, trimmed);
+  if (!ok) {
+    renameError.value = t.value.fieldNameDuplicateError;
+    return false;
+  }
+  renameError.value = "";
+  return true;
+};
+
+const labelContext = computed<PropertyLabelContext>(() => ({
+  name: props.name,
+  title: title.value,
+  description: description.value,
+  path: currentPath.value,
+  schema: props.schema,
+  fieldType: fieldType.value,
+  typeOptions: typeOptions.value,
+  required: Boolean(props.required),
+  existingKeys: siblingKeys.value,
+  readOnly: effectiveReadOnly.value,
+  errorCount: errorCount.value,
+  uiOptions: labelEntry.value?.defaultOptions,
+  onRename: handleLabelRename,
+  onUpdateMeta: patchPropertyMeta,
+  onTypeChange: handleTypeChange,
+  onRequiredToggle: handleRequiredToggle,
+  onDelete: handleDelete,
+}));
+
 const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
   // Preserve identity meta from the property row while type editors mutate constraints.
   const currentTitle = getSchemaTitle(props.schema);
@@ -235,6 +317,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
   >
     <div :class="mergeThemeClass('jse-property-row', theme.row)">
       <button
+        v-if="canExpand"
         type="button"
         class="jse-btn jse-btn-ghost jse-btn-icon"
         :aria-label="expanded ? t.collapse : t.expand"
@@ -245,111 +328,122 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
         <ChevronDown v-if="expanded" :size="15" aria-hidden="true" />
         <ChevronRight v-else :size="15" aria-hidden="true" />
       </button>
+      <span
+        v-else
+        class="jse-btn jse-btn-ghost jse-btn-icon"
+        aria-hidden="true"
+        data-jse-expand-spacer
+        style="visibility: hidden; pointer-events: none;"
+      >
+        <ChevronRight :size="15" />
+      </span>
 
-      <div class="jse-property-main">
-        <div class="jse-property-identity">
-          <div v-if="!effectiveReadOnly && isEditingName" class="jse-property-key-edit">
-            <KeyInputField
-              :model-value="tempName"
-              :path="currentPath"
-              mode="rename"
-              :existing-keys="siblingKeys"
-              :placeholder="t.fieldNamePlaceholder"
-              :title="title"
-              :description="description"
-              :on-update="handleRenameUpdate"
-              :on-update-meta="patchPropertyMeta"
-              :on-commit="commitRename"
-              :on-cancel="cancelRename"
-            />
-            <div v-if="renameError" class="jse-error">{{ renameError }}</div>
-          </div>
-          <button
-            v-else
-            type="button"
-            class="jse-property-name"
-            :disabled="effectiveReadOnly"
-            data-jse-property-name
-            @click="startEditingName"
-          >
-            {{ name }}
-          </button>
+      <!-- Custom label: whole-row chrome takeover; child slots suppressed. -->
+      <component
+        v-if="labelEntry"
+        :is="labelEntry.renderer"
+        v-bind="labelContext"
+        data-jse-property-label
+        :data-jse-renderer="labelEntry.name"
+      />
 
-          <template v-if="!hidePropertyMeta">
-            <div v-if="!effectiveReadOnly && isEditingTitle" class="jse-property-title-edit">
-              <TitleInputField
-                :model-value="tempTitle"
+      <template v-else>
+        <div class="jse-property-main">
+          <div class="jse-property-identity">
+            <div v-if="!effectiveReadOnly && isEditingName" class="jse-property-key-edit">
+              <KeyInputField
+                :model-value="tempName"
                 :path="currentPath"
-                mode="edit"
-                :placeholder="t.propertyTitlePlaceholder"
-                :on-update="handleTitleUpdate"
-                :on-commit="handleTitleSubmit"
-                :on-cancel="cancelTitleEdit"
+                mode="rename"
+                :existing-keys="siblingKeys"
+                :placeholder="t.fieldNamePlaceholder"
+                :title="title"
+                :description="description"
+                :on-update="handleRenameUpdate"
+                :on-update-meta="patchPropertyMeta"
+                :on-commit="commitRename"
+                :on-cancel="cancelRename"
               />
+              <div v-if="renameError" class="jse-error">{{ renameError }}</div>
             </div>
             <button
-              v-else-if="title"
+              v-else
               type="button"
-              class="jse-property-title"
+              class="jse-property-name"
               :disabled="effectiveReadOnly"
-              data-jse-property-title
-              @click="startEditingTitle"
+              data-jse-property-name
+              @click="startEditingName"
             >
-              {{ title }}
+              {{ name }}
             </button>
-            <button
-              v-else-if="!effectiveReadOnly"
-              type="button"
-              class="jse-property-title jse-property-title-empty"
-              data-jse-property-title
-              @click="startEditingTitle"
-            >
-              {{ t.propertyTitleButton }}
-            </button>
-          </template>
+
+            <template v-if="!hidePropertyMeta">
+              <div v-if="!effectiveReadOnly && isEditingTitle" class="jse-property-title-edit">
+                <TitleInputField
+                  :model-value="tempTitle"
+                  :path="currentPath"
+                  mode="edit"
+                  :placeholder="t.propertyTitlePlaceholder"
+                  :on-update="handleTitleUpdate"
+                  :on-commit="handleTitleSubmit"
+                  :on-cancel="cancelTitleEdit"
+                />
+              </div>
+              <button
+                v-else-if="title"
+                type="button"
+                class="jse-property-title"
+                :disabled="effectiveReadOnly"
+                data-jse-property-title
+                @click="startEditingTitle"
+              >
+                {{ title }}
+              </button>
+              <button
+                v-else-if="!effectiveReadOnly"
+                type="button"
+                class="jse-property-title jse-property-title-empty"
+                data-jse-property-title
+                @click="startEditingTitle"
+              >
+                {{ t.propertyTitleButton }}
+              </button>
+            </template>
+          </div>
         </div>
-      </div>
 
-      <div class="jse-property-actions">
-        <JseBadge v-if="errorCount > 0" variant="danger">
-          {{ errorCount }}
-        </JseBadge>
+        <div class="jse-property-actions">
+          <JseBadge v-if="errorCount > 0" variant="danger">
+            {{ errorCount }}
+          </JseBadge>
 
-        <TypeSelectField
-          :read-only="effectiveReadOnly"
-          :path="currentPath"
-          :model-value="fieldType"
-          @update:model-value="handleTypeChange"
-        />
+          <TypeSelectField
+            :read-only="effectiveReadOnly"
+            :path="currentPath"
+            :model-value="fieldType"
+            :schema="schema"
+            @update:model-value="handleTypeChange"
+          />
 
-        <button
-          v-if="!effectiveReadOnly"
-          type="button"
-          class="jse-req-btn"
-          :class="required ? 'jse-req-btn-required' : 'jse-req-btn-optional'"
-          :aria-pressed="required"
-          :title="required ? t.propertyRequired : t.propertyOptional"
-          data-jse-required-toggle
-          @click="handleRequiredToggle"
-        >
-          {{ required ? t.propertyRequired : t.propertyOptional }}
-        </button>
+          <RequiredToggleField
+            :required="Boolean(required)"
+            :path="currentPath"
+            :read-only="effectiveReadOnly"
+            :schema="schema"
+            :on-toggle="handleRequiredToggle"
+          />
 
-        <JseButton
-          v-if="!effectiveReadOnly"
-          type="button"
-          variant="danger"
-          size="icon"
-          :aria-label="t.propertyDelete"
-          data-jse-delete-property
-          @click="handleDelete"
-        >
-          <Trash2 :size="14" aria-hidden="true" />
-        </JseButton>
-      </div>
+          <DeleteButtonField
+            :path="currentPath"
+            :read-only="effectiveReadOnly"
+            :schema="schema"
+            :on-delete="handleDelete"
+          />
+        </div>
+      </template>
     </div>
 
-    <div v-if="expanded" class="jse-property-body">
+    <div v-if="expanded && canExpand" class="jse-property-body">
       <div
         v-if="!hidePropertyMeta && (!effectiveReadOnly || description)"
         class="jse-field"
@@ -372,6 +466,7 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
       </div>
 
       <TypeEditor
+        v-if="typePanelEntry"
         :read-only="effectiveReadOnly"
         :schema="schema"
         :path="currentPath"

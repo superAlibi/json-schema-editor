@@ -1,7 +1,7 @@
 # Spec: Renderer Registry
 
 Status: Active  
-Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md)
+Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md), [ADR-0002](../adr/0002-property-slot-hierarchy-and-type-panels.md)
 
 ## Goal
 
@@ -12,13 +12,16 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | In scope | Out of scope |
 | --- | --- |
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
-| Slots: `keyInput` \| `titleInput` \| `oneOfInput` \| `typeSelector` \| `field` | Path-level `editorUiSchema` / `ui:*` directives |
+| Slots: `label` → children; sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
 - **Renderer**: framework component that edits one editor concern.
-- **Slot**: concern kind — `keyInput` | `titleInput` | `oneOfInput` | `typeSelector` | `field`.
+- **Slot**: concern kind — `label` | `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton` | `typePanel` | `stringFormat`.
+- **label**: optional parent that replaces the entire property-row chrome. When a custom `label` wins, `LABEL_CHILD_SLOTS` are not dispatched.
+- **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …).
+- **stringFormat**: control slot composed inside the default string `typePanel`; writes schema `format`. Listed in `STRING_PANEL_CHILD_SLOTS`.
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
 - **Entry**: `{ name, renderer, tester, defaultOptions?, title?, description? }`.
 
@@ -39,17 +42,29 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
    - `schema: JSONSchema`
    - optional `fieldType`, `mode`
 6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
+7. The library SHOULD export slot context types: `PropertyLabelContext`, `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `RequiredToggleContext`, `DeleteButtonContext`, `TypePanelContext`, `StringFormatContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control — it is NOT a registry slot.)
+7a. The library MUST export `LABEL_CHILD_SLOTS` listing the slots suppressed under a custom `label`.
+7b. There is NO built-in `label` entry. Hosts opt in by registering one. Absent a matching `label` entry, the Vue host MUST render the default property-row chrome and dispatch child slots normally.
+7c. The library MUST export `STRING_PANEL_CHILD_SLOTS` (at least `stringFormat`). The default string `typePanel` MUST compose these via dispatch. Default `stringFormat` entry MUST be registered at low rank. Custom `stringFormat` entries MUST receive `StringFormatContext` and update the standard `format` keyword via `onUpdate`.
 
 ### Selection
 
-7. The system MUST evaluate every entry's `tester(ctx)` and choose the maximum rank among results `>= 0`.
-8. If multiple entries share the maximum rank, the system MUST prefer the **later** entry in the renderer list.
-9. If no entry applies, dispatch MUST return `undefined` and the host MAY render a built-in fallback only if that fallback is itself registered as an entry (hosts SHOULD register defaults at low rank instead of hard-coding).
-10. The system MUST NOT select renderers by forcing a name from path `ui:renderer`.
+8. The system MUST evaluate every entry's `tester(ctx)` and choose the maximum rank among results `>= 0`.
+9. If multiple entries share the maximum rank, the system MUST prefer the **later** entry in the renderer list.
+10. If no entry applies, dispatch MUST return `undefined` and the host MAY render a built-in fallback only if that fallback is itself registered as an entry (hosts SHOULD register defaults at low rank instead of hard-coding).
+11. The system MUST NOT select renderers by forcing a name from path `ui:renderer`.
+
+### typePanel & unsupported types
+
+12. Default type editors (`StringEditor`, `OneOfEditor`, `CombinatorEditor`, …) MUST register as `slot: "typePanel"` entries (typically rank `1`) matched with `fieldTypeIs(...)` (or equivalent testers).
+13. Hosts MUST be able to replace the expansion panel for **any** `EditorFieldType` by registering a higher-rank `typePanel` entry — including Choice (`enum`) and combinators.
+14. When no `typePanel` entry matches the current context, the Vue host MUST NOT render a blank / placeholder panel (including the former italic `"null"` fallback).
+15. When the active `typeSelector` entry is a host override (name ≠ built-in default) **and** the current `fieldType` is not in the enabled selector options (`listEditorFieldTypes` / `disabledFieldTypes` / `enableEnumType`), the Vue host MUST NOT show that property's type expansion panel.
+16. The system MUST NOT expose a nested `oneOfInput` (or similar) registry slot. Choice option-list customization goes through a full enum `typePanel`.
 
 ### Testers
 
-11. The library MUST export:
+17. The library MUST export:
     - `NOT_APPLICABLE = -1`
     - `rankWith(rank, ...predicates)`
     - `and` / `or` / `not`
@@ -58,21 +73,39 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
     - `schemaHasRef()`
     - `pathEndsWith(...segments)`
     - `always()`
-12. Predicates returning false MUST make `rankWith` return `NOT_APPLICABLE`.
-13. The library MUST NOT export path-UI helpers that only served `ui:options` / `ui:renderer` matching (`optionIs`, `uiRendererIs`, `resolveUiSchemaAtPath`, compile/decompile path UI entries).
+18. Predicates returning false MUST make `rankWith` return `NOT_APPLICABLE`.
+19. The library MUST NOT export path-UI helpers that only served `ui:options` / `ui:renderer` matching (`optionIs`, `uiRendererIs`, `resolveUiSchemaAtPath`, compile/decompile path UI entries).
+19a. Targeting a slot MUST be expressible with `rankWith` + `isSlot` (and `fieldTypeIs` for `typePanel`) alone. The library MUST NOT require sugar helpers such as `defineSlotRenderer` / `defineLabelRender` for correct placement. (Those helpers MAY appear later as optional Future Work; see ADR-0002.)
+
+Recommended registration patterns (normative examples of how hosts SHOULD match):
+
+| Slot / concern | Tester |
+| --- | --- |
+| `label` | `rankWith(N, isSlot("label"))` |
+| `keyInput` | `rankWith(N, isSlot("keyInput"))` |
+| `titleInput` | `rankWith(N, isSlot("titleInput"))` |
+| `typeSelector` | `rankWith(N, isSlot("typeSelector"))` |
+| `requiredToggle` | `rankWith(N, isSlot("requiredToggle"))` |
+| `deleteButton` | `rankWith(N, isSlot("deleteButton"))` |
+| `typePanel` for a type | `rankWith(N, isSlot("typePanel"), fieldTypeIs("<EditorFieldType>"))` |
+| `stringFormat` | `rankWith(N, isSlot("stringFormat"))` |
+| Path-scoped key | `rankWith(N, isSlot("keyInput"), pathEndsWith("…"))` |
 
 ### Rejected / removed models
 
-14. The system MUST NOT expose path-level `editorUiSchema` / `ui:renderer` / `ui:options` / `ui:readonly` / `ui:placeholder` / `ui:classNames` / `ui:globalOptions` / `ui:hidePropertyMeta` / `"*"` wildcards on `JsonSchemaEditor` or `SchemaVisualEditor`.
-15. The system MUST NOT support legacy RJSF-style `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`, nor `:components` / named widget-map registries as the extension API.
-16. The system MUST NOT ship `UiSchemaEditor` / entry `propsSchema` meta-edit APIs in this repository.
+20. The system MUST NOT expose path-level `editorUiSchema` / `ui:renderer` / `ui:options` / `ui:readonly` / `ui:placeholder` / `ui:classNames` / `ui:globalOptions` / `ui:hidePropertyMeta` / `"*"` wildcards on `JsonSchemaEditor` or `SchemaVisualEditor`.
+21. The system MUST NOT support legacy RJSF-style `ui:keyWidget` / `ui:titleWidget` / `ui:oneOfWidget` / `ui:typeWidget`, nor `:components` / named widget-map registries as the extension API.
+22. The system MUST NOT ship `UiSchemaEditor` / entry `propsSchema` meta-edit APIs in this repository.
+23. The system MUST NOT use the legacy slot name `field` for type expansion panels; the slot name is `typePanel`.
+24. The system MUST NOT expose `oneOfInput` as an `EditorSlot`.
 
 ### Vue host
 
-17. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
-18. Default key/title/oneOf/type/field editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
-19. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
-20. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
+25. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
+26. Default key/title/typeSelector/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
+27. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
+28. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
+29. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.
 
 ## Scenarios
 
@@ -94,6 +127,36 @@ No path `editorUiSchema` is consulted.
 Given theme title renderer rank 2 and app title renderer rank 2 appended later  
 When both testers apply  
 Then the app renderer wins (later at equal rank).
+
+### Custom string typePanel
+
+Given `rankWith(5, isSlot("typePanel"), fieldTypeIs("string"))`  
+When expanding a string property  
+Then the custom panel is selected instead of `StringEditor`.
+
+### Custom stringFormat inside default string panel
+
+Given `rankWith(5, isSlot("stringFormat"))` and no custom string `typePanel`  
+When expanding a string property  
+Then the custom format control is selected inside `StringEditor`, while length/pattern remain default.
+
+### Custom enum typePanel (Choice / dictionary)
+
+Given `rankWith(5, isSlot("typePanel"), fieldTypeIs("enum"))`  
+When expanding a Choice property  
+Then the custom panel replaces the whole default enum panel (including option list). There is no nested `oneOfInput` dispatch.
+
+### Custom typeSelector + unsupported type → no panel
+
+Given a custom `typeSelector` entry and `disabledFieldTypes: ["boolean"]`  
+When a property's derived type is `boolean`  
+Then no type expansion panel is rendered (and the expand control is omitted when there is also nothing else to show in the body).
+
+### Unknown type → no blank panel
+
+Given a property whose derived `fieldType` matches no `typePanel` entry (e.g. `null` without a default panel)  
+When `TypeEditor` resolves the panel  
+Then it renders nothing — not a placeholder `"null"` node.
 
 ### Rejected: force via ui:renderer
 

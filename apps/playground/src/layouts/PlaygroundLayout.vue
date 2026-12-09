@@ -97,11 +97,11 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabKeyInput }}
         </RouterLink>
         <RouterLink
-          to="/one-of-input"
-          :aria-current="route.path === '/one-of-input' ? 'page' : undefined"
-          :class="navLinkClass(route.path === '/one-of-input')"
+          to="/title-input"
+          :aria-current="route.path === '/title-input' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/title-input')"
         >
-          {{ shell.tabOneOfInput }}
+          {{ shell.tabTitleInput }}
         </RouterLink>
         <RouterLink
           to="/type-selector"
@@ -109,6 +109,48 @@ const navLinkClass = (active: boolean) =>
           :class="navLinkClass(route.path === '/type-selector')"
         >
           {{ shell.tabTypeSelector }}
+        </RouterLink>
+        <RouterLink
+          to="/required-toggle"
+          :aria-current="route.path === '/required-toggle' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/required-toggle')"
+        >
+          {{ shell.tabRequiredToggle }}
+        </RouterLink>
+        <RouterLink
+          to="/delete-button"
+          :aria-current="route.path === '/delete-button' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/delete-button')"
+        >
+          {{ shell.tabDeleteButton }}
+        </RouterLink>
+        <RouterLink
+          to="/property-label"
+          :aria-current="route.path === '/property-label' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/property-label')"
+        >
+          {{ shell.tabPropertyLabel }}
+        </RouterLink>
+        <RouterLink
+          to="/enum-panel"
+          :aria-current="route.path === '/enum-panel' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/enum-panel')"
+        >
+          {{ shell.tabEnumPanel }}
+        </RouterLink>
+        <RouterLink
+          to="/type-panel"
+          :aria-current="route.path === '/type-panel' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/type-panel')"
+        >
+          {{ shell.tabTypePanel }}
+        </RouterLink>
+        <RouterLink
+          to="/object-panel"
+          :aria-current="route.path === '/object-panel' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/object-panel')"
+        >
+          {{ shell.tabObjectPanel }}
         </RouterLink>
         <RouterLink
           to="/string-formats"
