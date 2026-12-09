@@ -51,8 +51,7 @@ import "@jse/vue/tailwind.css"; // 或 @jse/react/tailwind.css
 
 ```bash
 pnpm install
-pnpm dev                                  # Vue playground → :5173
-pnpm --filter @jse/playground-react dev   # React 最小示例 → :5174
+pnpm docs                                 # Astro 文档站 + Vue/React 案例 → :4321
 pnpm typecheck && pnpm test && pnpm build
 ```
 
@@ -159,7 +158,7 @@ const renderers = [
 />;
 ```
 
-最小可运行示例：`apps/playground-react`（`pnpm --filter @jse/playground-react dev`）。
+最小可运行示例：文档站 React islands（`pnpm docs` → `/demos-react/`）。
 
 ---
 
@@ -212,10 +211,44 @@ UI 字段类型**不是**与每个 JSON Schema 关键字 1:1：
 
 ### 3.3 i18n
 
-```ts
-import { en, zh, provideTranslation } from "@jse/vue";
+可选注入：`locale` + 部分 `messages`（或 `registerLocale`），缺省英文。契约见 [ADR-0004](/deep/adr/0004-i18n-external-control.md/) 与 [Spec: i18n](/deep/specs/i18n.md/)。
 
-provideTranslation(() => zh); // 或 en；也可按 locale 切换
+```ts
+import {
+  provideTranslation,
+  resolveMessages,
+  registerLocale,
+} from "@jse/vue";
+
+// 推荐：按 locale 解析，再用 messages 覆盖个别键
+provideTranslation(() =>
+  resolveMessages({
+    locale: "zh",
+    messages: { fieldAddNewButton: "新增字段" },
+  }),
+);
+
+// 仍可直接传入完整 catalog（兼容）
+// provideTranslation(() => zh);
+
+// 自定义语言：启动时注册一次
+registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
+```
+
+```vue
+<!-- 编辑器根 props（覆盖祖先 provide，仅本子树） -->
+<JsonSchemaEditor locale="zh" :messages="{ schemaEditorTitle: '我的编辑器' }" />
+```
+
+```tsx
+// React：Provider 或根 props
+import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse/react";
+
+<TranslationProvider translation={resolveMessages({ locale: "zh" })}>
+  <JsonSchemaEditor schema={schema} />
+</TranslationProvider>
+
+<JsonSchemaEditor locale="zh" messages={{ fieldAddNewButton: "Add property" }} />
 ```
 
 ### 3.4 主题
@@ -243,7 +276,7 @@ import "@jse/vue-shadcn/styles.css";
 - Tailwind v4：引入 `@jse/vue/tailwind.css`，传 `:theme="{ root: '…', header: '…' }"`。
 - 主题包通过 `EditorThemePreset.renderers` 注入更高 rank 的 entries，**不是**旧的 `registry.widgets` map。
 
-Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)。
+交互演示见文档站：`pnpm docs` → `/demos/`（Vue）、`/demos-react/`（React）。
 
 ---
 
@@ -542,6 +575,6 @@ Playground：`/property-hooks`。
 | [根 README](../README.md) | 包一览、快速示例、Attribution |
 | [`architecture.md`](/deep/architecture/) | 分层、推荐集成、主题、多框架规划 |
 | [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) | Registry 行为需求 |
-| [`apps/playground/README.md`](../apps/playground/README.md) | 交互演示入口 |
+| [`apps/docs`](../apps/docs) | 文档站与交互案例入口 |
 | [`packages/vue/README.md`](../packages/vue/README.md) | Vue 包短说明 |
 | [`NOTICE`](../NOTICE) | 第三方版权与灵感来源 |

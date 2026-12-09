@@ -1,5 +1,5 @@
 /**
- * Emit Starlight MDX pages that embed @jse/react playground islands (full-width splash).
+ * Emit Starlight MDX pages that embed @jse/react demo islands (full-width splash).
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -13,7 +13,7 @@ const demos = [
   [
     "string-format",
     "React stringFormat",
-    "自定义 stringFormat renderer（PillStringFormat，对齐 playground-react）。",
+    "自定义 stringFormat renderer（PillStringFormat）。",
     2,
   ],
 ];
@@ -23,14 +23,14 @@ async function main() {
 
   const index = `---
 title: React 示例
-description: "@jse/react playground 以 React islands 嵌入文档站"
+description: "@jse/react 以 React islands 嵌入文档站"
 sidebar:
   order: 0
 ---
 
 import { LinkCard, CardGrid } from "@astrojs/starlight/components";
 
-每个示例对应 \`apps/playground-react\` 的最小宿主写法，在本站用 \`client:only="react"\` 水合；页面为 **splash 全宽**（无侧栏 / TOC）。
+每个示例的源码在 \`apps/docs/src/demos\`，本站用 \`client:only="react"\` 水合；页面为 **splash 全宽**（无侧栏 / TOC）。
 
 <CardGrid>
   <LinkCard title="Schema Editor" href="/demos-react/schema/" description="默认 React 编辑器" />
@@ -58,7 +58,7 @@ import PlaygroundReactDemoIsland from "../../../components/islands/PlaygroundRea
   <p class="jse-demo-toolbar">
     <a href="/demos-react/">← React 示例</a>
     <span class="jse-demo-toolbar__meta">
-      playground-react <code>/${id}</code> · 全宽演示（无侧栏 / TOC）
+      docs demo <code>/${id}</code> · 全宽演示（无侧栏 / TOC）
     </span>
   </p>
 

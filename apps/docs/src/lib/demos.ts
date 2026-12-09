@@ -1,11 +1,11 @@
 export type DemoEntry = {
-  /** Matches `apps/playground/src/pages/<id>.vue` (except index). */
+  /** Matches `apps/docs/src/demos/vue/pages/<id>.vue`. */
   id: string;
   title: string;
   blurb: string;
 };
 
-/** Playground file routes exposed as Astro Vue islands. */
+/** Vue demo pages exposed as Astro islands. */
 export const DEMO_ENTRIES: DemoEntry[] = [
   {
     id: "schema",

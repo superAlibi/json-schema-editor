@@ -20,7 +20,7 @@
 | [`specs/`](./specs/) | 能力规格（如 [renderer-registry](./specs/renderer-registry.md)、[i18n](./specs/i18n.md)） |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
 
-人读浏览站：[`apps/docs`](../apps/docs)（Astro Starlight，三栏由浅入深）。`pnpm sync-docs` 从本目录生成页面（源真相仍在这里）；Vue playground 以 islands 嵌入；不做站级内容 i18n。编辑器绑定不做 Astro。
+人读浏览站：[`apps/docs`](../apps/docs)（Astro Starlight，三栏由浅入深）。`pnpm sync-docs` 从本目录生成页面（源真相仍在这里）；Vue/React 交互案例以 islands 维护在文档站；不做站级内容 i18n。编辑器绑定不做 Astro。
 
 ## 写新决策时
 

@@ -4,7 +4,7 @@
 我方仓库：本 monorepo `main`（`@jse/*`）  
 产品偏好：产品「枚举」= labeled `oneOf`；UI「oneOf/anyOf/allOf」= jsonjoy 组合子；默认 key/title 可自定义，shadcn 版在 `@jse/vue-shadcn`。
 
-> P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。`titleInput` + `@jse/vue-shadcn` 已落地。Playground：`pnpm dev` → `0.0.0.0:5173`。
+> P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。`titleInput` + `@jse/vue-shadcn` 已落地。交互案例：`pnpm docs` → `0.0.0.0:4321`。
 
 ---
 
@@ -59,7 +59,7 @@
 
 | 项 | `@jse/*` |
 | --- | --- |
-| 形态 | pnpm monorepo：`core` / `ui-schema` / `vue` / `vue-shadcn`（+ react/solid 占位）/ playground |
+| 形态 | pnpm monorepo：`core` / `ui-schema` / `vue` / `vue-shadcn`（+ react/solid 占位）/ `apps/docs` |
 | 字段类型 | `EditorFieldType = SchemaType \| "enum" \| "oneOf" \| "anyOf" \| "allOf"`（仍缺 `ref`） |
 | 产品枚举（UI `enum`） | labeled Choice：`{ type?, oneOf: [{ const, title?, description? }] }`；`OneOfEditor` |
 | 组合子（UI `oneOf`/`anyOf`/`allOf`） | jsonjoy 风格：`CombinatorEditor` + 默认 `string|number` / `object` 分支 |
@@ -131,7 +131,7 @@ jsonjoy **更好**的地方，主要是：
 
 - 属性行对齐 jsonschema-builder-vue：内联 **key** + **schema.title**。
 - `titleInput` 扩展点（renderer registry / slot + rank）+ `DefaultTitleInput`。
-- `@jse/vue-shadcn` 作为自定义 key/title 验证子包；playground 主题可选 shadcn。
+- `@jse/vue-shadcn` 作为自定义 key/title 验证子包；docs demos 主题可选 shadcn。
 
 ### P1 — 核心编辑体验
 
