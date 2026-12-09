@@ -12,15 +12,16 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | In scope | Out of scope |
 | --- | --- |
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
-| Slots: `label` (parent) → `keyInput` \| `titleInput` \| `typeSelector` \| `requiredToggle` \| `deleteButton`; sibling `typePanel` | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
+| Slots: `label` → children; sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
 - **Renderer**: framework component that edits one editor concern.
-- **Slot**: concern kind — `label` | `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton` | `typePanel`.
+- **Slot**: concern kind — `label` | `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton` | `typePanel` | `stringFormat`.
 - **label**: optional parent that replaces the entire property-row chrome. When a custom `label` wins, `LABEL_CHILD_SLOTS` are not dispatched.
 - **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …).
+- **stringFormat**: control slot composed inside the default string `typePanel`; writes schema `format`. Listed in `STRING_PANEL_CHILD_SLOTS`.
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
 - **Entry**: `{ name, renderer, tester, defaultOptions?, title?, description? }`.
 
@@ -41,9 +42,10 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
    - `schema: JSONSchema`
    - optional `fieldType`, `mode`
 6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
-7. The library SHOULD export slot context types: `PropertyLabelContext`, `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `RequiredToggleContext`, `DeleteButtonContext`, `TypePanelContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control — it is NOT a registry slot.)
+7. The library SHOULD export slot context types: `PropertyLabelContext`, `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `RequiredToggleContext`, `DeleteButtonContext`, `TypePanelContext`, `StringFormatContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control — it is NOT a registry slot.)
 7a. The library MUST export `LABEL_CHILD_SLOTS` listing the slots suppressed under a custom `label`.
 7b. There is NO built-in `label` entry. Hosts opt in by registering one. Absent a matching `label` entry, the Vue host MUST render the default property-row chrome and dispatch child slots normally.
+7c. The library MUST export `STRING_PANEL_CHILD_SLOTS` (at least `stringFormat`). The default string `typePanel` MUST compose these via dispatch. Default `stringFormat` entry MUST be registered at low rank. Custom `stringFormat` entries MUST receive `StringFormatContext` and update the standard `format` keyword via `onUpdate`.
 
 ### Selection
 
@@ -116,6 +118,12 @@ Then the app renderer wins (later at equal rank).
 Given `rankWith(5, isSlot("typePanel"), fieldTypeIs("string"))`  
 When expanding a string property  
 Then the custom panel is selected instead of `StringEditor`.
+
+### Custom stringFormat inside default string panel
+
+Given `rankWith(5, isSlot("stringFormat"))` and no custom string `typePanel`  
+When expanding a string property  
+Then the custom format control is selected inside `StringEditor`, while length/pattern remain default.
 
 ### Custom enum typePanel (Choice / dictionary)
 

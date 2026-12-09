@@ -380,6 +380,60 @@ describe("Renderer registry extension points", () => {
     expect(legacyCard.text()).not.toMatch(/\bnull\b/);
   });
 
+  it("custom stringFormat replaces format control inside string typePanel", async () => {
+    const PillFormat = defineComponent({
+      name: "PillFormat",
+      props: ["modelValue", "options", "onUpdate", "readOnly"],
+      setup(props) {
+        return () =>
+          h(
+            "div",
+            { "data-custom-string-format": props.modelValue },
+            (props.options as Array<{ value: string }>).map((opt) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  "data-pick-format": opt.value,
+                  onClick: () => props.onUpdate(opt.value),
+                },
+                opt.value,
+              ),
+            ),
+          );
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            email: { type: "string", format: "email" },
+          },
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "pillFormat",
+            renderer: PillFormat,
+            tester: rankWith(5, isSlot("stringFormat")),
+          }),
+        ],
+      },
+    });
+
+    await wrapper.find('[data-jse-property="email"] [data-jse-expand-toggle]').trigger("click");
+    await nextTick();
+
+    expect(wrapper.find('[data-custom-string-format="email"]').exists()).toBe(true);
+    expect(wrapper.find("[data-jse-string-format-select]").exists()).toBe(false);
+
+    await wrapper.find('[data-pick-format="none"]').trigger("click");
+    await nextTick();
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect((latest.properties?.email as ObjectJSONSchema).format).toBeUndefined();
+  });
+
   it("custom label suppresses child key/title/type slots", async () => {
     const CustomLabel = defineComponent({
       name: "CustomLabel",

@@ -11,9 +11,9 @@ import {
 import { computed, useId } from "vue";
 import { useEditorRenderers } from "../../../composables/useEditorRenderers.ts";
 import { useTranslation } from "../../../composables/useTranslation.ts";
+import StringFormatField from "../../fallbacks/StringFormatField.vue";
 import JseInput from "../../primitives/JseInput.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
-import JseSelect from "../../primitives/JseSelect.vue";
 
 type StringProperty = "minLength" | "maxLength" | "pattern" | "format";
 
@@ -49,8 +49,6 @@ const registry = useEditorRenderers();
 const minLengthId = useId();
 const maxLengthId = useId();
 const patternId = useId();
-const formatId = useId();
-
 const minLength = computed(() => withObjectSchema(props.schema, (s) => s.minLength ?? null, null));
 const maxLength = computed(() => withObjectSchema(props.schema, (s) => s.maxLength ?? null, null));
 const pattern = computed(() => withObjectSchema(props.schema, (s) => s.pattern ?? "", ""));
@@ -71,6 +69,10 @@ const handleValidationChange = (property: StringProperty, value: unknown) => {
     ...baseSchema,
     type: "string",
   } as ObjectJSONSchema);
+};
+
+const handleFormatUpdate = (next: string) => {
+  handleValidationChange("format", next === "none" || !next ? undefined : next);
 };
 
 const minMaxError = computed(
@@ -166,17 +168,14 @@ const hasAnyConstraint = computed(
       />
     </div>
 
-    <div v-if="!readOnly || format !== 'none'" class="jse-field" data-jse-string-format>
-      <label :for="formatId" class="jse-label">{{ t.stringFormatLabel }}</label>
-      <JseSelect
-        :id="formatId"
-        :model-value="format"
-        :options="formatOptions"
-        :disabled="readOnly"
-        data-jse-string-format-select
-        @update:model-value="(v) => handleValidationChange('format', v === 'none' ? undefined : v)"
-      />
-    </div>
-
+    <StringFormatField
+      v-if="!readOnly || format !== 'none'"
+      :model-value="format"
+      :options="formatOptions"
+      :path="path"
+      :schema="schema"
+      :read-only="readOnly"
+      :on-update="handleFormatUpdate"
+    />
   </div>
 </template>

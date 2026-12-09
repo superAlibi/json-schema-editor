@@ -42,6 +42,7 @@ export type {
   RankedTester,
   RendererRegistry,
   RequiredToggleContext,
+  StringFormatContext,
   TitleInputContext,
   TypePanelContext,
   TypeSelectorContext,
@@ -61,6 +62,7 @@ export {
   pathEndsWith,
   rankWith,
   schemaTypeIs,
+  STRING_PANEL_CHILD_SLOTS,
 } from "@jse/ui-schema";
 
 export { default as AddFieldButton } from "./components/editor/AddFieldButton.vue";
@@ -87,10 +89,12 @@ export { default as DefaultDeleteButton } from "./components/fallbacks/DefaultDe
 export { default as DefaultKeyInput } from "./components/fallbacks/DefaultKeyInput.vue";
 export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.vue";
 export { default as DefaultRequiredToggle } from "./components/fallbacks/DefaultRequiredToggle.vue";
+export { default as DefaultStringFormatSelect } from "./components/fallbacks/DefaultStringFormatSelect.vue";
 export { default as DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.vue";
 export { default as DeleteButtonField } from "./components/fallbacks/DeleteButtonField.vue";
 export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
 export { default as RequiredToggleField } from "./components/fallbacks/RequiredToggleField.vue";
+export { default as StringFormatField } from "./components/fallbacks/StringFormatField.vue";
 export { default as TitleInputField } from "./components/fallbacks/TitleInputField.vue";
 export { default as TypeSelectField } from "./components/fallbacks/TypeSelectField.vue";
 export { default as JsonValidator } from "./components/features/JsonValidator.vue";

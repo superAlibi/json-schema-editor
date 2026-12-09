@@ -34,9 +34,10 @@ export type {
   PropertyLabelContext,
   RankedTester,
   RequiredToggleContext,
+  StringFormatContext,
   TitleInputContext,
   TypePanelContext,
   TypeSelectorContext,
 } from "./types.ts";
-export { LABEL_CHILD_SLOTS } from "./types.ts";
+export { LABEL_CHILD_SLOTS, STRING_PANEL_CHILD_SLOTS } from "./types.ts";
 export { mergeThemePresets } from "./uiSchema.ts";

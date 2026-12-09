@@ -19,6 +19,7 @@ import TypeDropdown from "../components/editor/TypeDropdown.vue";
 import DefaultDeleteButton from "../components/fallbacks/DefaultDeleteButton.vue";
 import DefaultKeyInput from "../components/fallbacks/DefaultKeyInput.vue";
 import DefaultRequiredToggle from "../components/fallbacks/DefaultRequiredToggle.vue";
+import DefaultStringFormatSelect from "../components/fallbacks/DefaultStringFormatSelect.vue";
 import DefaultTitleInput from "../components/fallbacks/DefaultTitleInput.vue";
 
 /** Built-in low-rank renderers; custom / theme entries should use rank >= 2. */
@@ -48,6 +49,11 @@ export function createDefaultEditorRenderers(): EditorRendererEntry<Component>[]
       name: "defaultDeleteButton",
       renderer: markRaw(DefaultDeleteButton),
       tester: rankWith(1, isSlot("deleteButton")),
+    }),
+    defineRendererEntry({
+      name: "defaultStringFormat",
+      renderer: markRaw(DefaultStringFormatSelect),
+      tester: rankWith(1, isSlot("stringFormat")),
     }),
     defineRendererEntry({
       name: "defaultStringPanel",

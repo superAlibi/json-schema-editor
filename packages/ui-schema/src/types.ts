@@ -123,6 +123,21 @@ export interface DeleteButtonContext {
   onDelete: () => void;
 }
 
+/**
+ * Context for the string typePanel's `format` control (`stringFormat` slot).
+ * Writes the standard JSON Schema `format` keyword (or clears it).
+ */
+export interface StringFormatContext {
+  modelValue: string;
+  options: Array<{ label: string; value: string }>;
+  path: string[];
+  schema: JSONSchema;
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  /** Pass `"none"` / empty to clear `format` on the schema. */
+  onUpdate: (nextFormat: string) => void;
+}
+
 /** Semantic slot class overrides merged via `tailwind-merge`. */
 export interface EditorThemeClasses {
   root?: string;
@@ -151,9 +166,13 @@ export interface EditorThemeClasses {
  * ├── requiredToggle
  * └── deleteButton
  * typePanel      — expanded body by fieldType (sibling of label)
+ * └── stringFormat   — control inside the default string typePanel (first of more)
  * ```
  *
  * When a custom `label` entry wins, none of its child slots are dispatched.
+ * Type-panel control slots (e.g. `stringFormat`) are composed by the active
+ * typePanel (default `StringEditor`); replacing the whole string `typePanel`
+ * omits them unless the host composes those field helpers again.
  */
 export type EditorSlot =
   | "label"
@@ -162,7 +181,8 @@ export type EditorSlot =
   | "typeSelector"
   | "requiredToggle"
   | "deleteButton"
-  | "typePanel";
+  | "typePanel"
+  | "stringFormat";
 
 /** Child slots suppressed when a custom `label` renderer is active. */
 export const LABEL_CHILD_SLOTS = [
@@ -172,6 +192,9 @@ export const LABEL_CHILD_SLOTS = [
   "requiredToggle",
   "deleteButton",
 ] as const satisfies readonly EditorSlot[];
+
+/** Control slots composed inside the default string `typePanel`. */
+export const STRING_PANEL_CHILD_SLOTS = ["stringFormat"] as const satisfies readonly EditorSlot[];
 
 /** Context passed to testers and dispatch. */
 export interface EditorRenderContext {

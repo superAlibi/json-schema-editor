@@ -31,7 +31,7 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | `src/pages/enum-panel.vue` | `/enum-panel` | Custom enum `typePanel` (`DictEnumPanel` + batch import) |
 | `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
 | `src/pages/type-panel.vue` | `/type-panel` | Custom `typePanel` (string) + unsupported type hides panel |
-| `src/pages/string-formats.vue` | `/string-formats` | Custom string `format` picker values |
+| `src/pages/string-formats.vue` | `/string-formats` | `stringFormats` options + optional `stringFormat` slot |
 | `src/pages/preview.vue` | `/preview` | Live form preview + Ajv validation |
 
 Shell chrome only (locale / theme / nav) lives in `src/layouts/PlaygroundLayout.vue` and wraps `<RouterView />` from `App.vue`. Generated route types: `src/route-map.d.ts`.

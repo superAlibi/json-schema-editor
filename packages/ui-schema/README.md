@@ -8,7 +8,7 @@ Register `{ name, renderer, tester, defaultOptions? }` entries. Dispatch picks t
 
 Host-owned widget parameters travel via `defaultOptions` / component props. The library provide/injects render context only.
 
-Slots: `label` (parent) → `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton`; sibling `typePanel`.  
+Slots: `label` → children; sibling `typePanel` → e.g. `stringFormat` (see ADR-0002).  
 Built-in testers: `rankWith`, `and` / `or` / `not`, `isSlot`, `fieldTypeIs`, `schemaTypeIs`, `schemaHasRef`, `pathEndsWith`, `always`.
 
 ## Theme presets

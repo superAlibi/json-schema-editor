@@ -95,7 +95,7 @@ JsonSchemaEditor
 1. `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest（Form UI 元编辑闭环）——**已删**。
 2. 路径级 `EditorUiSchema` / `ui:renderer` / `ui:options`（宿主经 `:editor-ui-schema` 传入）——**已删**；组件不再暴露该属性。
 
-本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry：父槽 `label` → 子槽 `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`，同级 `typePanel`。
+本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry：父槽 `label` → 行内子槽；同级 `typePanel` → 面板内控件子槽（如 `stringFormat`）。见 [ADR-0002](./adr/0002-property-slot-hierarchy-and-type-panels.md)。
 
 ---
 

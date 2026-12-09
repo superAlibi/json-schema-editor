@@ -215,6 +215,7 @@ label                 ← 可选父槽：整块接管属性行 chrome
 ├── requiredToggle
 └── deleteButton
 typePanel             ← 按 fieldType 展开的面板（与 label 同级）
+└── stringFormat      ← string 面板内 format 控件（首批子槽）
 ```
 
 | Slot | 自定义什么 |
@@ -226,6 +227,7 @@ typePanel             ← 按 fieldType 展开的面板（与 label 同级）
 | `requiredToggle` | 必填开关（仅当未自定义 `label`） |
 | `deleteButton` | 删除按钮（仅当未自定义 `label`） |
 | `typePanel` | 按 property type **展开的面板**（任意 type，含 enum/Choice；用 `fieldTypeIs`） |
+| `stringFormat` | string 面板内的 **format** 控件（写标准 `format` 关键字；见 `StringFormatContext`） |
 
 ```ts
 import { defineRendererEntry, isSlot, fieldTypeIs, rankWith, pathEndsWith, and } from "@jse/ui-schema";
@@ -317,6 +319,18 @@ const panelRenderers = [
 组件契约见 [`TypePanelContext`](../packages/ui-schema/src/types.ts)（Vue 侧常用 `@change` emit，等价于 `onChange`）。playground：`/type-panel`。
 
 Choice / 字典导入：注册整块 enum `typePanel`（可在面板内组合导出的 `DefaultOneOfInput`），**整表**一次提交选项，避免触发 store 防循环限速。示例见 playground `/enum-panel`。已**移除**嵌套 `oneOfInput` 槽。
+
+只换 string 的 format 控件（不必整块换 `typePanel`）：
+
+```ts
+defineRendererEntry({
+  name: "pillStringFormat",
+  renderer: markRaw(PillStringFormat),
+  tester: rankWith(5, isSlot("stringFormat")),
+});
+```
+
+实现 [`StringFormatContext`](../packages/ui-schema/src/types.ts)：用 `options` 渲染，经 `onUpdate` 写回 `format`（`"none"` 清除）。选项列表仍可用 `:string-formats` 配置。playground：`/string-formats`。
 
 ### 4.6 （已移除）路径 `EditorUiSchema`
 
