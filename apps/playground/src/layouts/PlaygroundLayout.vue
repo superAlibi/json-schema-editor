@@ -125,6 +125,13 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabDeleteButton }}
         </RouterLink>
         <RouterLink
+          to="/expand-symbol"
+          :aria-current="route.path === '/expand-symbol' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/expand-symbol')"
+        >
+          {{ shell.tabExpandSymbol }}
+        </RouterLink>
+        <RouterLink
           to="/property-label"
           :aria-current="route.path === '/property-label' ? 'page' : undefined"
           :class="navLinkClass(route.path === '/property-label')"
@@ -165,6 +172,13 @@ const navLinkClass = (active: boolean) =>
           :class="navLinkClass(route.path === '/string-formats')"
         >
           {{ shell.tabStringFormats }}
+        </RouterLink>
+        <RouterLink
+          to="/property-hooks"
+          :aria-current="route.path === '/property-hooks' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/property-hooks')"
+        >
+          {{ shell.tabPropertyHooks }}
         </RouterLink>
         <RouterLink
           to="/preview"

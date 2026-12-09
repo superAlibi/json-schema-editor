@@ -34,6 +34,17 @@ const cancel = () => {
     data-compact-property-label
   >
     <div class="flex min-w-0 items-center gap-2">
+      <button
+        v-if="canExpand"
+        type="button"
+        class="jse-btn jse-btn-ghost jse-btn-icon"
+        :aria-expanded="expanded"
+        data-jse-expand-toggle
+        data-compact-label-expand
+        @click="onToggleExpand()"
+      >
+        {{ expanded ? "▾" : "▸" }}
+      </button>
       <input
         v-if="editing"
         v-model="draftKey"

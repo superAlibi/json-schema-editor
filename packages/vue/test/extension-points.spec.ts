@@ -434,7 +434,56 @@ describe("Renderer registry extension points", () => {
     expect((latest.properties?.email as ObjectJSONSchema).format).toBeUndefined();
   });
 
-  it("custom label suppresses child key/title/type slots", async () => {
+  it("custom expandSymbol replaces default chevron when label is not customized", async () => {
+    const TextExpand = defineComponent({
+      name: "TextExpand",
+      props: ["expanded", "canExpand", "path", "onToggle"],
+      setup(props) {
+        return () =>
+          props.canExpand
+            ? h(
+                "button",
+                {
+                  type: "button",
+                  "data-jse-expand-toggle": "",
+                  "data-custom-expand": props.expanded ? "open" : "closed",
+                  onClick: () => props.onToggle(),
+                },
+                props.expanded ? "hide" : "show",
+              )
+            : h("span", { "data-jse-expand-spacer": "" });
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            email: { type: "string", format: "email" },
+          },
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "textExpand",
+            renderer: TextExpand,
+            tester: rankWith(5, isSlot("expandSymbol")),
+          }),
+        ],
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="email"]');
+    expect(card.find('[data-custom-expand="closed"]').exists()).toBe(true);
+    expect(card.find("[data-jse-role=\"default-expand-symbol\"]").exists()).toBe(false);
+
+    await card.find("[data-jse-expand-toggle]").trigger("click");
+    await nextTick();
+    expect(card.find('[data-custom-expand="open"]').exists()).toBe(true);
+    expect(card.find(".jse-property-body").exists()).toBe(true);
+  });
+
+  it("custom label suppresses child slots including expandSymbol", async () => {
     const CustomLabel = defineComponent({
       name: "CustomLabel",
       props: [
@@ -443,15 +492,30 @@ describe("Renderer registry extension points", () => {
         "fieldType",
         "typeOptions",
         "required",
+        "expanded",
+        "canExpand",
         "readOnly",
         "onRename",
         "onTypeChange",
         "onRequiredToggle",
         "onDelete",
+        "onToggleExpand",
       ],
       setup(props) {
         return () =>
           h("div", { "data-custom-property-label": props.name }, [
+            props.canExpand
+              ? h(
+                  "button",
+                  {
+                    type: "button",
+                    "data-jse-expand-toggle": "",
+                    "data-custom-label-expand": props.expanded ? "open" : "closed",
+                    onClick: () => props.onToggleExpand(),
+                  },
+                  "exp",
+                )
+              : null,
             h("span", { "data-custom-label-type": props.fieldType }, String(props.fieldType)),
             h(
               "button",
@@ -463,6 +527,14 @@ describe("Renderer registry extension points", () => {
               props.required ? "req" : "opt",
             ),
           ]);
+      },
+    });
+
+    const TextExpand = defineComponent({
+      name: "ShouldNotAppearExpand",
+      props: ["onToggle"],
+      setup() {
+        return () => h("button", { "data-should-not-appear-expand": "" }, "x");
       },
     });
 
@@ -487,6 +559,11 @@ describe("Renderer registry extension points", () => {
             renderer: CustomKeyPicker,
             tester: rankWith(9, isSlot("keyInput")),
           }),
+          defineRendererEntry({
+            name: "shouldNotAppearExpand",
+            renderer: TextExpand,
+            tester: rankWith(9, isSlot("expandSymbol")),
+          }),
         ],
       },
     });
@@ -497,6 +574,13 @@ describe("Renderer registry extension points", () => {
     expect(card.find("[data-jse-property-name]").exists()).toBe(false);
     expect(card.find("[data-jse-required-toggle]").exists()).toBe(false);
     expect(card.find("[data-custom-key-picker]").exists()).toBe(false);
+    expect(card.find("[data-should-not-appear-expand]").exists()).toBe(false);
+    expect(card.find("[data-jse-role=\"default-expand-symbol\"]").exists()).toBe(false);
+
+    await card.find("[data-custom-label-expand]").trigger("click");
+    await nextTick();
+    expect(card.find('[data-custom-label-expand="open"]').exists()).toBe(true);
+    expect(card.find(".jse-property-body").exists()).toBe(true);
 
     await card.find("[data-custom-label-req]").trigger("click");
     await nextTick();

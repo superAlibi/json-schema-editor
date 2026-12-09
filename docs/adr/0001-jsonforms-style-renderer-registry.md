@@ -50,7 +50,7 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 8. Per-type 展开面板槽位名为 **`typePanel`**（取代预留名 `field`）；可用 `fieldTypeIs` 匹配任意 `EditorFieldType`（含 `enum`）。
 9. **不**暴露嵌套 `oneOfInput` 槽；内置 Choice 选项表由默认 enum `typePanel`（`OneOfEditor`）直接组合 `DefaultOneOfInput`。
 10. 无匹配 `typePanel`、或自定义 `typeSelector` 下当前 type 不在启用选项中时，**不渲染**展开面板占位。
-11. 可选父槽 **`label`**：无内置 entry；宿主注册后整块接管属性行 chrome，并抑制 `LABEL_CHILD_SLOTS`。未注册时子槽可各自覆盖。
+11. 可选父槽 **`label`**：无内置 entry；宿主注册后整块接管属性行 chrome（**含展开符号**），并抑制 `LABEL_CHILD_SLOTS`（含 `expandSymbol`）。未注册时子槽（含 `expandSymbol`）可各自覆盖。
 
 ## Rationale
 
