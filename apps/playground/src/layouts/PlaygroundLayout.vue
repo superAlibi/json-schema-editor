@@ -97,6 +97,13 @@ const navLinkClass = (active: boolean) =>
           {{ shell.tabKeyInput }}
         </RouterLink>
         <RouterLink
+          to="/property-label"
+          :aria-current="route.path === '/property-label' ? 'page' : undefined"
+          :class="navLinkClass(route.path === '/property-label')"
+        >
+          {{ shell.tabPropertyLabel }}
+        </RouterLink>
+        <RouterLink
           to="/enum-panel"
           :aria-current="route.path === '/enum-panel' ? 'page' : undefined"
           :class="navLinkClass(route.path === '/enum-panel')"

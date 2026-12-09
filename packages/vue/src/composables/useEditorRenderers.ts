@@ -28,6 +28,37 @@ import {
 /** Built-in typeSelector entry name; anything else is treated as a host override. */
 export const DEFAULT_TYPE_SELECTOR_NAME = "defaultTypeSelector";
 
+/**
+ * Resolve a custom `label` parent slot. There is no built-in `label` entry —
+ * only host overrides. When present, child slots are suppressed.
+ */
+export function resolveLabelEntry(
+  registry: ResolvedEditorRenderers,
+  ctx: {
+    path: string[];
+    schema: JSONSchema;
+    fieldType?: EditorFieldType;
+  },
+): EditorRendererEntry<Component> | undefined {
+  return dispatchRenderer(registry.renderers, {
+    slot: "label",
+    path: ctx.path,
+    schema: ctx.schema,
+    fieldType: ctx.fieldType,
+  });
+}
+
+export function hasCustomLabel(
+  registry: ResolvedEditorRenderers,
+  ctx: {
+    path: string[];
+    schema: JSONSchema;
+    fieldType?: EditorFieldType;
+  },
+): boolean {
+  return Boolean(resolveLabelEntry(registry, ctx));
+}
+
 export interface ResolvedEditorRenderers {
   renderers: EditorRendererEntry<Component>[];
   enableEnumType: boolean;
@@ -198,6 +229,9 @@ export function shouldHidePropertyMeta(
   if (typeof registry.hidePropertyMeta === "boolean") {
     return registry.hidePropertyMeta;
   }
+
+  // Custom label owns the whole identity chrome (incl. title).
+  if (hasCustomLabel(registry, { path, schema })) return true;
 
   const keyEntry = dispatchRenderer(registry.renderers, {
     slot: "keyInput",

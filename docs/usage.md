@@ -205,11 +205,26 @@ Playground 演示见 [`apps/playground/README.md`](../apps/playground/README.md)
 3. **不**暴露路径级 `editorUiSchema` / `ui:*`；覆盖内置 = 注册更高 rank 的同 slot entry（路径细分可用 `pathEndsWith`）。
 4. 内置 defaults 通常为 rank `1`；主题包 rank `2`；应用覆盖建议 `≥ 5`。
 
+槽位树（包含关系）：
+
+```text
+label                 ← 可选父槽：整块接管属性行 chrome
+├── keyInput
+├── titleInput
+├── typeSelector
+├── requiredToggle
+└── deleteButton
+typePanel             ← 按 fieldType 展开的面板（与 label 同级）
+```
+
 | Slot | 自定义什么 |
 | --- | --- |
-| `keyInput` | 属性 **key** 区域 |
-| `titleInput` | 属性 title（行内元信息） |
-| `typeSelector` | 属性 **类型选择器** |
+| `label` | 整块替换属性行（key + title + type + 必填 + 删除）。**一旦注册，子槽全部不生效** |
+| `keyInput` | 属性 key（仅当未自定义 `label`） |
+| `titleInput` | 属性 title（仅当未自定义 `label`） |
+| `typeSelector` | 类型选择器（仅当未自定义 `label`） |
+| `requiredToggle` | 必填开关（仅当未自定义 `label`） |
+| `deleteButton` | 删除按钮（仅当未自定义 `label`） |
 | `typePanel` | 按 property type **展开的面板**（任意 type，含 enum/Choice；用 `fieldTypeIs`） |
 
 ```ts
@@ -245,7 +260,21 @@ const customRenderers = [
 
 组件接收 [`KeyInputContext`](../packages/ui-schema/src/types.ts)：`modelValue`、`onUpdate(newKey)`、`uiOptions`（含 entry `defaultOptions`）、可选 `onUpdateMeta`（写 `schema.title` / `description`）等。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
 
-### 4.3 自定义 `typeSelector`
+### 4.3 自定义 `label`（整块属性行）
+
+```ts
+defineRendererEntry({
+  name: "compactLabel",
+  renderer: markRaw(CompactPropertyLabel),
+  tester: rankWith(5, isSlot("label")),
+});
+```
+
+组件实现 [`PropertyLabelContext`](../packages/ui-schema/src/types.ts)：拿到 `name` / `title` / `fieldType` / `typeOptions` / `required` 以及 `onRename` / `onTypeChange` / `onRequiredToggle` / `onDelete` 等。playground：`/property-label`。
+
+无内置 `label` entry——只有宿主覆盖。自定义后 **不会** 再派发 `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`。
+
+### 4.4 自定义 `typeSelector`
 
 ```ts
 import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
@@ -266,7 +295,7 @@ const typeRenderers = [
 
 收窄可选类型时请同步传 `:disabled-field-types`（或 `enableEnumType`）。**当自定义了 `typeSelector`，且当前 property type 不在启用选项中时，展开面板不予展示**（避免空白坏面板）。无匹配 `typePanel` 的未知 type 同样不渲染占位。
 
-### 4.4 自定义 `typePanel`（任意 type 的展开面板）
+### 4.5 自定义 `typePanel`（任意 type 的展开面板）
 
 展开区按 `fieldType` 派发，不限于 oneOf：
 
@@ -289,11 +318,11 @@ const panelRenderers = [
 
 Choice / 字典导入：注册整块 enum `typePanel`（可在面板内组合导出的 `DefaultOneOfInput`），**整表**一次提交选项，避免触发 store 防循环限速。示例见 playground `/enum-panel`。已**移除**嵌套 `oneOfInput` 槽。
 
-### 4.5 （已移除）路径 `EditorUiSchema`
+### 4.6 （已移除）路径 `EditorUiSchema`
 
 `JsonSchemaEditor` / `SchemaVisualEditor` **不再**暴露 `:editor-ui-schema`。历史上的 `ui:renderer` / `ui:options` / `ui:readonly` 等路径指令与 `ui:keyWidget` 等命名槽位指令均已删除。路径细分请用 tester（如 `pathEndsWith("country")`）。
 
-### 4.6 推荐用法（本仓唯一主路径）
+### 4.7 推荐用法（本仓唯一主路径）
 
 1. **自定义组件自管状态与参数**（选项、字典、开关等放在宿主页面或业务 store）。
 2. 用 `defineRendererEntry` + `:renderers` 注册控件；框架在渲染时通过 **provide / inject**（`provideEditorRenderers` 等）下发上下文，并将 entry `defaultOptions` 并入组件 `uiOptions`。

@@ -17,6 +17,7 @@ export type ShellMessages = {
   themeNuxtui: string;
   tabSchema: string;
   tabKeyInput: string;
+  tabPropertyLabel: string;
   tabEnumPanel: string;
   tabTypeSelector: string;
   tabTypePanel: string;
@@ -38,6 +39,7 @@ const zh: ShellMessages = {
   themeNuxtui: "主题：Nuxt UI 键名/标题输入",
   tabSchema: "Schema 编辑器",
   tabKeyInput: "自定义 keyInput",
+  tabPropertyLabel: "自定义 label",
   tabEnumPanel: "自定义 enum 面板",
   tabTypeSelector: "自定义 typeSelector",
   tabTypePanel: "自定义 typePanel",
@@ -59,6 +61,7 @@ const en: ShellMessages = {
   themeNuxtui: "Theme: Nuxt UI key/title inputs",
   tabSchema: "Schema Editor",
   tabKeyInput: "Custom keyInput",
+  tabPropertyLabel: "Custom label",
   tabEnumPanel: "Custom enum typePanel",
   tabTypeSelector: "Custom typeSelector",
   tabTypePanel: "Custom typePanel",

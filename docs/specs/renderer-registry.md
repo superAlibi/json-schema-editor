@@ -12,14 +12,15 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | In scope | Out of scope |
 | --- | --- |
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
-| Slots: `keyInput` \| `titleInput` \| `typeSelector` \| `typePanel` | Path-level `editorUiSchema` / `ui:*` directives; nested sub-slots such as former `oneOfInput` |
+| Slots: `label` (parent) → `keyInput` \| `titleInput` \| `typeSelector` \| `requiredToggle` \| `deleteButton`; sibling `typePanel` | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
 
 ## Terms
 
 - **Renderer**: framework component that edits one editor concern.
-- **Slot**: concern kind — `keyInput` | `titleInput` | `typeSelector` | `typePanel`.
-- **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …). Choice / dictionary UIs are customized by replacing the enum `typePanel`, not a nested option-list slot.
+- **Slot**: concern kind — `label` | `keyInput` | `titleInput` | `typeSelector` | `requiredToggle` | `deleteButton` | `typePanel`.
+- **label**: optional parent that replaces the entire property-row chrome. When a custom `label` wins, `LABEL_CHILD_SLOTS` are not dispatched.
+- **typePanel**: expanded body for a property's current `fieldType` (any editor type — string, enum, oneOf, …).
 - **Tester**: `(ctx) => number`; `-1` means not applicable.
 - **Entry**: `{ name, renderer, tester, defaultOptions?, title?, description? }`.
 
@@ -40,7 +41,9 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
    - `schema: JSONSchema`
    - optional `fieldType`, `mode`
 6. `EditorRenderContext` MUST NOT include a path-resolved UI-schema node (`uiNode` / path `ui:*`).
-7. The library SHOULD export slot context types: `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `TypePanelContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control composed inside the default enum panel — it is NOT a registry slot.)
+7. The library SHOULD export slot context types: `PropertyLabelContext`, `KeyInputContext`, `TitleInputContext`, `TypeSelectorContext`, `RequiredToggleContext`, `DeleteButtonContext`, `TypePanelContext`. (`OneOfInputContext` MAY remain as the props shape for the built-in Choice option-list control — it is NOT a registry slot.)
+7a. The library MUST export `LABEL_CHILD_SLOTS` listing the slots suppressed under a custom `label`.
+7b. There is NO built-in `label` entry. Hosts opt in by registering one. Absent a matching `label` entry, the Vue host MUST render the default property-row chrome and dispatch child slots normally.
 
 ### Selection
 

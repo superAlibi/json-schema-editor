@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted（修订：路径级 `EditorUiSchema` / `ui:*` 已裁掉；`field` → `typePanel`；去掉嵌套 `oneOfInput` 槽）
+Accepted（修订：路径级 `EditorUiSchema` / `ui:*` 已裁掉；`field` → `typePanel`；去掉嵌套 `oneOfInput`；新增父槽 `label`）
 
 ## Context
 
@@ -24,7 +24,7 @@ JSON Forms 用 `{ renderer, tester }[]`：tester 对上下文打分，最高分�
 | 做 | 不做 |
 | --- | --- |
 | JSON Schema **编辑与生成** | Form UI Schema / 业务表单控件映射产品 |
-| 自定义插槽：`keyInput` / `titleInput` / `typeSelector` / **`typePanel`（任意 type，含 enum）** | 路径级 `editorUiSchema` / `ui:*`；嵌套细槽如 `oneOfInput` |
+| 自定义插槽：父槽 **`label`** → `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`；同级 **`typePanel`** | 路径级 `editorUiSchema` / `ui:*`；嵌套细槽如 `oneOfInput` |
 | 宿主自管自定义控件状态与参数；框架只 provide/inject 渲染上下文 | `UiSchemaEditor` / entry `propsSchema` 元编辑闭环 |
 
 Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑器核心。
@@ -50,6 +50,7 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 8. Per-type 展开面板槽位名为 **`typePanel`**（取代预留名 `field`）；可用 `fieldTypeIs` 匹配任意 `EditorFieldType`（含 `enum`）。
 9. **不**暴露嵌套 `oneOfInput` 槽；内置 Choice 选项表由默认 enum `typePanel`（`OneOfEditor`）直接组合 `DefaultOneOfInput`。
 10. 无匹配 `typePanel`、或自定义 `typeSelector` 下当前 type 不在启用选项中时，**不渲染**展开面板占位。
+11. 可选父槽 **`label`**：无内置 entry；宿主注册后整块接管属性行 chrome，并抑制 `LABEL_CHILD_SLOTS`。未注册时子槽可各自覆盖。
 
 ## Rationale
 

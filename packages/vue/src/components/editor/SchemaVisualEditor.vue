@@ -66,30 +66,20 @@ const mergedPreset = computed(() =>
   ),
 );
 
-const shouldProvideRenderers = computed(
-  () =>
-    props.renderers !== undefined ||
-    props.themePreset?.renderers !== undefined ||
-    props.enableEnumType !== undefined ||
-    props.disabledFieldTypes !== undefined ||
-    props.hidePropertyMeta !== undefined ||
-    props.stringFormats !== undefined,
-);
-
-if (shouldProvideRenderers.value) {
-  provideEditorRenderers({
-    defaultRenderers: () => defaultRenderers,
-    renderers: () => props.renderers,
-    themePreset: () => mergedPreset.value,
-    enableEnumType:
-      props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
-    disabledFieldTypes:
-      props.disabledFieldTypes !== undefined ? () => props.disabledFieldTypes : undefined,
-    hidePropertyMeta:
-      props.hidePropertyMeta !== undefined ? () => props.hidePropertyMeta : undefined,
-    stringFormats: props.stringFormats !== undefined ? () => props.stringFormats : undefined,
-  });
-}
+// Always provide so standalone mounts get defaults; nested under JsonSchemaEditor
+// merges onto the parent registry (defaults are not double-registered).
+provideEditorRenderers({
+  defaultRenderers: () => defaultRenderers,
+  renderers: () => props.renderers,
+  themePreset: () => mergedPreset.value,
+  enableEnumType:
+    props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
+  disabledFieldTypes:
+    props.disabledFieldTypes !== undefined ? () => props.disabledFieldTypes : undefined,
+  hidePropertyMeta:
+    props.hidePropertyMeta !== undefined ? () => props.hidePropertyMeta : undefined,
+  stringFormats: props.stringFormats !== undefined ? () => props.stringFormats : undefined,
+});
 
 const parentTheme = useThemeClasses();
 const theme = computed<EditorThemeClasses>(() => ({

@@ -65,7 +65,7 @@
 | 组合子（UI `oneOf`/`anyOf`/`allOf`） | jsonjoy 风格：`CombinatorEditor` + 默认 `string|number` / `object` 分支 |
 | 判定 | `deriveEditorFieldType`：const-only oneOf / legacy `enum` → `"enum"`；否则有 `oneOf`/`anyOf`/`allOf` → 对应组合子 |
 | 门控 | `enableEnumType`（默认 true）隐藏产品枚举，不影响组合子 |
-| 扩展点 | `keyInput` / `titleInput` / `typeSelector` / `typePanel`（插槽 + rank；宿主自管参数） |
+| 扩展点 | `label` → `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`；`typePanel`（插槽 + rank；宿主自管参数） |
 | 主题验证包 | `@jse/vue-shadcn`（`shadcnEditorTheme` 替换 key/title 输入） |
 | 源码编辑 | CodeMirror 6 JSON 面板（黑底 / 高亮 / 行号），**无 Monaco** |
 | `$defs` / `$ref` | 类型层有字段，**无 Definitions 编辑 UI / RefEditor** |

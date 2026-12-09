@@ -27,6 +27,7 @@ Uses Vue Router 5's built-in file routing (`vue-router/vite`). Add a page under 
 | `src/pages/index.vue` | `/` → redirects to `/schema` | — |
 | `src/pages/schema.vue` | `/schema` | Default data schema editor (infer / validate) |
 | `src/pages/key-input.vue` | `/key-input` | Custom `keyInput` slot (`DictKeySelect`) |
+| `src/pages/property-label.vue` | `/property-label` | Custom `label` parent (suppresses child slots) |
 | `src/pages/enum-panel.vue` | `/enum-panel` | Custom enum `typePanel` (`DictEnumPanel` + batch import) |
 | `src/pages/type-selector.vue` | `/type-selector` | Custom `typeSelector` slot (`PillTypeSelector`) |
 | `src/pages/type-panel.vue` | `/type-panel` | Custom `typePanel` (string) + unsupported type hides panel |
@@ -49,6 +50,7 @@ Shared helpers kept intentionally small:
 | Product Choice (labeled oneOf) | `/schema` sample fields `country`, `role` |
 | Combinator oneOf | `/schema` sample field `paymentMethod` |
 | Custom `keyInput` | `/key-input` |
+| Custom `label` (whole property row) | `/property-label` |
 | Custom enum `typePanel` (batch dict) | `/enum-panel` |
 | Custom pill `typeSelector` | `/type-selector` |
 | Custom `typePanel` + unsupported type | `/type-panel` |

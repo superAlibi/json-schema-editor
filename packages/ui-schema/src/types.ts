@@ -81,6 +81,48 @@ export interface TypePanelContext {
   onChange: (nextSchema: JSONSchema) => void;
 }
 
+/**
+ * Full property-row chrome (`label` slot). Replaces key/title/type/required/delete.
+ * When a custom `label` wins, child slots (`keyInput`, `titleInput`, `typeSelector`,
+ * `requiredToggle`, `deleteButton`) are not dispatched.
+ */
+export interface PropertyLabelContext {
+  name: string;
+  title: string;
+  description: string;
+  path: string[];
+  schema: JSONSchema;
+  fieldType: EditorFieldType;
+  typeOptions: EditorFieldType[];
+  required: boolean;
+  existingKeys: string[];
+  readOnly?: boolean;
+  errorCount?: number;
+  uiOptions?: Record<string, unknown>;
+  onRename: (newKey: string) => boolean | void;
+  onUpdateMeta: (meta: KeyInputMetaPatch) => void;
+  onTypeChange: (nextType: EditorFieldType) => void;
+  onRequiredToggle: () => void;
+  onDelete: () => void;
+}
+
+/** Context for the required/optional toggle child slot. */
+export interface RequiredToggleContext {
+  required: boolean;
+  path: string[];
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onToggle: () => void;
+}
+
+/** Context for the property delete control child slot. */
+export interface DeleteButtonContext {
+  path: string[];
+  readOnly?: boolean;
+  uiOptions?: Record<string, unknown>;
+  onDelete: () => void;
+}
+
 /** Semantic slot class overrides merged via `tailwind-merge`. */
 export interface EditorThemeClasses {
   root?: string;
@@ -100,18 +142,36 @@ export interface EditorThemeClasses {
 /**
  * Editor concern used for tester matching (JSON Forms–style).
  *
- * - `keyInput` / `titleInput` — property identity row
- * - `typeSelector` — property type picker
- * - `typePanel` — expanded body for a given `fieldType` (any type, including enum/Choice)
+ * Hierarchy (containment):
+ * ```
+ * label          — optional parent; replaces entire property-row chrome
+ * ├── keyInput
+ * ├── titleInput
+ * ├── typeSelector
+ * ├── requiredToggle
+ * └── deleteButton
+ * typePanel      — expanded body by fieldType (sibling of label)
+ * ```
  *
- * Finer nested slots (e.g. former `oneOfInput`) are intentionally omitted: customize
- * Choice via a full `typePanel` with `fieldTypeIs("enum")` instead.
+ * When a custom `label` entry wins, none of its child slots are dispatched.
  */
 export type EditorSlot =
+  | "label"
   | "keyInput"
   | "titleInput"
   | "typeSelector"
+  | "requiredToggle"
+  | "deleteButton"
   | "typePanel";
+
+/** Child slots suppressed when a custom `label` renderer is active. */
+export const LABEL_CHILD_SLOTS = [
+  "keyInput",
+  "titleInput",
+  "typeSelector",
+  "requiredToggle",
+  "deleteButton",
+] as const satisfies readonly EditorSlot[];
 
 /** Context passed to testers and dispatch. */
 export interface EditorRenderContext {

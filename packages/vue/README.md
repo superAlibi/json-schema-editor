@@ -5,7 +5,8 @@ Vue 3 visual JSON Schema editor built on `@jse/core` + `@jse/ui-schema`.
 ## Defaults
 
 - Primitives: `JseInput`, `JseButton`, … (`--jse-*` tokens). Property row: inline **key** + **title**.
-- Default renderers (rank 1): `DefaultKeyInput`, `DefaultTitleInput`, `TypeDropdown`, per-type `typePanel` editors (`DefaultOneOfInput` is composed inside the enum panel, not a separate slot).
+- Slot tree: optional `label` → `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`; sibling `typePanel`.
+- Default renderers (rank 1) for all child slots + type panels (`DefaultOneOfInput` is composed inside the enum panel, not a slot).
 - Dual-mode routing in `TypeEditor`: UI `enum` → `OneOfEditor`; UI `oneOf`/`anyOf`/`allOf` → `CombinatorEditor`; `"ref"` → `RefEditor`.
 - `:enable-enum-type` (default `true`); `:disabled-field-types` opt-out list.
 

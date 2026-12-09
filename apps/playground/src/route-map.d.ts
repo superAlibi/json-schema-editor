@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/property-label': RouteRecordInfo<
+      '/property-label',
+      '/property-label',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/schema': RouteRecordInfo<
       '/schema',
       '/schema',
@@ -116,9 +123,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/one-of-input.vue': {
+    'src/pages/enum-panel.vue': {
       routes:
-        | '/one-of-input'
+        | '/enum-panel'
       views:
         | never
       pathParamNames:
@@ -127,6 +134,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/preview.vue': {
       routes:
         | '/preview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/property-label.vue': {
+      routes:
+        | '/property-label'
       views:
         | never
       pathParamNames:
@@ -143,6 +158,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/string-formats.vue': {
       routes:
         | '/string-formats'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/type-panel.vue': {
+      routes:
+        | '/type-panel'
       views:
         | never
       pathParamNames:

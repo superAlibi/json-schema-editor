@@ -380,6 +380,76 @@ describe("Renderer registry extension points", () => {
     expect(legacyCard.text()).not.toMatch(/\bnull\b/);
   });
 
+  it("custom label suppresses child key/title/type slots", async () => {
+    const CustomLabel = defineComponent({
+      name: "CustomLabel",
+      props: [
+        "name",
+        "title",
+        "fieldType",
+        "typeOptions",
+        "required",
+        "readOnly",
+        "onRename",
+        "onTypeChange",
+        "onRequiredToggle",
+        "onDelete",
+      ],
+      setup(props) {
+        return () =>
+          h("div", { "data-custom-property-label": props.name }, [
+            h("span", { "data-custom-label-type": props.fieldType }, String(props.fieldType)),
+            h(
+              "button",
+              {
+                type: "button",
+                "data-custom-label-req": "true",
+                onClick: () => props.onRequiredToggle(),
+              },
+              props.required ? "req" : "opt",
+            ),
+          ]);
+      },
+    });
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: {
+          type: "object",
+          properties: {
+            userId: { type: "string", title: "User ID" },
+          },
+          required: ["userId"],
+        },
+        renderers: [
+          defineRendererEntry({
+            name: "customLabel",
+            renderer: CustomLabel,
+            tester: rankWith(5, isSlot("label")),
+          }),
+          // Would win if label did not suppress children:
+          defineRendererEntry({
+            name: "shouldNotAppearKey",
+            renderer: CustomKeyPicker,
+            tester: rankWith(9, isSlot("keyInput")),
+          }),
+        ],
+      },
+    });
+
+    const card = wrapper.find('[data-jse-property="userId"]');
+    expect(card.find('[data-custom-property-label="userId"]').exists()).toBe(true);
+    expect(card.find("[data-jse-type-trigger]").exists()).toBe(false);
+    expect(card.find("[data-jse-property-name]").exists()).toBe(false);
+    expect(card.find("[data-jse-required-toggle]").exists()).toBe(false);
+    expect(card.find("[data-custom-key-picker]").exists()).toBe(false);
+
+    await card.find("[data-custom-label-req]").trigger("click");
+    await nextTick();
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(latest.required ?? []).not.toContain("userId");
+  });
+
   it("unknown type without typePanel renders no blank placeholder", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
