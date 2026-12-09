@@ -211,10 +211,44 @@ UI 字段类型**不是**与每个 JSON Schema 关键字 1:1：
 
 ### 3.3 i18n
 
-```ts
-import { en, zh, provideTranslation } from "@jse/vue";
+可选注入：`locale` + 部分 `messages`（或 `registerLocale`），缺省英文。契约见 [ADR-0004](/deep/adr/0004-i18n-external-control.md/) 与 [Spec: i18n](/deep/specs/i18n.md/)。
 
-provideTranslation(() => zh); // 或 en；也可按 locale 切换
+```ts
+import {
+  provideTranslation,
+  resolveMessages,
+  registerLocale,
+} from "@jse/vue";
+
+// 推荐：按 locale 解析，再用 messages 覆盖个别键
+provideTranslation(() =>
+  resolveMessages({
+    locale: "zh",
+    messages: { fieldAddNewButton: "新增字段" },
+  }),
+);
+
+// 仍可直接传入完整 catalog（兼容）
+// provideTranslation(() => zh);
+
+// 自定义语言：启动时注册一次
+registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
+```
+
+```vue
+<!-- 编辑器根 props（覆盖祖先 provide，仅本子树） -->
+<JsonSchemaEditor locale="zh" :messages="{ schemaEditorTitle: '我的编辑器' }" />
+```
+
+```tsx
+// React：Provider 或根 props
+import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse/react";
+
+<TranslationProvider translation={resolveMessages({ locale: "zh" })}>
+  <JsonSchemaEditor schema={schema} />
+</TranslationProvider>
+
+<JsonSchemaEditor locale="zh" messages={{ fieldAddNewButton: "Add property" }} />
 ```
 
 ### 3.4 主题

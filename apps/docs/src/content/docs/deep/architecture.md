@@ -129,6 +129,12 @@ JsonSchemaEditor
 
 ---
 
+## 5.1 i18n（外部控制，非完整框架）
+
+文案目录与解析在 `@jse/core`：`resolveMessages` / `registerLocale` / 可选 `createTranslator`；缺省 `en`，内置 `zh`。宿主可传 `locale` + 部分 `messages`，或先 `registerLocale` 再只切 locale。Vue / React 经根 props 或 `provideTranslation` / `TranslationProvider` 注入。见 [ADR-0004](/deep/adr/0004-i18n-external-control.md/)、[Spec: i18n](/deep/specs/i18n.md/)。
+
+---
+
 ## 6. 保留的关键 Vue / Store 不变量
 
 1. **注入组件自动 `markRaw()`**：经 `:renderers`、`:theme-preset` 提供的组件在 `provideEditorRenderers()` 内自动 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。

@@ -3,7 +3,7 @@
 title: "ADR-0005: Bundless ESM-only package output"
 description: "来自 docs/adr/0005-bundless-esm-packages.md"
 sidebar:
-  order: 4
+  order: 5
 ---
 
 > 源文件仍在仓库 `docs/adr/0005-bundless-esm-packages.md`；本页由 sync 生成。
