@@ -14,7 +14,7 @@ import { mergeThemeClass, provideThemeClasses } from "../../composables/useTheme
 import { useTranslation } from "../../composables/useTranslation.ts";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import JseButton from "../primitives/JseButton.vue";
-import JsonSchemaSourcePanel from "./JsonSchemaSourcePanel.vue";
+import JsonSchemaPreview from "./JsonSchemaPreview.vue";
 import SchemaVisualEditor from "./SchemaVisualEditor.vue";
 
 const props = withDefaults(
@@ -195,7 +195,7 @@ const handleJsonPanelChange = (nextSchema: JSONSchema) => {
         data-jse-split-divider
         @pointerdown="startSplitDrag"
       />
-      <JsonSchemaSourcePanel
+      <JsonSchemaPreview
         v-if="showJsonEditor"
         :schema="store.schema.value"
         :read-only="readOnly"

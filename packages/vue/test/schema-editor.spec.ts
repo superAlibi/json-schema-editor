@@ -2,9 +2,29 @@ import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
-import { JsonSchemaEditor, SchemaVisualEditor } from "../src/index.ts";
+import {
+  JsonSchemaEditor,
+  JsonSchemaPreview,
+  SchemaVisualEditor,
+} from "../src/index.ts";
 
 describe("JsonSchemaEditor & SchemaVisualEditor", () => {
+  it("exports JsonSchemaPreview as a standalone package component", async () => {
+    const wrapper = mount(JsonSchemaPreview, {
+      props: {
+        schema: { type: "object", properties: { a: { type: "string" } } },
+        readOnly: true,
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    expect(wrapper.find(".jse-json-panel").exists()).toBe(true);
+    expect(wrapper.find(".cm-editor").exists()).toBe(true);
+    expect(wrapper.find(".cm-lineNumbers").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it("renders existing properties and emits update:schema when toggling required or deleting", async () => {
     const initial: ObjectJSONSchema = {
       type: "object",
@@ -81,9 +101,17 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
         schema: { type: "object", properties: {} },
         showJsonEditor: true,
       },
+      attachTo: document.body,
     });
+    await nextTick();
 
-    const textarea = wrapper.find("[data-jse-json-textarea]");
+    const host = wrapper.find("[data-jse-json-textarea]").element as HTMLElement;
+    const editorEl = host.querySelector(".cm-editor");
+    expect(editorEl).toBeTruthy();
+    const { EditorView } = await import("../src/components/editor/jsonSourceEditor.ts");
+    const view = EditorView.findFromDOM(editorEl as HTMLElement);
+    expect(view).toBeTruthy();
+
     const nextSchema: JSONSchema = {
       type: "object",
       properties: {
@@ -92,12 +120,19 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
       required: ["title"],
     };
 
-    await textarea.setValue(JSON.stringify(nextSchema, null, 2));
+    view!.dispatch({
+      changes: {
+        from: 0,
+        to: view!.state.doc.length,
+        insert: JSON.stringify(nextSchema, null, 2),
+      },
+    });
     await nextTick();
 
     expect(wrapper.find('[data-jse-property="title"]').exists()).toBe(true);
     const emitted = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
     expect(emitted.properties?.title).toEqual({ type: "string" });
+    wrapper.unmount();
   });
 
   it("allows SchemaVisualEditor to work standalone with :schema and @update:schema", async () => {

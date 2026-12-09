@@ -93,6 +93,23 @@ const schema = ref<JSONSchema>({
 
 仅需可视化树、不要右侧 JSON 面板时，可用 `SchemaVisualEditor`，或对 `JsonSchemaEditor` 设 `:show-json-editor="false"`。
 
+只需要黑底 JSON 预览（高亮 + 行号）时，可单独使用 `JsonSchemaPreview`：
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { JsonSchemaPreview, type JSONSchema } from "@jse/vue";
+import "@jse/vue/styles.css";
+
+const schema = ref<JSONSchema>({ type: "object", properties: {} });
+</script>
+
+<template>
+  <JsonSchemaPreview v-model:schema="schema" class="h-[28rem]" />
+  <!-- 只读预览：:read-only="true" -->
+</template>
+```
+
 ---
 
 ## 3. 基本编辑用法

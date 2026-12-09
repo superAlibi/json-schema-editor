@@ -67,7 +67,7 @@
 | 门控 | `enableEnumType`（默认 true）隐藏产品枚举，不影响组合子 |
 | 扩展点 | `keyInput` / `titleInput` / `oneOfInput` / `typeSelector`（插槽 + rank；宿主自管参数） |
 | 主题验证包 | `@jse/vue-shadcn`（`shadcnEditorTheme` 替换 key/title 输入） |
-| 源码编辑 | 简易 textarea/JSON 面板，**无 Monaco** |
+| 源码编辑 | CodeMirror 6 JSON 面板（黑底 / 高亮 / 行号），**无 Monaco** |
 | `$defs` / `$ref` | 类型层有字段，**无 Definitions 编辑 UI / RefEditor** |
 
 ---
@@ -83,7 +83,7 @@
 | E | **integer** | TypeDropdown 有 integer | 有 | 已对齐 |
 | F | **类型切换** | 切到 combinator 时清掉其它 combinator/`type`，写入默认分支数组 | **已对齐** `convertFieldType` / `DEFAULT_COMBINATOR_SCHEMAS` | **P0 已关闭** |
 | G | **根节点为 combinator** | 支持 | 假定根多为 object + properties | 缺口 |
-| H | **JSON 源编辑** | Monaco | 轻量面板 | 体验差距 |
+| H | **JSON 源编辑** | Monaco | CodeMirror 6（黑底/高亮/行号） | 体验已补齐；编辑器选型不同 |
 | I | **主题 / 扩展** | CSS vars + component/slot registry | `--jse-*` + renderer registry (tester+rank) / 路径 UiSchema | **我方扩展模型更强**；jsonjoy 在布局 slot 上更细 |
 | J | **推理** | 混合类型 → oneOf；同质 → enum | 同质可选值 → labeled oneOf | 偏好一致于我方；对标不同 |
 | K | **框架** | React | Vue 优先 monorepo | 不移植组件源码，移植**模型与交互** |

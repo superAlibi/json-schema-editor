@@ -60,7 +60,10 @@ export {
 
 export { default as AddFieldButton } from "./components/editor/AddFieldButton.vue";
 export { default as JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.vue";
-export { default as JsonSchemaSourcePanel } from "./components/editor/JsonSchemaSourcePanel.vue";
+/** Standalone black JSON preview (CodeMirror: highlight + line numbers). */
+export { default as JsonSchemaPreview } from "./components/editor/JsonSchemaPreview.vue";
+/** @deprecated Use `JsonSchemaPreview`. */
+export { default as JsonSchemaSourcePanel } from "./components/editor/JsonSchemaPreview.vue";
 export { default as SchemaFieldList } from "./components/editor/SchemaFieldList.vue";
 export { default as SchemaPropertyEditor } from "./components/editor/SchemaPropertyEditor.vue";
 export { default as SchemaTypeSelector } from "./components/editor/SchemaTypeSelector.vue";

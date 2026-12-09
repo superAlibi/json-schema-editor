@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import type { JSONSchema } from "@jse/core";
 import { Download } from "lucide-vue-next";
-import { ref, watch } from "vue";
-import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTranslation } from "../../composables/useTranslation.ts";
 import JseButton from "../primitives/JseButton.vue";
+import {
+  createJsonSourceExtensions,
+  createJsonSourceState,
+  EditorView,
+} from "./jsonSourceEditor.ts";
+
+defineOptions({ name: "JsonSchemaPreview" });
 
 const props = withDefaults(
   defineProps<{
@@ -19,27 +25,19 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const theme = useThemeClasses();
 
+const hostRef = ref<HTMLElement | null>(null);
 const text = ref(JSON.stringify(props.schema, null, 2));
 const parseError = ref<string | null>(null);
 let isEditingLocally = false;
+let applyingExternal = false;
+let view: EditorView | null = null;
 
-watch(
-  () => props.schema,
-  (next) => {
-    if (isEditingLocally) return;
-    const serialized = JSON.stringify(next, null, 2);
-    if (serialized !== text.value) {
-      text.value = serialized;
-      parseError.value = null;
-    }
-  },
-  { deep: false },
-);
-
-const handleInput = (event: Event) => {
-  const val = (event.target as HTMLTextAreaElement).value;
+const applySourceText = (val: string) => {
+  if (applyingExternal) {
+    text.value = val;
+    return;
+  }
   text.value = val;
   if (props.readOnly) return;
 
@@ -60,6 +58,61 @@ const handleInput = (event: Event) => {
   }
 };
 
+const setEditorDoc = (serialized: string) => {
+  if (!view) return;
+  applyingExternal = true;
+  view.dispatch({
+    changes: {
+      from: 0,
+      to: view.state.doc.length,
+      insert: serialized,
+    },
+  });
+  applyingExternal = false;
+};
+
+const mountEditor = () => {
+  if (!hostRef.value) return;
+  view?.destroy();
+  hostRef.value.replaceChildren();
+  const extensions = createJsonSourceExtensions({
+    readOnly: props.readOnly,
+    onDocChange: applySourceText,
+  });
+  view = new EditorView({
+    state: createJsonSourceState(text.value, extensions),
+    parent: hostRef.value,
+  });
+};
+
+onMounted(mountEditor);
+
+onBeforeUnmount(() => {
+  view?.destroy();
+  view = null;
+});
+
+watch(
+  () => props.schema,
+  (next) => {
+    if (isEditingLocally) return;
+    const serialized = JSON.stringify(next, null, 2);
+    if (serialized === text.value) return;
+    text.value = serialized;
+    parseError.value = null;
+    setEditorDoc(serialized);
+  },
+  { deep: false },
+);
+
+watch(
+  () => props.readOnly,
+  () => {
+    // Recreate so editable/readOnly extensions pick up the new flag.
+    mountEditor();
+  },
+);
+
 const handleDownload = () => {
   const blob = new Blob([text.value], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -72,8 +125,9 @@ const handleDownload = () => {
 </script>
 
 <template>
-  <div :class="mergeThemeClass('jse-json-panel', theme.panel)">
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
+  <!-- Fixed black body + CodeMirror: highlight + line numbers. -->
+  <div class="jse-json-panel">
+    <div class="jse-toolbar">
       <span class="jse-title">{{ t.schemaEditorEditModeJson }}</span>
       <JseButton type="button" variant="ghost" size="sm" @click="handleDownload">
         <Download :size="14" aria-hidden="true" />
@@ -81,13 +135,10 @@ const handleDownload = () => {
       </JseButton>
     </div>
 
-    <textarea
-      class="jse-json-textarea"
-      :value="text"
-      :readonly="readOnly"
-      spellcheck="false"
+    <div
+      ref="hostRef"
+      class="jse-json-editor-host"
       data-jse-json-textarea
-      @input="handleInput"
     />
 
     <div v-if="parseError" class="jse-json-error" role="alert">

@@ -123,7 +123,7 @@ JsonSchemaEditor
 2. **原子批量 Choice 更新**：`DefaultOneOfInput` 与自定义 `oneOfInput` renderer 都以完整带标签选项数组调用 `onUpdate(newOptions)`，执行 **单次** `store.updateProperty(...)` 提交。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
 3. **双模式 + Integer + `$ref`**：`EditorFieldType` 含 `enum` / 组合子 / `ref` 等。UI `enum` 是产品 Choice（带标签的 `oneOf`）；组合子共用 `CombinatorEditor`。用 `enableEnumType` 门控 Choice；`:disabled-field-types` 可 opt-out 任意类型。
 4. **属性行 key + title**：内联重命名与 `schema.title` 编辑，经 `isSlot("keyInput")` / `isSlot("titleInput")` tester 路由到对应 renderer。
-5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖原语与内置 JSON 源码面板。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 通过更高 rank 的 theme `renderers` 覆盖 key/title。
+5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖原语；右侧 JSON 源码面板用 **CodeMirror 6**（黑底 + JSON 高亮 + 行号），不引入 Monaco。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 通过更高 rank 的 theme `renderers` 覆盖 key/title。
 
 jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放）见 [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md)。
 
