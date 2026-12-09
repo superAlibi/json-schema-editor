@@ -113,6 +113,15 @@ Recommended registration patterns (normative examples of how hosts SHOULD match)
 30. Vue MUST share property-body expand UI state via provide/inject (`providePropertyExpandState` / `usePropertyExpanded`) so hosts can read/toggle expand at a path.
 31. Vue SHOULD export `useSchemaAtPath` / `usePropertyNode` for reactive path-level schema lookups (in addition to `useSchemaStore().getAtPath`).
 
+### React host
+
+32. The React package (`@jse/react`) MUST expose `JsonSchemaEditor` with a `renderers` prop (and theme `renderers`) rather than widget-map / path `editorUiSchema` APIs.
+33. React MUST use Context (not Vue provide/inject) for schema store, renderer registry, theme classes, translation, and property expand state.
+34. React MUST bind `createSchemaStore` via `useSyncExternalStore` (or an equivalent external-store subscription).
+35. Requirements 26–29 and the unsupported-type / `typePanel` gating rules apply equally to the React host (`resolveTypePanelEntry` / `canExpandPropertyBody`).
+36. React MUST share expand UI state via Context (`PropertyExpandProvider` / `usePropertyExpanded`) and SHOULD export `useSchemaAtPath` / `usePropertyNode`.
+37. Astro MUST NOT be offered as a first-class binding target in this repository (see [ADR-0003](../adr/0003-framework-bindings-scope.md)).
+
 ## Scenarios
 
 ### Custom key catalog wins over default

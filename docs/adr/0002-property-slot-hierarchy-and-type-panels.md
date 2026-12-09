@@ -211,5 +211,6 @@ defineRendererEntry({
 ## Related
 
 - [ADR-0001: JSON Forms–style renderer registry](./0001-jsonforms-style-renderer-registry.md)
+- [ADR-0003: Framework bindings scope](./0003-framework-bindings-scope.md)（React 进行中；不做 Astro）
 - [Spec: Renderer Registry](../specs/renderer-registry.md)
 - [usage.md §4](../usage.md)
