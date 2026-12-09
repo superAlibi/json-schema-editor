@@ -57,7 +57,7 @@ const DemoPage = computed(() => {
 
 <template>
   <div
-    class="demo-island-shell min-h-[24rem] bg-slate-50 text-slate-900"
+    class="demo-island-shell not-content min-h-[24rem] bg-slate-50 text-slate-900"
     :class="{ 'dark bg-slate-950 text-slate-100': themeKey === 'dark' }"
   >
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">

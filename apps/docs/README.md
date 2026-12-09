@@ -4,7 +4,7 @@ Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独�
 
 - 三栏文档布局：左侧栏 · 正文 · 右侧本页 TOC（Starlight 默认）
 - 侧栏由浅入深：**开始 → 自定义组件（Vue / React 示例）→ 深入（架构 / ADR / Specs）→ 关于**
-- Demo 页（`/demos/*`、`/demos-react/*`）用 **splash 全宽**（无侧栏 / TOC）
+- **单一文档站**：Vue/React demo 都嵌在本站；不另开独立 demo 站。Demo 页用 **splash 全宽** + `not-content` / CSS 隔离，避免 Starlight 主题打乱编辑器行布局
 - 仓库 [`docs/`](../../docs/) 仍是 Markdown 源真相；`pnpm sync-docs` 生成对应页面
 - Vue / React playground 以 islands 嵌入（`client:only="vue"` / `client:only="react"`）
 - **不做站级内容国际化**（Starlight UI 固定简体中文 chrome）

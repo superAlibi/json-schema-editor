@@ -43,7 +43,8 @@ sidebar:
 
 import PlaygroundDemoIsland from "../../../components/islands/PlaygroundDemoIsland.vue";
 
-<div class="jse-demo-page">
+{/* not-content: opt out of Starlight markdown margins / svg display:block */}
+<div class="jse-demo-page not-content">
   <p class="jse-demo-toolbar">
     <a href="/demos/">← Vue 示例</a>
     <span class="jse-demo-toolbar__meta">

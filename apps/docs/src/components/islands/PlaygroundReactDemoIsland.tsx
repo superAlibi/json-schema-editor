@@ -42,7 +42,7 @@ export default function PlaygroundReactDemoIsland({
   }, [demo]);
 
   return (
-    <div className="demo-island-shell react-demo-island bg-slate-50 text-slate-900">
+    <div className="demo-island-shell react-demo-island not-content bg-slate-50 text-slate-900">
       <p className="mb-3 border-b border-slate-200 pb-2 text-xs text-slate-500">
         React island · playground-react · <code>/{demo}</code> ·{" "}
         <code>client:only=&quot;react&quot;</code>
