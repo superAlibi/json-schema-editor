@@ -1,8 +1,10 @@
 import {
   buildValidationTree,
   type EditorFieldType,
+  getRootType,
   isObjectSchema,
   type JSONSchema,
+  type ObjectJSONSchema,
   type StringFormatsConfig,
 } from "@jse/core";
 import {
@@ -15,6 +17,7 @@ import { type ComponentType, type CSSProperties, type FC, useMemo } from "react"
 import {
   EditorRenderersProvider,
   type ReactRenderer,
+  useEditorRenderers,
 } from "../../hooks/useEditorRenderers.ts";
 import { PropertyExpandProvider } from "../../hooks/usePropertyExpand.ts";
 import {
@@ -23,6 +26,7 @@ import {
   useControlledSchemaStore,
   useOptionalSchemaStore,
   useSchemaSnapshot,
+  useSchemaStore,
 } from "../../hooks/useSchemaStore.ts";
 import {
   mergeThemeClass,
@@ -33,9 +37,12 @@ import { useTranslation } from "../../hooks/useTranslation.ts";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import { AddFieldButton } from "./AddFieldButton.tsx";
 import { SchemaFieldList } from "./SchemaFieldList.tsx";
+import { TypeEditor } from "./TypeEditor.tsx";
 
 export type SchemaVisualEditorProps = {
   schema?: JSONSchema;
+  /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
+  rootType?: EditorFieldType;
   readOnly?: boolean;
   renderers?: EditorRendererEntry<ComponentType<any>>[];
   theme?: EditorThemeClasses;
@@ -46,6 +53,7 @@ export type SchemaVisualEditorProps = {
   /** See `JsonSchemaEditor` — string appends; array replaces built-ins. */
   stringFormats?: StringFormatsConfig;
   onSchemaChange?: (schema: JSONSchema) => void;
+  onRootTypeChange?: (rootType: EditorFieldType) => void;
 };
 
 const SchemaVisualEditorInner: FC<{
@@ -54,7 +62,12 @@ const SchemaVisualEditorInner: FC<{
   theme: EditorThemeClasses;
 }> = ({ readOnly, tokenStyle, theme }) => {
   const t = useTranslation();
+  const store = useSchemaStore();
   const snapshot = useSchemaSnapshot();
+  const registry = useEditorRenderers();
+
+  const rootFieldType = getRootType(snapshot, registry.enableEnumType);
+  const isObjectRoot = rootFieldType === "object";
 
   const hasFields =
     isObjectSchema(snapshot) &&
@@ -63,36 +76,51 @@ const SchemaVisualEditorInner: FC<{
 
   const validationTree = useMemo(() => buildValidationTree(snapshot, t), [snapshot, t]);
 
+  const handleRootSchemaChange = (next: ObjectJSONSchema) => {
+    store.replaceSchema(next);
+  };
+
   return (
     <div className={mergeThemeClass("jse-visual-panel", theme.panel)} style={tokenStyle}>
       <div className={mergeThemeClass("jse-toolbar", theme.header)}>
         <div className="jse-row-gap">
           <span className="jse-title">{t.schemaEditorEditModeVisual}</span>
-          {!readOnly && !hasFields ? (
+          {!readOnly && isObjectRoot && !hasFields ? (
             <span className="jse-muted">{t.visualEditorNoFieldsHint2}</span>
           ) : null}
         </div>
-        {!readOnly ? <AddFieldButton path={[]} /> : null}
+        {!readOnly && isObjectRoot ? <AddFieldButton path={[]} /> : null}
       </div>
 
       <div className="jse-visual-body">
-        {!hasFields ? (
-          <div className="jse-empty">
-            <p className="jse-empty-title">{t.visualEditorNoFieldsHint1}</p>
-            <p className="jse-empty-hint">{t.visualEditorNoFieldsHint2}</p>
-            {!readOnly ? <AddFieldButton path={[]} variant="primary" /> : null}
-          </div>
+        {isObjectRoot ? (
+          !hasFields ? (
+            <div className="jse-empty">
+              <p className="jse-empty-title">{t.visualEditorNoFieldsHint1}</p>
+              <p className="jse-empty-hint">{t.visualEditorNoFieldsHint2}</p>
+              {!readOnly ? <AddFieldButton path={[]} variant="primary" /> : null}
+            </div>
+          ) : (
+            <SchemaFieldList readOnly={readOnly} validationNode={validationTree} />
+          )
         ) : (
-          <SchemaFieldList readOnly={readOnly} validationNode={validationTree} />
+          <div data-jse-root-type-editor="">
+            <TypeEditor
+              readOnly={readOnly}
+              schema={snapshot}
+              path={[]}
+              validationNode={validationTree}
+              depth={0}
+              onChange={handleRootSchemaChange}
+            />
+          </div>
         )}
       </div>
     </div>
   );
 };
 
-const SchemaVisualEditorTree: FC<
-  SchemaVisualEditorProps & { store?: ReactSchemaStore }
-> = ({
+const SchemaVisualEditorTree: FC<SchemaVisualEditorProps & { store?: ReactSchemaStore }> = ({
   readOnly = false,
   renderers,
   theme,
@@ -164,10 +192,12 @@ const SchemaVisualEditorTree: FC<
 };
 
 const SchemaVisualEditorStandalone: FC<SchemaVisualEditorProps> = (props) => {
-  const store = useControlledSchemaStore(
-    props.schema ?? { type: "object", properties: {} },
-    props.onSchemaChange,
-  );
+  const store = useControlledSchemaStore(props.schema ?? { type: "object", properties: {} }, {
+    rootType: props.rootType,
+    enableEnumType: props.enableEnumType,
+    onSchemaChange: props.onSchemaChange,
+    onRootTypeChange: props.onRootTypeChange,
+  });
   return <SchemaVisualEditorTree {...props} store={store} />;
 };
 

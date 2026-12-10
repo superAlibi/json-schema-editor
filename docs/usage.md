@@ -161,6 +161,7 @@ const renderers = [
 | Prop | 默认 | 作用 |
 | --- | --- | --- |
 | `schema` | `{ type: "object", properties: {} }` | 受控数据 schema |
+| `rootType` | — | 受控根 schema 的 `EditorFieldType`（与 `schema` 协调；见 ADR-0006 / `docs/specs/root-type.md`）。宿主可用自有 UI 绑定；编辑器 toolbar **不**内置根 type 选择器 |
 | `readOnly` | `false` | 只读 |
 | `showJsonEditor` | `true` | 右侧 JSON 源码面板 |
 | `showFullscreen` | `true` | 全屏切换 |
@@ -171,7 +172,9 @@ const renderers = [
 | `hidePropertyMeta` | — | 隐藏属性行内置 title/description 元信息控件 |
 | `stringFormats` | — | 自定义 string `format` 选项：传 **字符串** 追加一种；传 **数组** 覆盖全部内置。内置列表见 `@jse/core` 的 `BUILTIN_STRING_FORMATS` |
 
-事件：`update:schema`。
+事件：`update:schema`、`update:rootType`（根类型随 schema 提交而变化时）。
+
+纯函数 / store API 在 `@jse/core`：`getRootType`、`applyRootType`、`resolveRootTypeControl`、`SchemaStore.setRootType`（Vue/React 仅接线）。
 
 ```vue
 <script setup lang="ts">

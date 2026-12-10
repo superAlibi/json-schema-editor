@@ -1,6 +1,9 @@
 import {
   createSchemaStore,
+  type EditorFieldType,
+  getRootType,
   type JSONSchema,
+  resolveRootTypeControl,
   type SchemaStore,
   type SchemaStoreListener,
 } from "@jse/core";
@@ -73,39 +76,74 @@ export function useSchemaSnapshot(store?: ReactSchemaStore): JSONSchema {
   return useSyncExternalStore(resolved.subscribe, resolved.getSnapshot, resolved.getSnapshot);
 }
 
+export type ControlledSchemaStoreOptions = {
+  rootType?: EditorFieldType;
+  enableEnumType?: boolean;
+  onSchemaChange?: (next: JSONSchema) => void;
+  onRootTypeChange?: (rootType: EditorFieldType) => void;
+};
+
 /**
- * Own a schema store for controlled `schema` / `onSchemaChange` components.
- * Keeps the store in sync with external `schema` props and mirrors store updates out.
+ * Own a schema store for controlled `schema` / `rootType` components.
+ * Keeps the store in sync with external props and mirrors store updates out.
  */
 export function useControlledSchemaStore(
   schema: JSONSchema,
-  onSchemaChange?: (next: JSONSchema) => void,
+  onSchemaChangeOrOptions?: ((next: JSONSchema) => void) | ControlledSchemaStoreOptions,
 ): ReactSchemaStore {
-  const onChangeRef = useRef(onSchemaChange);
-  onChangeRef.current = onSchemaChange;
+  const options: ControlledSchemaStoreOptions =
+    typeof onSchemaChangeOrOptions === "function"
+      ? { onSchemaChange: onSchemaChangeOrOptions }
+      : (onSchemaChangeOrOptions ?? {});
+
+  const onChangeRef = useRef(options.onSchemaChange);
+  onChangeRef.current = options.onSchemaChange;
+  const onRootTypeChangeRef = useRef(options.onRootTypeChange);
+  onRootTypeChangeRef.current = options.onRootTypeChange;
+  const enableEnumType = options.enableEnumType ?? true;
+  const enableEnumTypeRef = useRef(enableEnumType);
+  enableEnumTypeRef.current = enableEnumType;
+  const rootType = options.rootType;
 
   const updatingFromStore = useRef(false);
 
+  // First-render resolution only; later prop sync happens in the effect below.
+  const initialResolvedRef = useRef(resolveRootTypeControl(schema, rootType, { enableEnumType }));
+
   const store = useMemo(
     () =>
-      createReactSchemaStore(schema, (next) => {
+      createReactSchemaStore(initialResolvedRef.current.schema, (next) => {
         updatingFromStore.current = true;
         onChangeRef.current?.(next);
+        onRootTypeChangeRef.current?.(getRootType(next, enableEnumTypeRef.current));
         queueMicrotask(() => {
           updatingFromStore.current = false;
         });
       }),
-    // Intentionally create once; external schema syncs via effect below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
+  // Mirror an already-converted initial store when the host schema prop still disagrees.
+  const bootstrapped = useRef(false);
+  useEffect(() => {
+    if (bootstrapped.current) return;
+    bootstrapped.current = true;
+    if (!initialResolvedRef.current.didConvert) return;
+    updatingFromStore.current = true;
+    onChangeRef.current?.(store.getSnapshot());
+    onRootTypeChangeRef.current?.(getRootType(store.getSnapshot(), enableEnumTypeRef.current));
+    queueMicrotask(() => {
+      updatingFromStore.current = false;
+    });
+  }, [store]);
+
   useEffect(() => {
     if (updatingFromStore.current) return;
-    if (JSON.stringify(schema) !== JSON.stringify(store.getSnapshot())) {
-      store.replaceSchema(schema);
+    const resolved = resolveRootTypeControl(schema, rootType, { enableEnumType });
+    if (JSON.stringify(resolved.schema) !== JSON.stringify(store.getSnapshot())) {
+      store.replaceSchema(resolved.schema);
     }
-  }, [schema, store]);
+  }, [schema, rootType, enableEnumType, store]);
 
   useEffect(() => () => store.dispose(), [store]);
 

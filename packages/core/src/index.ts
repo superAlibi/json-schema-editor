@@ -50,6 +50,13 @@ export {
   validateFieldName,
 } from "./schema/operations.ts";
 export {
+  applyRootType,
+  getRootType,
+  type ResolveRootTypeControlOptions,
+  type ResolveRootTypeControlResult,
+  resolveRootTypeControl,
+} from "./schema/rootType.ts";
+export {
   BUILTIN_STRING_FORMATS,
   type BuiltinStringFormat,
   resolveStringFormats,

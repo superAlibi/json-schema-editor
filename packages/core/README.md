@@ -13,12 +13,16 @@ Framework-agnostic JSON Schema domain for the JSE monorepo: types, immutable ope
 
 Helpers live mainly in `schema/oneOf.ts`: `deriveEditorFieldType`, `isLabeledChoiceOneOf`, `convertFieldType`, `DEFAULT_COMBINATOR_SCHEMAS`, etc. Gate Choice with `enableEnumType` (consumed by Vue).
 
+Root schema type control (ADR-0006): `getRootType`, `applyRootType`, `resolveRootTypeControl`, and `SchemaStore.setRootType`. Framework bindings expose a `rootType` prop; they do not own the convert logic.
+
 ## Install / use
 
 ```ts
 import {
   createSchemaStore,
   deriveEditorFieldType,
+  getRootType,
+  applyRootType,
   createFieldSchema,
   en,
   zh,

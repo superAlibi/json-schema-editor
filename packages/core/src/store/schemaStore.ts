@@ -8,7 +8,8 @@ import {
   setDeep,
   setRequiredDeep,
 } from "../schema/operations.ts";
-import type { JSONSchema, NewField } from "../schema/types.ts";
+import { applyRootType, getRootType } from "../schema/rootType.ts";
+import type { EditorFieldType, JSONSchema, NewField } from "../schema/types.ts";
 
 export type SchemaStoreListener = (schema: JSONSchema) => void;
 
@@ -49,6 +50,12 @@ export interface SchemaStore {
 
   /** Replace the entire schema (for reset, inference, or direct JSON source edits). */
   replaceSchema(newSchema: JSONSchema): void;
+
+  /**
+   * Convert the root schema to `nextType` when the derived root type would change.
+   * Uses the same convert rules as property type rows (`applyRootType`).
+   */
+  setRootType(nextType: EditorFieldType, options?: { enableEnumType?: boolean }): void;
 }
 
 /**
@@ -162,6 +169,12 @@ export function createSchemaStore(
 
     replaceSchema(newSchema: JSONSchema): void {
       commit(cloneSchema(newSchema));
+    },
+
+    setRootType(nextType: EditorFieldType, options?: { enableEnumType?: boolean }): void {
+      const enableEnumType = options?.enableEnumType ?? true;
+      if (getRootType(snapshot, enableEnumType) === nextType) return;
+      commit(cloneSchema(applyRootType(snapshot, nextType)));
     },
   };
 }

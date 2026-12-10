@@ -6,7 +6,7 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse/core";
-import { resolveMessages } from "@jse/core";
+import { resolveMessages, resolveRootTypeControl } from "@jse/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -14,9 +14,10 @@ import {
   mergeThemePresets,
 } from "@jse/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-vue-next";
-import { type Component, computed, onBeforeUnmount, ref, watch } from "vue";
+import { type Component, computed, ref } from "vue";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
+import { useRootTypeControl } from "../../composables/useRootTypeControl.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { provideTranslation, useTranslation } from "../../composables/useTranslation.ts";
@@ -28,6 +29,12 @@ import SchemaVisualEditor from "./SchemaVisualEditor.vue";
 const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
+    /**
+     * Controlled root schema editor type (`EditorFieldType`).
+     * When set, the store root is converted to match (see ADR-0006).
+     * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
+     */
+    rootType?: EditorFieldType;
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
@@ -51,6 +58,7 @@ const props = withDefaults(
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
+    rootType: undefined,
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
@@ -65,6 +73,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
+  "update:rootType": [rootType: EditorFieldType];
 }>();
 
 const ancestorTranslation = useTranslation();
@@ -135,42 +144,26 @@ provideEditorRenderers({
 const theme = provideThemeClasses(() => mergedPreset.value.classes);
 const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
 
-const store = createVueSchemaStore(props.schema);
+const initialResolved = resolveRootTypeControl(props.schema, props.rootType, {
+  enableEnumType: props.enableEnumType,
+});
+const store = createVueSchemaStore(initialResolved.schema);
 provideSchemaStore(store);
 providePropertyExpandState();
 
-let isUpdatingFromStore = false;
-let resetFlagTimer: ReturnType<typeof setTimeout> | null = null;
-
-watch(
-  () => props.schema,
-  (next) => {
-    if (isUpdatingFromStore) return;
-    if (JSON.stringify(next) !== JSON.stringify(store.schema.value)) {
-      store.replaceSchema(next);
-    }
-  },
-  { deep: true },
-);
-
-watch(
-  () => store.schema.value,
-  (next) => {
-    isUpdatingFromStore = true;
-    emit("update:schema", next);
-    if (resetFlagTimer) clearTimeout(resetFlagTimer);
-    resetFlagTimer = setTimeout(() => {
-      isUpdatingFromStore = false;
-    }, 0);
-  },
-);
-
-onBeforeUnmount(() => {
-  if (resetFlagTimer) clearTimeout(resetFlagTimer);
+useRootTypeControl({
+  store,
+  schema: () => props.schema,
+  rootType: () => props.rootType,
+  enableEnumType: () => props.enableEnumType,
+  emit,
 });
 
 const handleJsonPanelChange = (nextSchema: JSONSchema) => {
-  store.replaceSchema(nextSchema);
+  const resolved = resolveRootTypeControl(nextSchema, props.rootType, {
+    enableEnumType: props.enableEnumType,
+  });
+  store.replaceSchema(resolved.schema);
 };
 </script>
 
