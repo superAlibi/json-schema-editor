@@ -63,7 +63,7 @@ jse-monorepo/
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
 - **无路径 EditorUiSchema**：`JsonSchemaEditor` **不**暴露 `editorUiSchema` / `ui:*`；匹配靠 slot tester + rank（可选 `pathEndsWith` 等）。
-- **Store**：`createSchemaStore(initialSchema)` 管理数据 schema（由 `JsonSchemaEditor` / `SchemaVisualEditor` 编辑）。
+- **Store**：`createSchemaStore(initialSchema)` 管理数据 schema（由 `JsonSchemaEditor` / `SchemaVisualEditor` 编辑）；根类型用 `setRootType` / `rootType` prop（ADR-0006，逻辑在 `@jse/core`）。
 
 ---
 

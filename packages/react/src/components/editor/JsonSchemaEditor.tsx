@@ -5,7 +5,7 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse/core";
-import { resolveMessages } from "@jse/core";
+import { resolveMessages, resolveRootTypeControl } from "@jse/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -22,16 +22,12 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  EditorRenderersProvider,
-  type ReactRenderer,
-} from "../../hooks/useEditorRenderers.ts";
+import { EditorRenderersProvider, type ReactRenderer } from "../../hooks/useEditorRenderers.ts";
 import { PropertyExpandProvider } from "../../hooks/usePropertyExpand.ts";
 import {
   SchemaStoreProvider,
   useControlledSchemaStore,
   useSchemaSnapshot,
-  useSchemaStore,
 } from "../../hooks/useSchemaStore.ts";
 import {
   mergeThemeClass,
@@ -46,6 +42,12 @@ import { SchemaVisualEditor } from "./SchemaVisualEditor.tsx";
 
 export type JsonSchemaEditorProps = {
   schema?: JSONSchema;
+  /**
+   * Controlled root schema editor type (`EditorFieldType`).
+   * When set, the store root is converted to match (see ADR-0006).
+   * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
+   */
+  rootType?: EditorFieldType;
   readOnly?: boolean;
   showJsonEditor?: boolean;
   showFullscreen?: boolean;
@@ -67,6 +69,7 @@ export type JsonSchemaEditorProps = {
   /** Partial message overlay on the resolved locale catalog. */
   messages?: MessageOverrides;
   onSchemaChange?: (schema: JSONSchema) => void;
+  onRootTypeChange?: (rootType: EditorFieldType) => void;
 };
 
 const JsonSchemaEditorBody: FC<{
@@ -74,11 +77,11 @@ const JsonSchemaEditorBody: FC<{
   showJsonEditor: boolean;
   showFullscreen: boolean;
   tokenStyle: CSSProperties;
-}> = ({ readOnly, showJsonEditor, showFullscreen, tokenStyle }) => {
+  onJsonPanelChange: (nextSchema: JSONSchema) => void;
+}> = ({ readOnly, showJsonEditor, showFullscreen, tokenStyle, onJsonPanelChange }) => {
   const t = useTranslation();
   const theme = useThemeClasses();
-  const store = useSchemaStore();
-  const snapshot = useSchemaSnapshot(store);
+  const snapshot = useSchemaSnapshot();
 
   const [isFullscreen, setIsFullscreen] = useState(false);
   const splitRef = useRef<HTMLDivElement>(null);
@@ -120,16 +123,9 @@ const JsonSchemaEditorBody: FC<{
     window.addEventListener("pointercancel", onUp);
   };
 
-  const handleJsonPanelChange = (nextSchema: JSONSchema) => {
-    store.replaceSchema(nextSchema);
-  };
-
   return (
     <div
-      className={mergeThemeClass(
-        isFullscreen ? "jse-root jse-fullscreen" : "jse-root",
-        theme.root,
-      )}
+      className={mergeThemeClass(isFullscreen ? "jse-root jse-fullscreen" : "jse-root", theme.root)}
       style={tokenStyle}
       data-jse-root=""
     >
@@ -176,7 +172,7 @@ const JsonSchemaEditorBody: FC<{
           <JsonSchemaPreview
             schema={snapshot}
             readOnly={readOnly}
-            onSchemaChange={handleJsonPanelChange}
+            onSchemaChange={onJsonPanelChange}
           />
         ) : null}
       </div>
@@ -186,6 +182,7 @@ const JsonSchemaEditorBody: FC<{
 
 export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   schema = { type: "object", properties: {} },
+  rootType,
   readOnly = false,
   showJsonEditor = true,
   showFullscreen = true,
@@ -199,6 +196,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   locale,
   messages,
   onSchemaChange,
+  onRootTypeChange,
 }) => {
   const defaultRenderers = useMemo(() => createDefaultEditorRenderers(), []);
   const ancestorTranslation = useTranslation();
@@ -216,8 +214,18 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
     [themePreset, theme],
   );
 
-  const store = useControlledSchemaStore(schema, onSchemaChange);
+  const store = useControlledSchemaStore(schema, {
+    rootType,
+    enableEnumType,
+    onSchemaChange,
+    onRootTypeChange,
+  });
   const tokenStyle = (mergedPreset.tokens ?? {}) as CSSProperties;
+
+  const handleJsonPanelChange = (nextSchema: JSONSchema) => {
+    const resolved = resolveRootTypeControl(nextSchema, rootType, { enableEnumType });
+    store.replaceSchema(resolved.schema);
+  };
 
   return (
     <TranslationProvider translation={translation}>
@@ -238,6 +246,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
                 showJsonEditor={showJsonEditor}
                 showFullscreen={showFullscreen}
                 tokenStyle={tokenStyle}
+                onJsonPanelChange={handleJsonPanelChange}
               />
             </PropertyExpandProvider>
           </ThemeClassesProvider>

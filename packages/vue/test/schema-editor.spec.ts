@@ -156,6 +156,35 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     expect((emitted?.[0]?.[0] as ObjectJSONSchema).required).toEqual(["active"]);
   });
 
+  it("applies controlled rootType and emits update:rootType / non-object root panel", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: { type: "object", properties: { a: { type: "string" } } },
+        rootType: "array",
+        showJsonEditor: false,
+      },
+    });
+    await nextTick();
+
+    expect(wrapper.find("[data-jse-root-type-editor]").exists()).toBe(true);
+    expect(wrapper.find('[data-jse-property="a"]').exists()).toBe(false);
+
+    const schemaEmits = wrapper.emitted("update:schema");
+    const rootTypeEmits = wrapper.emitted("update:rootType");
+    expect(schemaEmits?.length).toBeGreaterThan(0);
+    expect(rootTypeEmits?.at(-1)?.[0]).toBe("array");
+    expect(schemaEmits?.at(-1)?.[0]).toEqual({
+      type: "array",
+      items: { type: "string" },
+    });
+
+    await wrapper.setProps({ rootType: "string" });
+    await nextTick();
+    expect(wrapper.emitted("update:rootType")?.at(-1)?.[0]).toBe("string");
+    expect(wrapper.emitted("update:schema")?.at(-1)?.[0]).toEqual({ type: "string" });
+    wrapper.unmount();
+  });
+
   it("shows the empty-fields toolbar hint only when the schema has no properties", async () => {
     const empty = mount(SchemaVisualEditor, {
       props: { schema: { type: "object", properties: {} } },

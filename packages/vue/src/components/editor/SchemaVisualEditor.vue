@@ -2,8 +2,11 @@
 import {
   buildValidationTree,
   type EditorFieldType,
+  getRootType,
   isObjectSchema,
   type JSONSchema,
+  type ObjectJSONSchema,
+  resolveRootTypeControl,
   type StringFormatsConfig,
 } from "@jse/core";
 import {
@@ -12,9 +15,10 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse/ui-schema";
-import { type Component, computed, onBeforeUnmount, watch } from "vue";
+import { type Component, computed } from "vue";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
+import { useRootTypeControl } from "../../composables/useRootTypeControl.ts";
 import {
   createVueSchemaStore,
   provideSchemaStore,
@@ -29,10 +33,13 @@ import { useTranslation } from "../../composables/useTranslation.ts";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import AddFieldButton from "./AddFieldButton.vue";
 import SchemaFieldList from "./SchemaFieldList.vue";
+import TypeEditor from "./TypeEditor.vue";
 
 const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
+    /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
+    rootType?: EditorFieldType;
     readOnly?: boolean;
     renderers?: EditorRendererEntry<Component>[];
     theme?: EditorThemeClasses;
@@ -45,6 +52,7 @@ const props = withDefaults(
   }>(),
   {
     schema: undefined,
+    rootType: undefined,
     readOnly: false,
     enableEnumType: undefined,
     disabledFieldTypes: undefined,
@@ -55,6 +63,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
+  "update:rootType": [rootType: EditorFieldType];
 }>();
 
 const t = useTranslation();
@@ -95,46 +104,33 @@ const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
 
 const injectedStore = useOptionalSchemaStore();
 const useStandalone = !injectedStore || props.schema !== undefined;
-const store = useStandalone
-  ? createVueSchemaStore(props.schema ?? { type: "object", properties: {} })
-  : injectedStore;
+const initialSchema = (() => {
+  const base = props.schema ?? { type: "object", properties: {} };
+  return resolveRootTypeControl(base, props.rootType, {
+    enableEnumType: props.enableEnumType ?? true,
+  }).schema;
+})();
+const store = useStandalone ? createVueSchemaStore(initialSchema) : injectedStore;
 
 // One expand-state map per visual editor tree (shared by property rows + host hooks).
 providePropertyExpandState();
 
 if (useStandalone) {
   provideSchemaStore(store);
-
-  let isUpdatingFromStore = false;
-  let emitTimer: ReturnType<typeof setTimeout> | null = null;
-
-  watch(
-    () => props.schema,
-    (next) => {
-      if (isUpdatingFromStore || next === undefined) return;
-      if (JSON.stringify(next) !== JSON.stringify(store.schema.value)) {
-        store.replaceSchema(next);
-      }
-    },
-    { deep: true },
-  );
-
-  watch(
-    () => store.schema.value,
-    (next) => {
-      isUpdatingFromStore = true;
-      emit("update:schema", next);
-      if (emitTimer) clearTimeout(emitTimer);
-      emitTimer = setTimeout(() => {
-        isUpdatingFromStore = false;
-      }, 0);
-    },
-  );
-
-  onBeforeUnmount(() => {
-    if (emitTimer) clearTimeout(emitTimer);
+  useRootTypeControl({
+    store,
+    schema: () => props.schema,
+    rootType: () => props.rootType,
+    enableEnumType: () => props.enableEnumType,
+    emit,
   });
 }
+
+const enableEnumType = computed(() => props.enableEnumType ?? true);
+
+const rootFieldType = computed(() => getRootType(store.schema.value, enableEnumType.value));
+
+const isObjectRoot = computed(() => rootFieldType.value === "object");
 
 const hasFields = computed(() => {
   const s = store.schema.value;
@@ -142,6 +138,10 @@ const hasFields = computed(() => {
 });
 
 const validationTree = computed(() => buildValidationTree(store.schema.value, t.value));
+
+const handleRootSchemaChange = (next: ObjectJSONSchema) => {
+  store.replaceSchema(next);
+};
 </script>
 
 <template>
@@ -149,18 +149,32 @@ const validationTree = computed(() => buildValidationTree(store.schema.value, t.
     <div :class="mergeThemeClass('jse-toolbar', theme.header)">
       <div class="jse-row-gap">
         <span class="jse-title">{{ t.schemaEditorEditModeVisual }}</span>
-        <span v-if="!readOnly && !hasFields" class="jse-muted">{{ t.visualEditorNoFieldsHint2 }}</span>
+        <span v-if="!readOnly && isObjectRoot && !hasFields" class="jse-muted">{{
+          t.visualEditorNoFieldsHint2
+        }}</span>
       </div>
-      <AddFieldButton v-if="!readOnly" :path="[]" />
+      <AddFieldButton v-if="!readOnly && isObjectRoot" :path="[]" />
     </div>
 
     <div class="jse-visual-body">
-      <div v-if="!hasFields" class="jse-empty">
-        <p class="jse-empty-title">{{ t.visualEditorNoFieldsHint1 }}</p>
-        <p class="jse-empty-hint">{{ t.visualEditorNoFieldsHint2 }}</p>
-        <AddFieldButton v-if="!readOnly" :path="[]" variant="primary" />
+      <template v-if="isObjectRoot">
+        <div v-if="!hasFields" class="jse-empty">
+          <p class="jse-empty-title">{{ t.visualEditorNoFieldsHint1 }}</p>
+          <p class="jse-empty-hint">{{ t.visualEditorNoFieldsHint2 }}</p>
+          <AddFieldButton v-if="!readOnly" :path="[]" variant="primary" />
+        </div>
+        <SchemaFieldList v-else :read-only="readOnly" :validation-node="validationTree" />
+      </template>
+      <div v-else data-jse-root-type-editor>
+        <TypeEditor
+          :read-only="readOnly"
+          :schema="store.schema.value"
+          :path="[]"
+          :validation-node="validationTree"
+          :depth="0"
+          @change="handleRootSchemaChange"
+        />
       </div>
-      <SchemaFieldList v-else :read-only="readOnly" :validation-node="validationTree" />
     </div>
   </div>
 </template>

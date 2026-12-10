@@ -1,4 +1,4 @@
-import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import type { EditorFieldType, JSONSchema, ObjectJSONSchema } from "@jse/core";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -206,6 +206,53 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
 
     await waitFor(() => {
       expect(latest?.required).toEqual(["active"]);
+    });
+    unmount();
+  });
+
+  it("applies controlled rootType and notifies onRootTypeChange / non-object root panel", async () => {
+    let latestSchema: JSONSchema | undefined;
+    let latestRootType: EditorFieldType | undefined;
+    let setRootTypeExternal: ((next: EditorFieldType) => void) | undefined;
+
+    const Harness = () => {
+      const [schema, setSchema] = useState<JSONSchema>({
+        type: "object",
+        properties: { a: { type: "string" } },
+      });
+      const [rootType, setRootType] = useState<EditorFieldType>("array");
+      setRootTypeExternal = setRootType;
+      return (
+        <JsonSchemaEditor
+          schema={schema}
+          rootType={rootType}
+          showJsonEditor={false}
+          onSchemaChange={(next) => {
+            latestSchema = next;
+            setSchema(next);
+          }}
+          onRootTypeChange={(next) => {
+            latestRootType = next;
+            setRootType(next);
+          }}
+        />
+      );
+    };
+
+    const { container, unmount } = render(<Harness />);
+
+    await waitFor(() => {
+      expect(container.querySelector("[data-jse-root-type-editor]")).toBeTruthy();
+      expect(container.querySelector('[data-jse-property="a"]')).toBeFalsy();
+      expect(latestRootType).toBe("array");
+      expect(latestSchema).toEqual({ type: "array", items: { type: "string" } });
+    });
+
+    setRootTypeExternal?.("string");
+
+    await waitFor(() => {
+      expect(latestRootType).toBe("string");
+      expect(latestSchema).toEqual({ type: "string" });
     });
     unmount();
   });
