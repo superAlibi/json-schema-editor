@@ -119,7 +119,7 @@ Interactive Vue / React examples live only in the docs site (`apps/docs` islands
 
 ```bash
 pnpm install
-pnpm docs       # apps/docs on http://0.0.0.0:4321
+pnpm docs       # apps/docs on http://0.0.0.0:4320
 ```
 
 ## Development Commands

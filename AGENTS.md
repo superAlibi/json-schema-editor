@@ -28,7 +28,7 @@ pnpm test
 pnpm typecheck
 pnpm --filter @jse/ui-schema build && pnpm --filter @jse/vue build
 pnpm --filter @jse/react build
-pnpm docs                            # 或 pnpm --filter @jse/docs dev → http://0.0.0.0:4321
+pnpm docs                            # 或 pnpm --filter @jse/docs dev → http://0.0.0.0:4320
 pnpm --filter @jse/docs run build:site   # 独立静态构建 → apps/docs/dist
 ```
 

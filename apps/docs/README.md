@@ -20,7 +20,7 @@ pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build
 pnpm --filter @jse/vue build && pnpm --filter @jse/react build
 pnpm --filter @jse/vue-shadcn build && pnpm --filter @jse/vue-nuxtui build
 pnpm docs
-# → http://0.0.0.0:4321
+# → http://0.0.0.0:4320
 ```
 
 ## 独立构建（静态导出）

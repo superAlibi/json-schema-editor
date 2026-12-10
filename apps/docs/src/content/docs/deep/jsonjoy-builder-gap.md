@@ -12,7 +12,7 @@ sidebar:
 我方仓库：本 monorepo `main`（`@jse/*`）  
 产品偏好：产品「枚举」= labeled `oneOf`；UI「oneOf/anyOf/allOf」= jsonjoy 组合子；默认 key/title 可自定义，shadcn 版在 `@jse/vue-shadcn`。
 
-> P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。`titleInput` + `@jse/vue-shadcn` 已落地。交互案例：`pnpm docs` → `0.0.0.0:4321`。
+> P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。`titleInput` + `@jse/vue-shadcn` 已落地。交互案例：`pnpm docs` → `0.0.0.0:4320`。
 
 ---
 
