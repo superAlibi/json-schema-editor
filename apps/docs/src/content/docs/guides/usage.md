@@ -51,7 +51,7 @@ import "@jse/vue/tailwind.css"; // 或 @jse/react/tailwind.css
 
 ```bash
 pnpm install
-pnpm docs                                 # Astro 文档站 + Vue/React 案例 → :4321
+pnpm docs                                 # Astro 文档站 + Vue/React 案例 → :4320
 pnpm typecheck && pnpm test && pnpm build
 ```
 

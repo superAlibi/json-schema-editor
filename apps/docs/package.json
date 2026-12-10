@@ -6,11 +6,11 @@
   "scripts": {
     "sync-docs": "node ./scripts/sync-repo-docs.mjs && node ./scripts/generate-demo-pages.mjs && node ./scripts/generate-react-demo-pages.mjs",
     "predev": "pnpm sync-docs",
-    "dev": "astro dev --host 0.0.0.0 --port 4321",
+    "dev": "astro dev --host 0.0.0.0 --port 4320",
     "prebuild": "pnpm sync-docs",
     "build": "astro build",
     "build:site": "node ./scripts/build-site.mjs",
-    "preview": "astro preview --host 0.0.0.0 --port 4321",
+    "preview": "astro preview --host 0.0.0.0 --port 4320",
     "deploy": "pnpm build:site && wrangler pages deploy dist --project-name=jse-docs",
     "pretypecheck": "pnpm sync-docs",
     "typecheck": "astro check"
