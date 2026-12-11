@@ -23,6 +23,11 @@ const props = withDefaults(
   { readOnly: false, depth: 0 },
 );
 
+/** Declared so nested native `change` events are not treated as schema updates. */
+defineEmits<{
+  change: [schema: JSONSchema];
+}>();
+
 const store = useSchemaStore();
 const t = useTranslation();
 
