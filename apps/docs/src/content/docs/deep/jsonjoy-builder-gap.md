@@ -196,13 +196,30 @@ P0 / P0.5 已完成。后续优先：
 
 1. `$defs` / `$ref` 编辑体验（P1）。  
 2. 根节点为 combinator 时的编辑壳。  
-3. 可选 Monaco 源编辑（P2）。  
+3. 可选 Monaco 源编辑（P2）。
+4. JSON Schema `default` 默认值的可视化编辑（未来计划，现阶段不做；见 §8）。  
 
 命名现状（已落地）：UI 产品枚举叫 `enum`（存储 labeled oneOf）；组合子 UI 类型仍叫 `oneOf`/`anyOf`/`allOf`。
 
 ---
 
-## 8. 参考路径
+## 8. 未来计划：JSON Schema `default` 默认值编辑
+
+**现阶段不做。** 本节只记录后续工作，不是当前实现要求，也不改变现有编辑器行为。
+
+可视化编辑目前不能编辑 JSON Schema 的 `default`。Vue 与 React 的属性行、新增字段表单和各 type 面板都没有默认值的展示、写入或清除。类型层允许 `default`；已有值在部分编辑中会随节点保留，并出现在 JSON 源码面板。用户现在只能在 JSON 源码里手写、改写或删除 `default`，源码写入也不按 type 或 `format` 校验默认值。
+
+后续可视化编辑需要按 type 编辑和校验默认值：按字段 type（`string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及可带 `default` 的 enum / Choice、组合子、`$ref` 等节点）提供对应输入，并校验写入值是否符合该 type。
+
+设计时要考虑 `format`，以及特殊 format 对默认值输入和校验的影响。至少覆盖 `date`、`date-time`、`time`、`email`、`uri`、`uuid`，并兼顾编辑器已提供的 `hostname`、`ipv4`、`ipv6`，以及宿主经 `stringFormats` 追加或替换的自定义 format。更改 `format` 后，已有 `default` 是否仍符合新 format，也需要纳入设计。
+
+类型切换、boolean 允许值变更、enum 选项变更目前会丢掉已有 `default`。类型切换包括字段类型、根类型，以及数组 `items` 改类型。后续设计需要保留已有 `default`，或对丢弃、改写、提示给出明确规则，避免静默丢失。
+
+实现前再定控件位置、清除交互和校验失败时的表现。在此之前不实现该能力。
+
+---
+
+## 9. 参考路径
 
 - 对标：`lovasoa/jsonjoy-builder`（`getEditorType`、`CombinatorEditor`、`DefinitionsEditor`）  
 - 我方：`packages/core/src/schema/oneOf.ts`、`packages/vue/.../OneOfEditor.vue`、`.../CombinatorEditor.vue`、`packages/vue-shadcn/`  
