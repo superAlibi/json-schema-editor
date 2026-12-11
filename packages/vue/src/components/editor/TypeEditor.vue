@@ -44,6 +44,16 @@ const combinatorProp = computed(() => {
   const type = resolvedType.value;
   return type === "oneOf" || type === "anyOf" || type === "allOf" ? type : undefined;
 });
+
+/**
+ * Panels that do not declare a `change` emit (notably ObjectEditor) let native
+ * DOM `change` events from nested inputs bubble to this listener. Forward only
+ * schema payloads so an ancestor object is not replaced by the event object.
+ */
+const forwardSchemaChange = (payload: unknown) => {
+  if (typeof Event !== "undefined" && payload instanceof Event) return;
+  emit("change", payload as ObjectJSONSchema);
+};
 </script>
 
 <template>
@@ -61,6 +71,6 @@ const combinatorProp = computed(() => {
     :ui-options="entry.defaultOptions"
     data-jse-type-panel
     :data-jse-renderer="entry.name"
-    @change="emit('change', $event)"
+    @change="forwardSchemaChange"
   />
 </template>
