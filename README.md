@@ -30,7 +30,7 @@ Detection (`deriveEditorFieldType`): const-only `oneOf` (or legacy read of `enum
 
 ## Usage guide
 
-End-to-end integration (install, editing, custom `renderer` / `typeSelector`, attribution): **[`docs/usage.md`](./docs/usage.md)** (中文). Architecture and ADR/Spec remain the source of truth for design decisions. Browse locally via the Astro site: `pnpm docs` ([`apps/docs`](./apps/docs)).
+End-to-end integration (install, editing, custom `renderer` / `typeSelector`, attribution): **[`docs/usage.md`](./docs/usage.md)** (中文). Architecture and ADR/Spec remain the source of truth for design decisions. To browse the Astro docs site locally, see [Interactive demos](#interactive-demos) below (`pnpm docs` → [`apps/docs`](./apps/docs)).
 
 ## Quick Start (Vue 3)
 
@@ -115,11 +115,11 @@ Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. C
 
 ## Interactive demos
 
-Interactive Vue / React examples live only in the docs site (`apps/docs` islands under `/demos` and `/demos-react`):
+Interactive Vue / React examples live only in the docs site (`apps/docs` islands under `/demos` and `/demos-react`). From this repo root:
 
 ```bash
 pnpm install
-pnpm docs       # apps/docs on http://0.0.0.0:4320
+pnpm docs       # Astro docs site + Vue/React demos → http://0.0.0.0:4320
 ```
 
 ## Development Commands
@@ -130,7 +130,7 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
-pnpm docs
+pnpm docs       # same as Interactive demos → http://0.0.0.0:4320
 ```
 
 More detail: [`docs/usage.md`](./docs/usage.md), [`docs/architecture.md`](./docs/architecture.md), [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md), [`CHANGELOG.md`](./CHANGELOG.md).
