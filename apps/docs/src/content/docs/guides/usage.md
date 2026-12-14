@@ -47,13 +47,7 @@ import "@jse/vue/tokens.css";   // 或 @jse/react/tokens.css
 import "@jse/vue/tailwind.css"; // 或 @jse/react/tailwind.css
 ```
 
-本仓库本地开发：
-
-```bash
-pnpm install
-pnpm docs                                 # Astro 文档站 + Vue/React 案例 → :4320
-pnpm typecheck && pnpm test && pnpm build
-```
+本仓库本地开发（`pnpm install` / `pnpm docs` 等）见仓库根目录 `README.md`（Interactive demos / Development Commands）。
 
 ---
 
