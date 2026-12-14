@@ -46,7 +46,7 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 4. **不**暴露路径级 `editorUiSchema` / `ui:renderer` / `ui:options` / 相关 `ui:*`。覆盖内置靠更高 rank（路径细分可用 `pathEndsWith` 等 tester）。历史上的 `ui:keyWidget` 等命名槽位指令已删除。
 5. 主题包通过 **`renderers: EditorRendererEntry[]`** 贡献条目，不再提供 `registry.widgets|fields|templates` map。
 6. **宿主自管参数**：自定义控件状态与选项由宿主维护；框架只 provide/inject 渲染上下文，并可将 entry `defaultOptions` 传入组件 `uiOptions`。
-7. Vue 侧删除 `:components` 简写、`#key-input` 等 scoped slot 覆盖、以及 `:editor-ui-schema`；统一 `:renderers`（及 theme preset 内的 renderers）。
+7. Vue 侧删除 `:components` / `:registry` 简写、`#key-input` 等 scoped slot 覆盖、以及 `:editor-ui-schema`；统一 `:renderers`（及 theme preset 内的 renderers）。扩展点仅为 `{ renderer, tester }[]`（`defineRendererEntry` + `rankWith` / `isSlot`），不做 RJSF 式 `widgets` / `fields` map 或 `ui:keyWidget` 等命名槽位绑定。
 8. Per-type 展开面板槽位名为 **`typePanel`**（取代预留名 `field`）；可用 `fieldTypeIs` 匹配任意 `EditorFieldType`（含 `enum`）。
 9. **不**暴露嵌套 `oneOfInput` 槽；内置 Choice 选项表由默认 enum `typePanel`（`OneOfEditor`）直接组合 `DefaultOneOfInput`。
 10. 无匹配 `typePanel`、或自定义 `typeSelector` 下当前 type 不在启用选项中时，**不渲染**展开面板占位。
@@ -63,7 +63,7 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 
 - **更容易**：主题与业务自定义都变成数组展开；按 slot / schema 类型 / 路径段 matcher 匹配；参数留在宿主。
 - **更难**：调用方需理解 tester/rank；调试时要看谁赢了 dispatch；只换 Choice 选项表也要写整块 enum `typePanel`（可组合 `DefaultOneOfInput`）。
-- **破坏性（已落地）**：`EditorRegistry` / `createComponentRegistry` / `ui:*Widget` / `:components`、路径 `editorUiSchema` / `ui:*`、`UiSchemaEditor` / propsSchema、以及 **`oneOfInput` 槽 / `OneOfInputField`** 均已移出。
+- **破坏性（已落地）**：`EditorRegistry` / `createComponentRegistry` / `ui:*Widget` / `:components` / `:registry`、路径 `editorUiSchema` / `ui:*`、`UiSchemaEditor` / propsSchema、以及 **`oneOfInput` 槽 / `OneOfInputField`** 均已移出。未发布前不保留旧 API 兼容层或面向集成方的迁移提示。
 - **typePanel（已落地）**：内置编辑器以 `slot: "typePanel"` + `fieldTypeIs(...)` 注册；宿主可用更高 rank 覆盖**任意** type。
 - **未知 / 不支持 type**：无匹配 `typePanel` 时不渲染占位空白；当宿主替换了 `typeSelector` 且当前 type 不在启用选项中时，展开面板不予展示。
 
