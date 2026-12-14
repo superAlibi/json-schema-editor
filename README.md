@@ -7,14 +7,13 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | Package | Description |
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
-| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic editor UI layer: renderer registry (`defineRendererEntry` + testers), slot context types, theme presets. |
-| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), dependency-free primitives, `--jse-*` tokens, Tailwind v4 preset, default renderers. |
-| [`@jse/vue-shadcn`](./packages/vue-shadcn) | shadcn-styled `keyInput` / `titleInput` theme pack (`renderers` rank 2). |
-| [`@jse/vue-nuxtui`](./packages/vue-nuxtui) | Nuxt UI-styled `keyInput` / `titleInput` theme pack without requiring Nuxt / `@nuxt/ui`. |
-| `packages/react` | Reserved for future React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema`. |
+| [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic **slot / registry contract**: `defineRendererEntry` + testers, slot context types (not a theme pack; see [ADR-0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md)). |
+| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), functional default renderers, optional `--jse-*` / Tailwind chrome hooks. |
+| [`@jse/react`](./packages/react) | React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema` (same slots / registry). |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
-| `packages/themes` | Reserved for additional UI-library theme packs (`EditorThemePreset`); shipped packs include `@jse/vue-shadcn` and `@jse/vue-nuxtui`. |
 | [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, hosts Vue/React demo islands. Not an Astro editor binding; no site-wide content i18n. |
+
+> **No official theme packs.** Appearance comes from host UI via custom `renderers`. Legacy `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes` are not product surface (ADR-0007); removal is a follow-up.
 
 ## Field-type dual mode (important)
 
@@ -104,14 +103,13 @@ const customRenderers = [
 />
 ```
 
-Defaults ship at rank 1; theme packs at rank 2; app overrides typically ≥ 5. Custom widgets own their parameters (`defaultOptions` / component state); the editor only provide/injects render context. There is no path-level `editorUiSchema`. Slot tree: optional parent `label` → children `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`; sibling `typePanel`. More: [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md).
+Functional defaults ship at rank 1; host UI overrides typically ≥ 2 (often ≥ 5). Custom widgets own their parameters (`defaultOptions` / component state); the editor only provide/injects render context. There is no path-level `editorUiSchema` and **no official theme packs**. Slot tree: optional parent `label` → children `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`; sibling `typePanel`. More: [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md). ADR: [0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md).
 
-## Theming (`--jse-*` + Tailwind CSS)
+## Appearance (host UI + optional chrome hooks)
 
-- **Plain CSS**: Import `@jse/vue/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`).
-- **Tailwind CSS v4**: Import `@jse/vue/tailwind.css` and pass `:theme` / `:theme-preset`.
-- **shadcn widgets**: Import `@jse/vue-shadcn/styles.css` and pass `:theme-preset="shadcnEditorTheme"`.
-- **Nuxt UI widgets**: Import `@jse/vue-nuxtui/styles.css` and pass `:theme-preset="nuxtUiEditorTheme"`.
+- **Controls**: Register higher-rank `renderers` that wrap your design-system components.
+- **Optional shell CSS**: Import `@jse/vue/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`); or import `@jse/vue/tailwind.css` and pass `:theme` class maps.
+- Do **not** rely on first-party shadcn / Nuxt UI theme packages (ADR-0007).
 
 ## Interactive demos
 

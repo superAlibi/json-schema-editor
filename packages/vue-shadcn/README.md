@@ -1,6 +1,8 @@
 # `@jse/vue-shadcn`
 
-shadcn/ui-styled **custom** `keyInput` / `titleInput` renderers for `@jse/vue` (tester rank 2).
+> **Deprecated as product surface** ([ADR-0007](../../docs/adr/0007-no-official-themes-keep-ui-schema.md)): no official theme packs. Prefer host UI + custom `renderers`. Package may be removed in a follow-up.
+
+shadcn/ui-styled **custom** `keyInput` / `titleInput` renderers for `@jse/vue` (tester rank 2). Historical example only.
 
 ## Install
 
