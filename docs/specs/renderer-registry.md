@@ -14,7 +14,7 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
 | Slots: `label` → children (incl. `expandSymbol`); sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
-| Appearance via external theme libraries and/or host `renderers` (ADR-0007 / ADR-0008) | Official theme packs / first-party skin catalog; built-in UI kit inside `@jse/vue` / `@jse/react` |
+| Appearance via renderer set packages (`@jse/vue-nuxt`, `@jse/react-shadcn`) and/or host `renderers` (ADR-0007 / ADR-0008) | Built-in UI kit inside `@jse/vue` / `@jse/react`; legacy key/title-only theme packs |
 
 ## Terms
 
@@ -32,7 +32,7 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 ### Registration
 
 1. The system MUST accept an ordered list of `EditorRendererEntry` values as the renderer set.
-2. If a host-supplied preset (optional convenience bundling tokens/classes/`renderers`) is accepted, its `renderers` MUST be merged left-to-right (later entries appended after earlier ones). The product MUST NOT ship or require official theme packs (see ADR-0007).
+2. If a host-supplied preset (optional convenience bundling tokens/classes/`renderers`) is accepted, its `renderers` MUST be merged left-to-right (later entries appended after earlier ones). First-party **renderer sets** (`@jse/vue-nuxt`, `@jse/react-shadcn`) MAY supply rank-1 defaults; legacy key/title-only theme packs MUST NOT be revived (ADR-0007 / ADR-0008).
 3. Each entry SHOULD have a unique `name` within a registry; duplicate names MUST make the later entry win for `get(name)`.
 4. Host-owned widget parameters travel via entry `defaultOptions` / component props (passed through as `uiOptions` at render time). The library MUST NOT require a path-level `EditorUiSchema` or meta-edit a `propsSchema` on entries.
 4a. `@jse/ui-schema` MUST remain a **separate** package and the home of registry/slot contract types and testers; it is NOT a theme package. It MUST NOT be merged into `@jse/core` (ADR-0007; product confirmed). Any future merge MUST supersede ADR-0007 first.

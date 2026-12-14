@@ -2,10 +2,10 @@
 
 按你使用的 UI 框架进入对应章节安装与接入；**不要**同时安装 `@jse/vue` 与 `@jse/react`。共享的 `@jse/core` / `@jse/ui-schema` 一般由框架包传递依赖即可。架构全景见 [`architecture.md`](./architecture.md)；注册与派发契约见 [`specs/renderer-registry.md`](./specs/renderer-registry.md) 与 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md)。框架范围见 [ADR-0003](./adr/0003-framework-bindings-scope.md)（**不做 Astro**）。无官方 theme 见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)；框架包无内置 UI、外观来自外部主题库 / 宿主 `renderers` 见 [ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)。
 
-| 你用的框架 | 安装这个包 | 章节 |
+| 你用的框架 | 安装这些包 | 章节 |
 | --- | --- | --- |
-| Vue 3 | `@jse/vue` | [§1 Vue](#1-vue) |
-| React 18 / 19 | `@jse/react` | [§2 React](#2-react) |
+| Vue 3 | `@jse/vue` + `@jse/vue-nuxt` | [§1 Vue](#1-vue) |
+| React 18 / 19 | `@jse/react` + `@jse/react-shadcn` | [§2 React](#2-react) |
 
 文档站侧栏提供独立的 Vue / React 入口页；本页在 GitHub 上可读完整正文。
 
@@ -13,28 +13,27 @@
 
 ## 1. Vue
 
-绑定包：`@jse/vue`。
+框架包：`@jse/vue`。默认可编辑 UI：`@jse/vue-nuxt`（Nuxt UI renderer set）。
 
 ### 1.1 安装与依赖
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/vue` | Vue 3 框架绑定 | peer：`vue >= 3.4`；再导出常用 `@jse/core` / `@jse/ui-schema` API；**无**内置 UI kit（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
-| `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/vue` 传递依赖即可 |
-| `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"`（**非主题**；见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)） |
+| `@jse/vue` | Vue 3 框架绑定 + 布局壳 | peer：`vue >= 3.4`；store / registry / 上下文；编辑器壳与插槽派发；**无**具体控件（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
+| `@jse/vue-nuxt` | Nuxt UI renderer set | 包装后的 `JsonSchemaEditor`、`AddFieldButton`、type editors、默认 renderers、样式；依赖 `@jse/vue` |
+| `@jse/core` | 无头 JSON Schema 领域 | 经框架包传递依赖即可 |
+| `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"`（见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)） |
 
 ```bash
-pnpm add @jse/vue vue
+pnpm add @jse/vue @jse/vue-nuxt vue
 ```
 
-> **无官方 theme pack**（[ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)）。框架包不绑定 UI；外观用**外部主题库**和 / 或宿主更高 rank 的 `renderers`（见 §4、[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)）。历史上的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 不再作为产品推荐。
+> 应用侧通常只从 `@jse/vue-nuxt` 导入编辑器（它会带上 `@jse/vue`）。需要自组 UI 时只装 `@jse/vue` 并传入自己的 `renderers`。历史上的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes` 已删除。
 
-样式入口（按需其一）：
+样式（`@jse/vue-nuxt` 入口已 side-effect 引入；也可显式）：
 
 ```ts
-import "@jse/vue/styles.css";
-import "@jse/vue/tokens.css";
-import "@jse/vue/tailwind.css";
+import "@jse/vue-nuxt/styles.css";
 ```
 
 本仓库本地开发（`pnpm install` / `pnpm docs` 等）见仓库根目录 `README.md`。
@@ -46,8 +45,8 @@ import "@jse/vue/tailwind.css";
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { JsonSchemaEditor, type JSONSchema } from "@jse/vue";
-import "@jse/vue/styles.css";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/vue-nuxt";
+import "@jse/vue-nuxt/styles.css";
 
 const schema = ref<JSONSchema>({
   type: "object",
@@ -92,8 +91,8 @@ const schema = ref<JSONSchema>({
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { JsonSchemaPreview, type JSONSchema } from "@jse/vue";
-import "@jse/vue/styles.css";
+import { JsonSchemaPreview, type JSONSchema } from "@jse/vue-nuxt";
+import "@jse/vue-nuxt/styles.css";
 
 const schema = ref<JSONSchema>({ type: "object", properties: {} });
 </script>
@@ -132,15 +131,15 @@ registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
 <JsonSchemaEditor locale="zh" :messages="{ schemaEditorTitle: '我的编辑器' }" />
 ```
 
-### 1.4 外观与壳样式（无官方主题；框架包无内置 UI）
+### 1.4 外观与壳样式
 
-产品**不**提供官方 theme pack（[ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)）；`@jse/vue` **不**绑定 UI 组件库（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)）。推荐路径：
+`@jse/vue` **不**绑定 UI；默认可编辑外观来自 `@jse/vue-nuxt`（Nuxt UI）。推荐路径：
 
-1. **控件外观**：接入外部主题 / renderer 库，或用宿主设计系统组件写自定义 renderer，经 `:renderers` 注册（rank 通常 ≥ 2；见 §4）。
-2. **壳 chrome（可选）**：覆盖 `--jse-*`，或引入 `@jse/vue/tailwind.css` 后传 `:theme="{ root: '…', header: '…' }"`。
-3. **自组 preset（可选）**：若仍使用 `themePreset` API，仅表示你自己打包的 tokens/classes/renderers，不是官方皮肤。
+1. **默认皮肤**：安装 `@jse/vue-nuxt`，使用其 `JsonSchemaEditor` / `createDefaultEditorRenderers`。
+2. **覆盖控件**：用宿主 UI 组件写自定义 renderer，经 `:renderers` 以更高 rank 覆盖（见 §4）。
+3. **壳 chrome（可选）**：覆盖 `--jse-*`，或引入 `@jse/vue-nuxt/tailwind.css` 后传 `:theme="{ root: '…', header: '…' }"`。
 
-交互演示：`pnpm docs` → `/demos/`。
+交互演示：`pnpm docs` → `/demos/`（仅 `@jse/vue-nuxt`）。
 
 ### 1.5 接下来
 
@@ -152,29 +151,28 @@ registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
 
 ## 2. React
 
-绑定包：`@jse/react`。
+框架包：`@jse/react`。默认可编辑 UI：`@jse/react-shadcn`（shadcn/ui renderer set）。
 
 ### 2.1 安装与依赖
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/react` | React 18/19 框架绑定（进行中） | peer：`react` / `react-dom` `>= 18`；同一套 registry 槽位；**无**内置 UI kit（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
-| `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/react` 传递依赖即可 |
-| `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接从 `@jse/ui-schema` / `@jse/react` 导入（**非主题**；见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)） |
+| `@jse/react` | React 18/19 框架绑定 + 布局壳 | peer：`react` / `react-dom` `>= 18`；store / registry / 上下文；编辑器壳与插槽派发；**无**具体控件（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
+| `@jse/react-shadcn` | shadcn/ui renderer set | 包装后的 `JsonSchemaEditor`、`AddFieldButton`、type editors、默认 renderers、样式；依赖 `@jse/react` |
+| `@jse/core` | 无头 JSON Schema 领域 | 经框架包传递依赖即可 |
+| `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接从 `@jse/ui-schema` / `@jse/react` 导入（见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)） |
 
 ```bash
-pnpm add @jse/react react react-dom
+pnpm add @jse/react @jse/react-shadcn react react-dom
 ```
 
-样式入口（按需其一）：
+样式（`@jse/react-shadcn` 入口已 side-effect 引入；也可显式）：
 
 ```ts
-import "@jse/react/styles.css";
-import "@jse/react/tokens.css";
-import "@jse/react/tailwind.css";
+import "@jse/react-shadcn/styles.css";
 ```
 
-> **无官方 theme pack**（[ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)）。框架包不绑定 UI；外观用外部主题库 / 宿主更高 rank `renderers`（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)）；壳可用 CSS tokens / `theme` class。
+> 应用侧通常只从 `@jse/react-shadcn` 导入编辑器。需要自组 UI 时只装 `@jse/react` 并传入自己的 `renderers`。
 
 ### 2.2 快速开始
 
@@ -188,8 +186,8 @@ import {
   isSlot,
   rankWith,
   type JSONSchema,
-} from "@jse/react";
-import "@jse/react/styles.css";
+} from "@jse/react-shadcn";
+import "@jse/react-shadcn/styles.css";
 
 const [schema, setSchema] = useState<JSONSchema>({
   type: "object",
@@ -217,7 +215,7 @@ const renderers = [
 ### 2.3 i18n（React）
 
 ```tsx
-import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse/react";
+import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse/react-shadcn";
 
 <TranslationProvider translation={resolveMessages({ locale: "zh" })}>
   <JsonSchemaEditor schema={schema} onSchemaChange={setSchema} />
@@ -266,7 +264,7 @@ import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse/rea
 ```vue
 <script setup lang="ts">
 import { BUILTIN_STRING_FORMATS } from "@jse/core";
-import { JsonSchemaEditor } from "@jse/vue";
+import { JsonSchemaEditor } from "@jse/vue-nuxt";
 </script>
 
 <template>

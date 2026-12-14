@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Split framework packages from renderer sets (ADR-0008): `@jse/vue` / `@jse/react` are context-only; Vue UI → `@jse/vue-nuxt` (Nuxt UI); React UI → `@jse/react-shadcn` (shadcn/ui).
+- Removed `@jse/vue-shadcn`, `@jse/vue-nuxtui`, and `packages/themes`.
+
 ## 0.1.0 — 2026-12-07
 
 ### Added

@@ -11,7 +11,7 @@ import {
   usePropertyExpanded,
   usePropertyNode,
   useSchemaAtPath,
-} from "@jse/vue";
+} from "@jse/vue-nuxt";
 import { type Component, computed, inject, ref, watch } from "vue";
 import { initialDataSchema } from "../lib/sampleData.ts";
 import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";

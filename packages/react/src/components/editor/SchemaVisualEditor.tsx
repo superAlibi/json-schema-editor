@@ -14,6 +14,7 @@ import {
   mergeThemePresets,
 } from "@jse/ui-schema";
 import { type ComponentType, type CSSProperties, type FC, useMemo } from "react";
+import { useAddFieldButton } from "../../chrome.tsx";
 import {
   EditorRenderersProvider,
   type ReactRenderer,
@@ -21,12 +22,12 @@ import {
 } from "../../hooks/useEditorRenderers.ts";
 import { PropertyExpandProvider } from "../../hooks/usePropertyExpand.ts";
 import {
-  type ReactSchemaStore,
   SchemaStoreProvider,
   useControlledSchemaStore,
   useOptionalSchemaStore,
   useSchemaSnapshot,
   useSchemaStore,
+  type ReactSchemaStore,
 } from "../../hooks/useSchemaStore.ts";
 import {
   mergeThemeClass,
@@ -34,8 +35,6 @@ import {
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
 import { useTranslation } from "../../hooks/useTranslation.ts";
-import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
-import { AddFieldButton } from "./AddFieldButton.tsx";
 import { SchemaFieldList } from "./SchemaFieldList.tsx";
 import { TypeEditor } from "./TypeEditor.tsx";
 
@@ -44,6 +43,11 @@ export type SchemaVisualEditorProps = {
   /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
   rootType?: EditorFieldType;
   readOnly?: boolean;
+  /**
+   * Lowest-rank built-in entries. Theme packs pass their set; nested under
+   * `JsonSchemaEditor` the parent registry already has defaults.
+   */
+  defaultRenderers?: EditorRendererEntry<ComponentType<any>>[];
   renderers?: EditorRendererEntry<ComponentType<any>>[];
   theme?: EditorThemeClasses;
   themePreset?: EditorThemePreset<ComponentType<any>>;
@@ -65,6 +69,7 @@ const SchemaVisualEditorInner: FC<{
   const store = useSchemaStore();
   const snapshot = useSchemaSnapshot();
   const registry = useEditorRenderers();
+  const AddFieldButton = useAddFieldButton();
 
   const rootFieldType = getRootType(snapshot, registry.enableEnumType);
   const isObjectRoot = rootFieldType === "object";
@@ -89,7 +94,7 @@ const SchemaVisualEditorInner: FC<{
             <span className="jse-muted">{t.visualEditorNoFieldsHint2}</span>
           ) : null}
         </div>
-        {!readOnly && isObjectRoot ? <AddFieldButton path={[]} /> : null}
+        {!readOnly && isObjectRoot && AddFieldButton ? <AddFieldButton path={[]} /> : null}
       </div>
 
       <div className="jse-visual-body">
@@ -98,7 +103,9 @@ const SchemaVisualEditorInner: FC<{
             <div className="jse-empty">
               <p className="jse-empty-title">{t.visualEditorNoFieldsHint1}</p>
               <p className="jse-empty-hint">{t.visualEditorNoFieldsHint2}</p>
-              {!readOnly ? <AddFieldButton path={[]} variant="primary" /> : null}
+              {!readOnly && AddFieldButton ? (
+                <AddFieldButton path={[]} variant="primary" />
+              ) : null}
             </div>
           ) : (
             <SchemaFieldList readOnly={readOnly} validationNode={validationTree} />
@@ -120,8 +127,11 @@ const SchemaVisualEditorInner: FC<{
   );
 };
 
-const SchemaVisualEditorTree: FC<SchemaVisualEditorProps & { store?: ReactSchemaStore }> = ({
+const SchemaVisualEditorTree: FC<
+  SchemaVisualEditorProps & { store?: ReactSchemaStore }
+> = ({
   readOnly = false,
+  defaultRenderers = [],
   renderers,
   theme,
   themePreset,
@@ -131,8 +141,6 @@ const SchemaVisualEditorTree: FC<SchemaVisualEditorProps & { store?: ReactSchema
   stringFormats,
   store,
 }) => {
-  const defaultRenderers = useMemo(() => createDefaultEditorRenderers(), []);
-
   const mergedPreset = useMemo(
     () =>
       mergeThemePresets<ReactRenderer>(
@@ -156,7 +164,7 @@ const SchemaVisualEditorTree: FC<SchemaVisualEditorProps & { store?: ReactSchema
 
   const content = (
     <EditorRenderersProvider
-      defaultRenderers={defaultRenderers}
+      defaultRenderers={defaultRenderers as EditorRendererEntry<ReactRenderer>[]}
       renderers={renderers as EditorRendererEntry<ReactRenderer>[] | undefined}
       themePreset={mergedPreset}
       enableEnumType={enableEnumType}

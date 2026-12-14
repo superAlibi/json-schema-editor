@@ -22,7 +22,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { EditorRenderersProvider, type ReactRenderer } from "../../hooks/useEditorRenderers.ts";
+import {
+  EditorRenderersProvider,
+  type ReactRenderer,
+} from "../../hooks/useEditorRenderers.ts";
 import { PropertyExpandProvider } from "../../hooks/usePropertyExpand.ts";
 import {
   SchemaStoreProvider,
@@ -35,8 +38,6 @@ import {
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
 import { TranslationProvider, useTranslation } from "../../hooks/useTranslation.ts";
-import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
-import { JseButton } from "../primitives/JseButton.tsx";
 import { JsonSchemaPreview } from "./JsonSchemaPreview.tsx";
 import { SchemaVisualEditor } from "./SchemaVisualEditor.tsx";
 
@@ -51,6 +52,11 @@ export type JsonSchemaEditorProps = {
   readOnly?: boolean;
   showJsonEditor?: boolean;
   showFullscreen?: boolean;
+  /**
+   * Lowest-rank built-in entries. Theme packs (e.g. `@jse/react-shadcn`) pass their
+   * renderer set here; the framework shell does not ship defaults.
+   */
+  defaultRenderers?: EditorRendererEntry<ComponentType<any>>[];
   /** JSON Forms–style renderer entries (appended after defaults + theme). */
   renderers?: EditorRendererEntry<ComponentType<any>>[];
   theme?: EditorThemeClasses;
@@ -68,6 +74,8 @@ export type JsonSchemaEditorProps = {
   locale?: LocaleCode;
   /** Partial message overlay on the resolved locale catalog. */
   messages?: MessageOverrides;
+  /** Extra root class (theme packs may add e.g. `jse-shadcn`). */
+  rootClass?: string;
   onSchemaChange?: (schema: JSONSchema) => void;
   onRootTypeChange?: (rootType: EditorFieldType) => void;
 };
@@ -77,8 +85,16 @@ const JsonSchemaEditorBody: FC<{
   showJsonEditor: boolean;
   showFullscreen: boolean;
   tokenStyle: CSSProperties;
+  rootClass?: string;
   onJsonPanelChange: (nextSchema: JSONSchema) => void;
-}> = ({ readOnly, showJsonEditor, showFullscreen, tokenStyle, onJsonPanelChange }) => {
+}> = ({
+  readOnly,
+  showJsonEditor,
+  showFullscreen,
+  tokenStyle,
+  rootClass,
+  onJsonPanelChange,
+}) => {
   const t = useTranslation();
   const theme = useThemeClasses();
   const snapshot = useSchemaSnapshot();
@@ -123,9 +139,12 @@ const JsonSchemaEditorBody: FC<{
     window.addEventListener("pointercancel", onUp);
   };
 
+  const base = isFullscreen ? "jse-root jse-fullscreen" : "jse-root";
+  const root = rootClass ? `${base} ${rootClass}` : base;
+
   return (
     <div
-      className={mergeThemeClass(isFullscreen ? "jse-root jse-fullscreen" : "jse-root", theme.root)}
+      className={mergeThemeClass(root, theme.root)}
       style={tokenStyle}
       data-jse-root=""
     >
@@ -136,10 +155,9 @@ const JsonSchemaEditorBody: FC<{
         </div>
 
         {showFullscreen ? (
-          <JseButton
+          <button
             type="button"
-            variant="ghost"
-            size="icon"
+            className="jse-btn jse-btn-ghost jse-btn-icon"
             aria-label={t.schemaEditorToggleFullscreen}
             onClick={() => setIsFullscreen(!isFullscreen)}
           >
@@ -148,7 +166,7 @@ const JsonSchemaEditorBody: FC<{
             ) : (
               <Maximize2 size={15} aria-hidden="true" />
             )}
-          </JseButton>
+          </button>
         ) : null}
       </div>
 
@@ -186,6 +204,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   readOnly = false,
   showJsonEditor = true,
   showFullscreen = true,
+  defaultRenderers = [],
   renderers,
   theme,
   themePreset,
@@ -195,10 +214,10 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   stringFormats,
   locale,
   messages,
+  rootClass,
   onSchemaChange,
   onRootTypeChange,
 }) => {
-  const defaultRenderers = useMemo(() => createDefaultEditorRenderers(), []);
   const ancestorTranslation = useTranslation();
   const translation = useMemo(() => {
     if (locale === undefined && messages === undefined) return ancestorTranslation;
@@ -231,7 +250,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
     <TranslationProvider translation={translation}>
       <SchemaStoreProvider store={store}>
         <EditorRenderersProvider
-          defaultRenderers={defaultRenderers}
+          defaultRenderers={defaultRenderers as EditorRendererEntry<ReactRenderer>[]}
           renderers={renderers as EditorRendererEntry<ReactRenderer>[] | undefined}
           themePreset={mergedPreset}
           enableEnumType={enableEnumType}
@@ -246,6 +265,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
                 showJsonEditor={showJsonEditor}
                 showFullscreen={showFullscreen}
                 tokenStyle={tokenStyle}
+                rootClass={rootClass}
                 onJsonPanelChange={handleJsonPanelChange}
               />
             </PropertyExpandProvider>

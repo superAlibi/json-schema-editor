@@ -22,13 +22,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  canExpandPropertyBody,
-  resolveLabelEntry,
-  resolveTypePanelEntry,
-  shouldHidePropertyMeta,
-  useEditorRenderers,
-} from "../../hooks/useEditorRenderers.ts";
+import { canExpandPropertyBody, resolveLabelEntry, resolveTypePanelEntry, shouldHidePropertyMeta, useEditorRenderers } from "../../hooks/useEditorRenderers.ts";
 import { usePropertyExpanded } from "../../hooks/usePropertyExpand.ts";
 import { useSchemaStore } from "../../hooks/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../hooks/useThemeClasses.ts";
@@ -39,8 +33,6 @@ import { KeyInputField } from "../fallbacks/KeyInputField.tsx";
 import { RequiredToggleField } from "../fallbacks/RequiredToggleField.tsx";
 import { TitleInputField } from "../fallbacks/TitleInputField.tsx";
 import { TypeSelectField } from "../fallbacks/TypeSelectField.tsx";
-import { JseBadge } from "../primitives/JseBadge.tsx";
-import { JseInput } from "../primitives/JseInput.tsx";
 import { TypeEditor } from "./TypeEditor.tsx";
 
 export type SchemaPropertyEditorProps = {
@@ -409,7 +401,7 @@ export const SchemaPropertyEditor: FC<SchemaPropertyEditorProps> = ({
             </div>
 
             <div className="jse-property-actions">
-              {errorCount > 0 ? <JseBadge variant="danger">{errorCount}</JseBadge> : null}
+              {errorCount > 0 ? <span className="jse-badge jse-badge-danger">{errorCount}</span> : null}
 
               <TypeSelectField
                 readOnly={effectiveReadOnly}
@@ -446,16 +438,18 @@ export const SchemaPropertyEditor: FC<SchemaPropertyEditorProps> = ({
                 {t.fieldDescription}
               </label>
               {!effectiveReadOnly ? (
-                <JseInput
+                <input
+                  className="jse-input"
+                  type="text"
                   id={descriptionId}
-                  modelValue={tempDescription}
+                  value={tempDescription}
                   placeholder={t.propertyDescriptionPlaceholder}
                   data-jse-property-description-input=""
-                  onUpdateModelValue={handleDescriptionUpdate}
+                  onChange={(e) => handleDescriptionUpdate(e.target.value)}
                   onBlur={commitDescription}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
                       commitDescription();
                     }
                   }}

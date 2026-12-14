@@ -49,7 +49,7 @@ Accepted
 
 - `AGENTS.md` / `architecture.md` / `usage.md`：去掉「官方 theme pack」主路径；强调宿主 renderer 与保留的功能默认。
 - Spec：官方主题包不再是需求；`theme` / `themePreset` 若仍暴露，语义为宿主便利，非官方皮肤目录。
-- 实现跟进（**本 ADR 文档提交可不含删包**）：删除或归档 `@jse/vue-shadcn`、`@jse/vue-nuxtui`、`packages/themes`；docs demo 改用默认 renderers + 可选自定义示例，不再依赖官方主题切换。
+- 实现跟进（见 [ADR-0008](./0008-framework-bindings-no-builtin-ui.md)）：已删除 `@jse/vue-shadcn`、`@jse/vue-nuxtui`、`packages/themes`；Vue / React 默认可编辑 UI 分别在 `@jse/vue-nuxt` / `@jse/react-shadcn`。
 - ADR-0001 中「主题包 `[...defaults, ...theme, custom]`」改为「defaults + 宿主 renderers（可选自组 preset）」理解。
 
 ## Related

@@ -2,7 +2,6 @@ import type { JSONSchema } from "@jse/core";
 import { Download } from "lucide-react";
 import { type FC, useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../hooks/useTranslation.ts";
-import { JseButton } from "../primitives/JseButton.tsx";
 import {
   createJsonSourceExtensions,
   createJsonSourceState,
@@ -125,10 +124,10 @@ export const JsonSchemaPreview: FC<JsonSchemaPreviewProps> = ({
     <div className="jse-json-panel">
       <div className="jse-toolbar">
         <span className="jse-title">{t.schemaEditorEditModeJson}</span>
-        <JseButton type="button" variant="ghost" size="sm" onClick={handleDownload}>
+        <button type="button" className="jse-btn jse-btn-ghost jse-btn-sm" onClick={handleDownload}>
           <Download size={14} aria-hidden="true" />
           <span>{t.visualizerDownloadTitle}</span>
-        </JseButton>
+        </button>
       </div>
 
       <div ref={hostRef} className="jse-json-editor-host" data-jse-json-textarea="" />

@@ -15,7 +15,8 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse/ui-schema";
-import { type Component, computed } from "vue";
+import { type Component, computed, inject } from "vue";
+import { AddFieldButtonKey } from "../../chrome.ts";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
 import { useRootTypeControl } from "../../composables/useRootTypeControl.ts";
@@ -30,8 +31,6 @@ import {
   useThemeClasses,
 } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
-import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
-import AddFieldButton from "./AddFieldButton.vue";
 import SchemaFieldList from "./SchemaFieldList.vue";
 import TypeEditor from "./TypeEditor.vue";
 
@@ -41,6 +40,11 @@ const props = withDefaults(
     /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
     rootType?: EditorFieldType;
     readOnly?: boolean;
+    /**
+     * Lowest-rank built-in entries. Theme packs pass their set; nested under
+     * `JsonSchemaEditor` the parent registry already has defaults.
+     */
+    defaultRenderers?: EditorRendererEntry<Component>[];
     renderers?: EditorRendererEntry<Component>[];
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
@@ -54,6 +58,7 @@ const props = withDefaults(
     schema: undefined,
     rootType: undefined,
     readOnly: false,
+    defaultRenderers: () => [],
     enableEnumType: undefined,
     disabledFieldTypes: undefined,
     hidePropertyMeta: undefined,
@@ -67,7 +72,7 @@ const emit = defineEmits<{
 }>();
 
 const t = useTranslation();
-const defaultRenderers = createDefaultEditorRenderers();
+const AddFieldButton = inject(AddFieldButtonKey, null);
 
 const mergedPreset = computed(() =>
   mergeThemePresets<Component>(
@@ -79,7 +84,7 @@ const mergedPreset = computed(() =>
 // Always provide so standalone mounts get defaults; nested under JsonSchemaEditor
 // merges onto the parent registry (defaults are not double-registered).
 provideEditorRenderers({
-  defaultRenderers: () => defaultRenderers,
+  defaultRenderers: () => props.defaultRenderers,
   renderers: () => props.renderers,
   themePreset: () => mergedPreset.value,
   enableEnumType:
@@ -153,7 +158,11 @@ const handleRootSchemaChange = (next: ObjectJSONSchema) => {
           t.visualEditorNoFieldsHint2
         }}</span>
       </div>
-      <AddFieldButton v-if="!readOnly && isObjectRoot" :path="[]" />
+      <component
+        :is="AddFieldButton"
+        v-if="AddFieldButton && !readOnly && isObjectRoot"
+        :path="[]"
+      />
     </div>
 
     <div class="jse-visual-body">
@@ -161,7 +170,12 @@ const handleRootSchemaChange = (next: ObjectJSONSchema) => {
         <div v-if="!hasFields" class="jse-empty">
           <p class="jse-empty-title">{{ t.visualEditorNoFieldsHint1 }}</p>
           <p class="jse-empty-hint">{{ t.visualEditorNoFieldsHint2 }}</p>
-          <AddFieldButton v-if="!readOnly" :path="[]" variant="primary" />
+          <component
+            :is="AddFieldButton"
+            v-if="AddFieldButton && !readOnly"
+            :path="[]"
+            variant="primary"
+          />
         </div>
         <SchemaFieldList v-else :read-only="readOnly" :validation-node="validationTree" />
       </template>

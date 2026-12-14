@@ -1,9 +1,8 @@
 import type { EditorThemePreset } from "@jse/ui-schema";
-import { createNuxtUiEditorTheme } from "@jse/vue-nuxtui";
-import { createShadcnEditorTheme } from "@jse/vue-shadcn";
 import type { Component } from "vue";
 
-export type ThemeKey = "light" | "dark" | "indigo" | "emerald" | "shadcn" | "nuxtui";
+/** Demo chrome presets on top of `@jse/vue-nuxt` (Nuxt UI is the default skin). */
+export type ThemeKey = "light" | "dark" | "indigo" | "emerald";
 
 export const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
   light: {
@@ -19,8 +18,8 @@ export const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
       "--jse-fg": "#f1f5f9",
       "--jse-fg-muted": "#94a3b8",
       "--jse-border": "#334155",
-      "--jse-accent": "#60a5fa",
-      "--jse-accent-fg": "#0f172a",
+      "--jse-accent": "#00dc82",
+      "--jse-accent-fg": "#042f2e",
     },
     classes: { root: "rounded-xl shadow-lg" },
   },
@@ -28,6 +27,7 @@ export const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
     name: "indigo-tailwind",
     tokens: {
       "--jse-accent": "#4f46e5",
+      "--jse-primary": "#4f46e5",
       "--jse-border": "#c7d2fe",
       "--jse-bg-subtle": "#eef2ff",
     },
@@ -40,6 +40,7 @@ export const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
     name: "emerald-tailwind",
     tokens: {
       "--jse-accent": "#059669",
+      "--jse-primary": "#059669",
       "--jse-border": "#a7f3d0",
       "--jse-bg-subtle": "#ecfdf5",
     },
@@ -48,14 +49,4 @@ export const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {
       header: "bg-emerald-50/80",
     },
   },
-  shadcn: createShadcnEditorTheme({
-    classes: {
-      root: "jse-shadcn rounded-xl shadow-sm",
-    },
-  }),
-  nuxtui: createNuxtUiEditorTheme({
-    classes: {
-      root: "jse-nuxtui rounded-xl shadow-sm",
-    },
-  }),
 };

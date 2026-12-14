@@ -6,10 +6,7 @@ import {
   type ValidationTreeNode,
 } from "@jse/core";
 import { computed } from "vue";
-import {
-  resolveTypePanelEntry,
-  useEditorRenderers,
-} from "../../composables/useEditorRenderers.ts";
+import { resolveTypePanelEntry, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 
 const props = withDefaults(
   defineProps<{

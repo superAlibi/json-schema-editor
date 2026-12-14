@@ -21,8 +21,6 @@ import { useRootTypeControl } from "../../composables/useRootTypeControl.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { provideTranslation, useTranslation } from "../../composables/useTranslation.ts";
-import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
-import JseButton from "../primitives/JseButton.vue";
 import JsonSchemaPreview from "./JsonSchemaPreview.vue";
 import SchemaVisualEditor from "./SchemaVisualEditor.vue";
 
@@ -38,6 +36,11 @@ const props = withDefaults(
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
+    /**
+     * Lowest-rank built-in entries. Theme packs (e.g. `@jse/vue-nuxt`) pass their
+     * renderer set here; the framework shell does not ship defaults.
+     */
+    defaultRenderers?: EditorRendererEntry<Component>[];
     /** JSON Forms–style renderer entries (appended after defaults + theme). */
     renderers?: EditorRendererEntry<Component>[];
     theme?: EditorThemeClasses;
@@ -55,6 +58,8 @@ const props = withDefaults(
     locale?: LocaleCode;
     /** Partial message overlay on the resolved locale catalog. */
     messages?: MessageOverrides;
+    /** Extra root class (theme packs may add e.g. `jse-nuxtui`). */
+    rootClass?: string;
   }>(),
   {
     schema: () => ({ type: "object", properties: {} }),
@@ -62,12 +67,14 @@ const props = withDefaults(
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
+    defaultRenderers: () => [],
     enableEnumType: true,
     disabledFieldTypes: () => [],
     hidePropertyMeta: undefined,
     stringFormats: undefined,
     locale: undefined,
     messages: undefined,
+    rootClass: undefined,
   },
 );
 
@@ -87,7 +94,6 @@ const isFullscreen = ref(false);
 const splitRef = ref<HTMLElement | null>(null);
 const jsonPanelWidthPercent = ref(40);
 const isSplitDragging = ref(false);
-const defaultRenderers = createDefaultEditorRenderers();
 
 const splitStyle = computed(() => ({
   "--jse-json-panel-width": `${jsonPanelWidthPercent.value}%`,
@@ -132,7 +138,7 @@ const mergedPreset = computed(() =>
 );
 
 provideEditorRenderers({
-  defaultRenderers: () => defaultRenderers,
+  defaultRenderers: () => props.defaultRenderers,
   renderers: () => props.renderers,
   themePreset: () => mergedPreset.value,
   enableEnumType: () => props.enableEnumType,
@@ -165,31 +171,34 @@ const handleJsonPanelChange = (nextSchema: JSONSchema) => {
   });
   store.replaceSchema(resolved.schema);
 };
+
+const rootClasses = computed(() => {
+  const base = isFullscreen.value ? "jse-root jse-fullscreen" : "jse-root";
+  return mergeThemeClass(
+    props.rootClass ? `${base} ${props.rootClass}` : base,
+    theme.value.root,
+  );
+});
 </script>
 
 <template>
-  <div
-    :class="mergeThemeClass(isFullscreen ? 'jse-root jse-fullscreen' : 'jse-root', theme.root)"
-    :style="tokenStyle"
-    data-jse-root
-  >
+  <div :class="rootClasses" :style="tokenStyle" data-jse-root>
     <div :class="mergeThemeClass('jse-toolbar', theme.header)">
       <div class="jse-row-gap">
         <span class="jse-title">{{ t.schemaEditorTitle }}</span>
         <span v-if="readOnly" class="jse-badge jse-badge-null">RO</span>
       </div>
 
-      <JseButton
+      <button
         v-if="showFullscreen"
         type="button"
-        variant="ghost"
-        size="icon"
+        class="jse-btn jse-btn-ghost jse-btn-icon"
         :aria-label="t.schemaEditorToggleFullscreen"
         @click="isFullscreen = !isFullscreen"
       >
         <Minimize2 v-if="isFullscreen" :size="15" aria-hidden="true" />
         <Maximize2 v-else :size="15" aria-hidden="true" />
-      </JseButton>
+      </button>
     </div>
 
     <div

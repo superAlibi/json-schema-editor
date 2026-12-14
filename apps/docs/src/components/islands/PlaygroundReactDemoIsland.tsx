@@ -4,8 +4,8 @@ import {
   isSlot,
   JsonSchemaEditor,
   rankWith,
-} from "@jse/react";
-import "@jse/react/styles.css";
+} from "@jse/react-shadcn";
+import "@jse/react-shadcn/styles.css";
 import { PillStringFormat } from "@react-demos/PillStringFormat.tsx";
 import { useMemo, useState } from "react";
 
@@ -42,10 +42,10 @@ export default function PlaygroundReactDemoIsland({
   }, [demo]);
 
   return (
-    <div className="demo-island-shell react-demo-island not-content bg-slate-50 text-slate-900">
-      <p className="mb-3 border-b border-slate-200 pb-2 text-xs text-slate-500">
+    <div className="demo-island-shell react-demo-island not-content bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
+      <p className="mb-3 border-b border-slate-200 pb-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
         React island · docs demo · <code>/{demo}</code> ·{" "}
-        <code>client:only=&quot;react&quot;</code>
+        <code>client:only=&quot;react&quot;</code> · shadcn
       </p>
       <JsonSchemaEditor
         schema={schema}

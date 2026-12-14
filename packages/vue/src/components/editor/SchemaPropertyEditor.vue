@@ -14,13 +14,7 @@ import {
 } from "@jse/core";
 import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse/ui-schema";
 import { computed, ref, useId, watch } from "vue";
-import {
-  canExpandPropertyBody,
-  resolveLabelEntry,
-  resolveTypePanelEntry,
-  shouldHidePropertyMeta,
-  useEditorRenderers,
-} from "../../composables/useEditorRenderers.ts";
+import { canExpandPropertyBody, resolveLabelEntry, resolveTypePanelEntry, shouldHidePropertyMeta, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { usePropertyExpanded } from "../../composables/usePropertyExpand.ts";
 import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, useThemeClasses } from "../../composables/useThemeClasses.ts";
@@ -31,8 +25,6 @@ import KeyInputField from "../fallbacks/KeyInputField.vue";
 import RequiredToggleField from "../fallbacks/RequiredToggleField.vue";
 import TitleInputField from "../fallbacks/TitleInputField.vue";
 import TypeSelectField from "../fallbacks/TypeSelectField.vue";
-import JseBadge from "../primitives/JseBadge.vue";
-import JseInput from "../primitives/JseInput.vue";
 import TypeEditor from "./TypeEditor.vue";
 
 const props = withDefaults(
@@ -408,9 +400,9 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
         </div>
 
         <div class="jse-property-actions">
-          <JseBadge v-if="errorCount > 0" variant="danger">
+          <span v-if="errorCount > 0" class="jse-badge jse-badge-danger">
             {{ errorCount }}
-          </JseBadge>
+          </span>
 
           <TypeSelectField
             :read-only="effectiveReadOnly"
@@ -445,13 +437,15 @@ const handleSchemaChange = (updatedSchema: ObjectJSONSchema) => {
         data-jse-property-description
       >
         <label class="jse-label" :for="descriptionId">{{ t.fieldDescription }}</label>
-        <JseInput
+        <input
           v-if="!effectiveReadOnly"
           :id="descriptionId"
-          :model-value="tempDescription"
+          class="jse-input"
+          type="text"
+          :value="tempDescription"
           :placeholder="t.propertyDescriptionPlaceholder"
           data-jse-property-description-input
-          @update:model-value="handleDescriptionUpdate"
+          @input="handleDescriptionUpdate(($event.target as HTMLInputElement).value)"
           @blur="commitDescription"
           @keydown.enter.prevent="commitDescription"
         />

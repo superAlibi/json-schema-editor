@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BUILTIN_STRING_FORMATS, type JSONSchema, type StringFormatsConfig } from "@jse/core";
 import { defineRendererEntry, type EditorRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
-import { JsonSchemaEditor } from "@jse/vue";
+import { JsonSchemaEditor } from "@jse/vue-nuxt";
 import { type Component, computed, inject, ref } from "vue";
 import PillStringFormat from "../components/PillStringFormat.vue";
 import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";

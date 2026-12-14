@@ -7,7 +7,7 @@ Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独�
 - **单一文档站**：Vue/React demo 都嵌在本站；不另开独立 demo 站。Demo 页用 **splash 全宽** + `not-content` / CSS 隔离，避免 Starlight 主题打乱编辑器行布局
 - 仓库 [`docs/`](../../docs/) 仍是 Markdown 源真相；`pnpm sync-docs` 生成对应页面
 - Vue / React 交互案例以 islands 嵌入（`client:only="vue"` / `client:only="react"`）；源码在 `src/demos/`
-- Vue demo：**颜色模式跟随 Starlight**（亮/暗自适应，无岛内主题切换）；工具栏可切换 **UI 库**（默认 / shadcn / Nuxt UI）
+- Vue demo：**颜色模式跟随 Starlight**（亮/暗自适应）；可编辑 UI 来自 **`@jse/vue-nuxt`**（Nuxt UI）
 - **不做站级内容国际化**（Starlight UI 固定简体中文 chrome）
 - [致谢](./src/content/docs/about/acknowledgements.mdx)页 + 页脚入口（对齐 README / NOTICE）
 
@@ -17,8 +17,8 @@ Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独�
 # 仓库根目录
 pnpm install
 pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build
-pnpm --filter @jse/vue build && pnpm --filter @jse/react build
-pnpm --filter @jse/vue-shadcn build && pnpm --filter @jse/vue-nuxtui build
+pnpm --filter @jse/vue build && pnpm --filter @jse/vue-nuxt build
+pnpm --filter @jse/react build && pnpm --filter @jse/react-shadcn build
 pnpm docs
 # → http://0.0.0.0:4320
 ```

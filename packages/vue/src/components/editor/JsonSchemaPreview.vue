@@ -3,7 +3,6 @@ import type { JSONSchema } from "@jse/core";
 import { Download } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTranslation } from "../../composables/useTranslation.ts";
-import JseButton from "../primitives/JseButton.vue";
 import {
   createJsonSourceExtensions,
   createJsonSourceState,
@@ -129,10 +128,10 @@ const handleDownload = () => {
   <div class="jse-json-panel">
     <div class="jse-toolbar">
       <span class="jse-title">{{ t.schemaEditorEditModeJson }}</span>
-      <JseButton type="button" variant="ghost" size="sm" @click="handleDownload">
+      <button type="button" class="jse-btn jse-btn-ghost jse-btn-sm" @click="handleDownload">
         <Download :size="14" aria-hidden="true" />
         <span>{{ t.visualizerDownloadTitle }}</span>
-      </JseButton>
+      </button>
     </div>
 
     <div

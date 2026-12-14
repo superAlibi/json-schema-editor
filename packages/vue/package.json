@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "Vue 3 visual JSON Schema editor with dependency-free primitives, --jse-* theming, and injectable extension points",
+  "description": "Vue 3 framework bindings and editor layout shell for JSON Schema Editor. Concrete controls live in @jse/vue-nuxt.",
   "sideEffects": [
     "*.css"
   ],
@@ -15,7 +15,6 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles/editor.css",
-    "./tokens.css": "./dist/styles/tokens.css",
     "./tailwind.css": "./dist/styles/tailwind-preset.css"
   },
   "files": [

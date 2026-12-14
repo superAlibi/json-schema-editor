@@ -38,18 +38,18 @@ importers:
       '@jse/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@jse/react-shadcn':
+        specifier: workspace:*
+        version: link:../../packages/react-shadcn
       '@jse/ui-schema':
         specifier: workspace:*
         version: link:../../packages/ui-schema
       '@jse/vue':
         specifier: workspace:*
         version: link:../../packages/vue
-      '@jse/vue-nuxtui':
+      '@jse/vue-nuxt':
         specifier: workspace:*
-        version: link:../../packages/vue-nuxtui
-      '@jse/vue-shadcn':
-        specifier: workspace:*
-        version: link:../../packages/vue-shadcn
+        version: link:../../packages/vue-nuxt
       astro:
         specifier: ^5.13.0
         version: 5.18.2(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.3)(typescript@5.9.3)(yaml@2.9.1)
@@ -158,6 +158,49 @@ importers:
         specifier: ^6.4.1
         version: 6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
 
+  packages/react-shadcn:
+    dependencies:
+      '@jse/core':
+        specifier: workspace:*
+        version: link:../core
+      '@jse/react':
+        specifier: workspace:*
+        version: link:../react
+      '@jse/ui-schema':
+        specifier: workspace:*
+        version: link:../ui-schema
+      lucide-react:
+        specifier: ^0.562.0
+        version: 0.562.0(react@19.3.1)
+    devDependencies:
+      '@codemirror/view':
+        specifier: ^6.44.2
+        version: 6.44.2
+      '@testing-library/react':
+        specifier: ^16.3.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: ^19.1.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.1.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^4.7.0
+        version: 4.7.0(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
+      happy-dom:
+        specifier: ^20.8.3
+        version: 20.14.6
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+      vite:
+        specifier: ^6.4.1
+        version: 6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
+
   packages/ui-schema:
     dependencies:
       '@jse/core':
@@ -223,7 +266,7 @@ importers:
         specifier: ^2.2.8
         version: 2.2.12(typescript@6.0.3)
 
-  packages/vue-nuxtui:
+  packages/vue-nuxt:
     dependencies:
       '@jse/core':
         specifier: workspace:*
@@ -234,41 +277,13 @@ importers:
       '@jse/vue':
         specifier: workspace:*
         version: link:../vue
+      lucide-vue-next:
+        specifier: ^0.562.0
+        version: 0.562.0(vue@3.5.47(typescript@6.0.3))
     devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.4
-        version: 6.1.1(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@6.0.3))
-      happy-dom:
-        specifier: ^20.8.3
-        version: 20.14.6
-      unbuild:
-        specifier: ^3.6.1
-        version: 3.6.1(typescript@6.0.3)(vue-tsc@2.2.12(typescript@6.0.3))(vue@3.5.47(typescript@6.0.3))
-      vite:
-        specifier: ^6.4.1
-        version: 6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
-      vue:
-        specifier: ^3.5.13
-        version: 3.5.47(typescript@6.0.3)
-      vue-tsc:
-        specifier: ^2.2.8
-        version: 2.2.12(typescript@6.0.3)
-
-  packages/vue-shadcn:
-    dependencies:
-      '@jse/core':
-        specifier: workspace:*
-        version: link:../core
-      '@jse/ui-schema':
-        specifier: workspace:*
-        version: link:../ui-schema
-      '@jse/vue':
-        specifier: workspace:*
-        version: link:../vue
-    devDependencies:
+      '@codemirror/view':
+        specifier: ^6.44.2
+        version: 6.44.2
       '@vitejs/plugin-vue':
         specifier: ^6.0.4
         version: 6.1.1(vite@6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
@@ -2939,6 +2954,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
@@ -6557,7 +6573,7 @@ snapshots:
 
   '@vue/compiler-core@3.5.47':
     dependencies:
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.18
       '@vue/shared': 3.5.47
       entities: 7.0.1
       estree-walker: 2.0.2
@@ -6570,7 +6586,7 @@ snapshots:
 
   '@vue/compiler-sfc@3.5.47':
     dependencies:
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.18
       '@vue/compiler-core': 3.5.47
       '@vue/compiler-dom': 3.5.47
       '@vue/compiler-ssr': 3.5.47
@@ -7180,7 +7196,7 @@ snapshots:
       '@one-ini/wasm': 0.2.1
       commander: 14.0.3
       minimatch: 10.2.6
-      semver: 7.7.4
+      semver: 7.8.6
 
   electron-to-chromium@1.5.504: {}
 
@@ -9284,7 +9300,7 @@ snapshots:
 
   typescript-auto-import-cache@0.3.6:
     dependencies:
-      semver: 7.7.4
+      semver: 7.8.6
 
   typescript@5.9.3: {}
 
@@ -9585,7 +9601,7 @@ snapshots:
   volar-service-typescript@0.0.71(@volar/language-service@2.4.31(typescript@5.9.3)):
     dependencies:
       path-browserify: 1.0.1
-      semver: 7.7.4
+      semver: 7.8.6
       typescript-auto-import-cache: 0.3.6
       vscode-languageserver-textdocument: 1.0.16
       vscode-nls: 5.2.0
