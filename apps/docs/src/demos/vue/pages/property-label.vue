@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { JSONSchema } from "@jse/core";
 import { defineRendererEntry, type EditorRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
-import { JsonSchemaEditor } from "@jse/vue";
+import { JsonSchemaEditor } from "@jse/vue-nuxt";
 import { type Component, computed, inject, ref } from "vue";
 import CompactPropertyLabel from "../components/CompactPropertyLabel.vue";
 import { initialDataSchema } from "../lib/sampleData.ts";

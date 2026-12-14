@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { OneOfOption } from "@jse/core";
 import type { OneOfInputContext } from "@jse/ui-schema";
-import { DefaultOneOfInput } from "@jse/vue";
+import { DefaultOneOfInput } from "@jse/vue-nuxt";
 import { computed, inject, ref, watch } from "vue";
 import {
   PLAYGROUND_LOCALE_KEY,

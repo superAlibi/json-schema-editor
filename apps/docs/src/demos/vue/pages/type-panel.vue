@@ -7,7 +7,7 @@ import {
   isSlot,
   rankWith,
 } from "@jse/ui-schema";
-import { JsonSchemaEditor } from "@jse/vue";
+import { JsonSchemaEditor } from "@jse/vue-nuxt";
 import { type Component, computed, inject, ref } from "vue";
 import CompactStringPanel from "../components/CompactStringPanel.vue";
 import PillTypeSelector from "../components/PillTypeSelector.vue";

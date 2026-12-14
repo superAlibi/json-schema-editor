@@ -1,30 +1,27 @@
 ---
 title: Vue
-description: 安装 @jse/vue，渲染第一个 JsonSchemaEditor
+description: 安装 @jse/vue + @jse/vue-nuxt，渲染第一个 JsonSchemaEditor
 sidebar:
   order: 1
 ---
 
-用 Vue 3 时只装 **`@jse/vue`**（不要装 `@jse/react`）。共享的 `@jse/core` / `@jse/ui-schema` 一般由 `@jse/vue` 传递依赖。完整说明见 [使用指南 · Vue](/guides/usage/#1-vue)。
+用 Vue 3 时安装 **`@jse/vue`**（框架）+ **`@jse/vue-nuxt`**（Nuxt UI renderer set）；不要装 `@jse/react`。完整说明见 [使用指南 · Vue](/guides/usage/#1-vue)。
 
 ## 安装
 
 | 包 | 角色 |
 | --- | --- |
-| `@jse/vue` | Vue 3 框架绑定（peer：`vue >= 3.4`；无内置 UI kit） |
+| `@jse/vue` | Vue 3 框架绑定（peer：`vue >= 3.4`） |
+| `@jse/vue-nuxt` | Nuxt UI 默认可编辑 UI + `JsonSchemaEditor` |
 
 ```bash
-pnpm add @jse/vue vue
+pnpm add @jse/vue @jse/vue-nuxt vue
 ```
 
-> 无官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）；框架包不绑定 UI，外观用外部主题库 / 宿主 `renderers`（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui/)）。
-
-样式按需引入：
+样式按需引入（包入口也会 side-effect 引入）：
 
 ```ts
-import "@jse/vue/styles.css";
-import "@jse/vue/tokens.css";
-import "@jse/vue/tailwind.css";
+import "@jse/vue-nuxt/styles.css";
 ```
 
 ## 最小示例
@@ -34,8 +31,8 @@ import "@jse/vue/tailwind.css";
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { JsonSchemaEditor, type JSONSchema } from "@jse/vue";
-import "@jse/vue/styles.css";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/vue-nuxt";
+import "@jse/vue-nuxt/styles.css";
 
 const schema = ref<JSONSchema>({
   type: "object",
@@ -53,6 +50,6 @@ const schema = ref<JSONSchema>({
 
 ## 接下来
 
-1. [使用指南 · Vue](/guides/usage/#1-vue)：i18n、主题、完整示例。
+1. [使用指南 · Vue](/guides/usage/#1-vue)：i18n、外观、完整示例。
 2. [使用指南 · 基本编辑](/guides/usage/#3-基本编辑用法)：props、Choice vs combinator。
 3. [自定义组件](/guides/custom-components/) 与 [Vue 示例](/demos/)。

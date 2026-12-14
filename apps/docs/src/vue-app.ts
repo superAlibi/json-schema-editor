@@ -1,7 +1,5 @@
 import type { App } from "vue";
-import "@jse/vue/styles.css";
-import "@jse/vue-nuxtui/styles.css";
-import "@jse/vue-shadcn/styles.css";
+import "@jse/vue-nuxt/styles.css";
 
 /**
  * Shared Vue app entry for Astro islands (`@astrojs/vue` appEntrypoint).

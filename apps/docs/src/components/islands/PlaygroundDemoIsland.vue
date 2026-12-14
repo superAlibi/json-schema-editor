@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { en, zh } from "@jse/core";
-import { provideTranslation } from "@jse/vue";
+import { provideTranslation } from "@jse/vue-nuxt";
 import type { ThemeKey } from "@vue-demos/lib/themes.ts";
 import {
   PLAYGROUND_LOCALE_KEY,
@@ -18,41 +18,35 @@ import {
   watch,
 } from "vue";
 import { watchStarlightDark } from "../../lib/starlightColorMode.ts";
-import { type UiLibKey, UI_LIB_OPTIONS, uiLibToThemeKey } from "../../lib/uiLib.ts";
+import { type UiLibKey, uiLibToThemeKey } from "../../lib/uiLib.ts";
 
 const props = withDefaults(
   defineProps<{
     demo: string;
     locale?: ShellLocale;
-    /** Initial UI kit; color mode always follows Starlight. */
+    /** Kept for island props compatibility; Vue demos always use Nuxt UI. */
     uiLib?: UiLibKey;
   }>(),
   {
     locale: "zh",
-    uiLib: "default",
+    uiLib: "nuxtui",
   },
 );
 
 const locale = ref<ShellLocale>(props.locale);
-const uiLib = ref<UiLibKey>(props.uiLib);
 const isDark = ref(false);
 const themeKey = ref<ThemeKey>(uiLibToThemeKey(props.uiLib));
 
 watch(
-  uiLib,
+  () => props.uiLib,
   (next) => {
-    themeKey.value = uiLibToThemeKey(next);
+    themeKey.value = uiLibToThemeKey(next ?? "nuxtui");
   },
-  { immediate: true },
 );
 
 provideTranslation(() => (locale.value === "zh" ? zh : en));
 provide(PLAYGROUND_LOCALE_KEY, locale);
 provide(PLAYGROUND_THEME_KEY, themeKey);
-
-const uiLibAria = computed(() =>
-  locale.value === "zh" ? "UI 库预设" : "UI library preset",
-);
 
 let stopColorWatch: (() => void) | undefined;
 onMounted(() => {
@@ -107,19 +101,7 @@ const DemoPage = computed(() => {
         <span>{{ isDark ? (locale === "zh" ? "暗色（随站点）" : "Dark (site)") : locale === "zh" ? "亮色（随站点）" : "Light (site)" }}</span>
       </p>
       <div class="flex items-center gap-2">
-        <select
-          v-model="uiLib"
-          class="jse-select w-auto text-xs"
-          :aria-label="uiLibAria"
-        >
-          <option
-            v-for="opt in UI_LIB_OPTIONS"
-            :key="opt.value"
-            :value="opt.value"
-          >
-            {{ locale === "zh" ? opt.labelZh : opt.labelEn }}
-          </option>
-        </select>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Nuxt UI</span>
         <button
           type="button"
           class="jse-btn jse-btn-secondary jse-btn-sm"

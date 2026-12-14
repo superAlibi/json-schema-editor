@@ -8,12 +8,14 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by the React [`
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
 | [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic **slot / registry contract**: `defineRendererEntry` + testers, slot context types (not a theme pack; see [ADR-0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md)). |
-| [`@jse/vue`](./packages/vue) | Vue 3 framework binding (`JsonSchemaEditor`, `SchemaVisualEditor`): store / registry wiring; **no built-in UI kit** (ADR-0008). Optional `--jse-*` / Tailwind chrome hooks only. |
-| [`@jse/react`](./packages/react) | React 18/19 binding reusing `@jse/core` + `@jse/ui-schema` (same slots / registry); **no built-in UI kit** (ADR-0008). |
+| [`@jse/vue`](./packages/vue) | Vue 3 framework binding: store / registry / context wiring; **no built-in UI** (ADR-0008). |
+| [`@jse/vue-nuxt`](./packages/vue-nuxt) | Nuxt UI renderer set + `JsonSchemaEditor` for Vue. |
+| [`@jse/react`](./packages/react) | React framework binding: Context / hooks; **no built-in UI** (ADR-0008). |
+| [`@jse/react-shadcn`](./packages/react-shadcn) | shadcn/ui renderer set + `JsonSchemaEditor` for React. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, hosts Vue/React demo islands. Not an Astro editor binding; no site-wide content i18n. |
 
-> **No official theme packs** (ADR-0007). Framework packages do **not** bind a UI kit (ADR-0008); appearance comes from external theme libraries and/or host `renderers`. Legacy `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes` are not product surface; removal is a follow-up.
+> Framework + renderer set: Vue → `@jse/vue` + `@jse/vue-nuxt`; React → `@jse/react` + `@jse/react-shadcn` (ADR-0008). Legacy `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes` are removed.
 
 ## Field-type dual mode (important)
 
@@ -36,8 +38,8 @@ End-to-end integration (install, editing, custom `renderer` / `typeSelector`, at
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { JsonSchemaEditor, type JSONSchema } from "@jse/vue";
-import "@jse/vue/styles.css";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/vue-nuxt";
+import "@jse/vue-nuxt/styles.css";
 
 const schema = ref<JSONSchema>({
   type: "object",
@@ -108,7 +110,7 @@ Provide a renderer set from an external theme library and/or host `renderers` (t
 ## Appearance (external theme / host + optional chrome hooks)
 
 - **Controls**: Pass `renderers` from an external theme library or wrap your design-system components (ADR-0008).
-- **Optional shell CSS**: Import `@jse/vue/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`); or import `@jse/vue/tailwind.css` and pass `:theme` class maps.
+- **Optional shell CSS**: Import `@jse/vue-nuxt/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`); or import `@jse/vue-nuxt/tailwind.css` and pass `:theme` class maps.
 - Do **not** rely on first-party shadcn / Nuxt UI theme packages (ADR-0007).
 
 ## Interactive demos

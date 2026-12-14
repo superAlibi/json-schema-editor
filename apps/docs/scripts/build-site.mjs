@@ -21,9 +21,9 @@ const filters = [
   "@jse/core",
   "@jse/ui-schema",
   "@jse/vue",
-  "@jse/vue-shadcn",
-  "@jse/vue-nuxtui",
+  "@jse/vue-nuxt",
   "@jse/react",
+  "@jse/react-shadcn",
 ];
 
 for (const name of filters) {

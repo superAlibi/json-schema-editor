@@ -59,14 +59,14 @@
 
 | 项 | `@jse/*` |
 | --- | --- |
-| 形态 | pnpm monorepo：`core` / `ui-schema` / `vue` / `vue-shadcn`（+ react/solid 占位）/ `apps/docs` |
+| 形态 | pnpm monorepo：`core` / `ui-schema` / `vue` / `vue-nuxt`（+ react/solid 占位）/ `apps/docs` |
 | 字段类型 | `EditorFieldType = SchemaType \| "enum" \| "oneOf" \| "anyOf" \| "allOf"`（仍缺 `ref`） |
 | 产品枚举（UI `enum`） | labeled Choice：`{ type?, oneOf: [{ const, title?, description? }] }`；`OneOfEditor` |
 | 组合子（UI `oneOf`/`anyOf`/`allOf`） | jsonjoy 风格：`CombinatorEditor` + 默认 `string|number` / `object` 分支 |
 | 判定 | `deriveEditorFieldType`：const-only oneOf / legacy `enum` → `"enum"`；否则有 `oneOf`/`anyOf`/`allOf` → 对应组合子 |
 | 门控 | `enableEnumType`（默认 true）隐藏产品枚举，不影响组合子 |
 | 扩展点 | `label` → `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`；`typePanel`（插槽 + rank；宿主自管参数） |
-| 主题验证包 | `@jse/vue-shadcn`（`shadcnEditorTheme` 替换 key/title 输入） |
+| Vue renderer set | `@jse/vue-nuxt`（Nuxt UI；框架包 `@jse/vue` 无内置 UI） |
 | 源码编辑 | CodeMirror 6 JSON 面板（黑底 / 高亮 / 行号），**无 Monaco** |
 | `$defs` / `$ref` | 类型层有字段，**无 Definitions 编辑 UI / RefEditor** |
 
@@ -129,9 +129,9 @@ jsonjoy **更好**的地方，主要是：
 
 ### P0.5 — 字段行可定制输入 ✅ 已完成（2026-12-07）
 
-- 属性行：内联 **key** + **schema.title**。
-- `titleInput` 扩展点（renderer registry / slot + rank）。
-- 外观走宿主 / 外部 `renderers`（无官方 theme；框架包无内置 UI，见 ADR-0007 / ADR-0008）。
+- 属性行对齐 jsonschema-builder-vue：内联 **key** + **schema.title**。
+- `titleInput` 扩展点（renderer registry / slot + rank）+ `DefaultTitleInput`。
+- Vue 默认可编辑 UI：`@jse/vue-nuxt`；React：`@jse/react-shadcn`（框架包无内置 UI）。
 
 ### P1 — 核心编辑体验
 
@@ -214,5 +214,5 @@ P0 / P0.5 已完成。后续优先：
 ## 9. 参考路径
 
 - 对标：`lovasoa/jsonjoy-builder`（`getEditorType`、`CombinatorEditor`、`DefinitionsEditor`）  
-- 我方：`packages/core/src/schema/oneOf.ts`、`packages/vue/.../OneOfEditor.vue`、`.../CombinatorEditor.vue`、`packages/vue-shadcn/`  
+- 我方：`packages/core/src/schema/oneOf.ts`、`packages/vue-nuxt/.../OneOfEditor.vue`、`.../CombinatorEditor.vue`、`packages/react-shadcn/`
 - 架构总览：[`architecture.md`](./architecture.md)

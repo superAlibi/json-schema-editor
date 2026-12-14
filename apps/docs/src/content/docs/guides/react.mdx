@@ -1,31 +1,28 @@
 ---
 title: React
-description: 安装 @jse/react，渲染第一个 JsonSchemaEditor
+description: 安装 @jse/react + @jse/react-shadcn，渲染第一个 JsonSchemaEditor
 sidebar:
   order: 2
 ---
 
-用 React 18 / 19 时只装 **`@jse/react`**（不要装 `@jse/vue`）。共享的 `@jse/core` / `@jse/ui-schema` 一般由 `@jse/react` 传递依赖。完整说明见 [使用指南 · React](/guides/usage/#2-react)。
+用 React 18 / 19 时安装 **`@jse/react`**（框架）+ **`@jse/react-shadcn`**（shadcn/ui renderer set）；不要装 `@jse/vue`。完整说明见 [使用指南 · React](/guides/usage/#2-react)。
 
 ## 安装
 
 | 包 | 角色 |
 | --- | --- |
-| `@jse/react` | React 框架绑定（peer：`react` / `react-dom` `>= 18`；进行中；无内置 UI kit） |
+| `@jse/react` | React 框架绑定（peer：`react` / `react-dom` `>= 18`） |
+| `@jse/react-shadcn` | shadcn/ui 默认可编辑 UI + `JsonSchemaEditor` |
 
 ```bash
-pnpm add @jse/react react react-dom
+pnpm add @jse/react @jse/react-shadcn react react-dom
 ```
 
-样式按需引入：
+样式按需引入（包入口也会 side-effect 引入）：
 
 ```ts
-import "@jse/react/styles.css";
-import "@jse/react/tokens.css";
-import "@jse/react/tailwind.css";
+import "@jse/react-shadcn/styles.css";
 ```
-
-无官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）；框架包不绑定 UI，外观用外部主题库 / 宿主 `renderers`（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui/)）；壳可用 CSS tokens / `theme` class。
 
 ## 最小示例
 
@@ -33,8 +30,8 @@ React 使用 `schema` + `onSchemaChange`（Context 替代 provide/inject；同�
 
 ```tsx
 import { useState } from "react";
-import { JsonSchemaEditor, type JSONSchema } from "@jse/react";
-import "@jse/react/styles.css";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/react-shadcn";
+import "@jse/react-shadcn/styles.css";
 
 export function App() {
   const [schema, setSchema] = useState<JSONSchema>({

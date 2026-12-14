@@ -95,7 +95,7 @@ main:has(.jse-demo-page) {
 }
 
 /* Keep demo / editor chrome free of Starlight link & list styling.
- * Kit dark colors live in vue-shadcn / vue-nuxtui CSS (no docs !important overrides).
+ * Kit dark colors live in @jse/vue-nuxt CSS (no docs !important overrides).
  */
 .demo-island-shell :where(a) {
   color: inherit;
