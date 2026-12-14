@@ -5,7 +5,7 @@ import {
   rankWith,
   schemaHasRef,
   type EditorRendererEntry,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import { type Component, markRaw } from "vue";
 import ArrayEditor from "../components/editor/types/ArrayEditor.vue";
 import BooleanEditor from "../components/editor/types/BooleanEditor.vue";

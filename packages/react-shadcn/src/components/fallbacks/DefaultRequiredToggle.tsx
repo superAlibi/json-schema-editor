@@ -1,6 +1,6 @@
-import type { RequiredToggleContext } from "@jse/ui-schema";
+import type { RequiredToggleContext } from "@jse-editor/ui-schema";
 import type { FC } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 
 export const DefaultRequiredToggle: FC<RequiredToggleContext> = ({
   readOnly,

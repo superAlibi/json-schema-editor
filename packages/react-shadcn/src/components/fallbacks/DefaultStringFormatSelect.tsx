@@ -1,6 +1,6 @@
-import type { StringFormatContext } from "@jse/ui-schema";
+import type { StringFormatContext } from "@jse-editor/ui-schema";
 import { type FC, useId } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseSelect } from "../primitives/JseSelect.tsx";
 
 export const DefaultStringFormatSelect: FC<StringFormatContext> = (props) => {

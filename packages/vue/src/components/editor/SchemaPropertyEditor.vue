@@ -11,8 +11,8 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   validateFieldName,
-} from "@jse/core";
-import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse/ui-schema";
+} from "@jse-editor/core";
+import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse-editor/ui-schema";
 import { computed, ref, useId, watch } from "vue";
 import { canExpandPropertyBody, resolveLabelEntry, resolveTypePanelEntry, shouldHidePropertyMeta, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { usePropertyExpanded } from "../../composables/usePropertyExpand.ts";

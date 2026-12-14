@@ -1,6 +1,6 @@
-import { createSchemaFromJson, type JSONSchema } from "@jse/core";
+import { createSchemaFromJson, type JSONSchema } from "@jse-editor/core";
 import { type FC, useState } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseButton } from "../primitives/JseButton.tsx";
 import { JseDialog } from "../primitives/JseDialog.tsx";
 

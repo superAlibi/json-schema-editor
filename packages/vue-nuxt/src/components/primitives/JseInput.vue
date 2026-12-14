@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { mergeThemeClass, useThemeClasses } from "@jse/vue";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/vue";
 
 const props = withDefaults(
   defineProps<{

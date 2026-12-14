@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
 
 export type JseChipProps = {
   label: string;

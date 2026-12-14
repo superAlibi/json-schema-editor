@@ -24,7 +24,7 @@ UI-layer design in this repository also references:
    RJSF Team — UI Schema / widgets / fields patterns
 
 Substantial architectural changes in this repository include:
-- Splitting framework-agnostic schema logic into `@jse/core`
+- Splitting framework-agnostic schema logic into `@jse-editor/core`
 - Replacing PrimeVue UI primitives with dependency-free accessible primitives
 - Introducing `--jse-*` semantic CSS variables and Tailwind CSS v4 presets
 - Dual-mode field types: UI `enum` stores labeled oneOf Choice
@@ -34,5 +34,5 @@ Substantial architectural changes in this repository include:
   `typeSelector`) with safe fallbacks, `markRaw` protection, and atomic batch
   labeled-oneOf updates
 - Property-row UX aligned with jsonschema-builder-vue (inline key + schema.title)
-- Framework / renderer-set split: `@jse/vue` + `@jse/vue-nuxt`, `@jse/react` + `@jse/react-shadcn`
+- Framework / renderer-set split: `@jse-editor/vue` + `@jse-editor/vue-nuxt`, `@jse-editor/react` + `@jse-editor/react-shadcn`
 - Exposing `integer` in type selection UI

@@ -18,17 +18,17 @@ function run(command, args, cwd = repoRoot) {
 }
 
 const filters = [
-  "@jse/core",
-  "@jse/ui-schema",
-  "@jse/vue",
-  "@jse/vue-nuxt",
-  "@jse/react",
-  "@jse/react-shadcn",
+  "@jse-editor/core",
+  "@jse-editor/ui-schema",
+  "@jse-editor/vue",
+  "@jse-editor/vue-nuxt",
+  "@jse-editor/react",
+  "@jse-editor/react-shadcn",
 ];
 
 for (const name of filters) {
   run("pnpm", ["--filter", name, "build"]);
 }
 
-run("pnpm", ["--filter", "@jse/docs", "build"], repoRoot);
+run("pnpm", ["--filter", "@jse-editor/docs", "build"], repoRoot);
 console.log("\nStatic site ready: apps/docs/dist");

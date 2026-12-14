@@ -4,9 +4,9 @@ import {
   type JSONSchema,
   type ObjectJSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseInput from "../../primitives/JseInput.vue";
 
 const props = withDefaults(

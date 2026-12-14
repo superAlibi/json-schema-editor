@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { type EditorFieldType, listEditorFieldTypes } from "@jse/core";
-import type { JSONSchema } from "@jse/core";
+import { type EditorFieldType, listEditorFieldTypes } from "@jse-editor/core";
+import type { JSONSchema } from "@jse-editor/core";
 import { computed } from "vue";
 import { dispatchAtPath, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 

@@ -4,7 +4,7 @@ import {
   type JSONSchema,
   type ObjectJSONSchema,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
 
 /**

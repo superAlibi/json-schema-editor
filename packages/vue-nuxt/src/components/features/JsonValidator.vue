@@ -4,9 +4,9 @@ import {
   type SchemaValidator,
   type ValidationResult,
   validateJson,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, ref } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseDialog from "../primitives/JseDialog.vue";
 

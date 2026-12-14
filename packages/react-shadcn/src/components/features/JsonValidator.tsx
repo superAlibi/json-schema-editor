@@ -3,9 +3,9 @@ import {
   type SchemaValidator,
   type ValidationResult,
   validateJson,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useMemo, useState } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseButton } from "../primitives/JseButton.tsx";
 import { JseDialog } from "../primitives/JseDialog.tsx";
 

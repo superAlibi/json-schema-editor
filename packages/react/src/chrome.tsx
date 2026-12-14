@@ -12,7 +12,7 @@ export type AddFieldButtonProps = {
 };
 
 /**
- * Theme packs (e.g. `@jse/react-shadcn`) provide the concrete Add Field control.
+ * Theme packs (e.g. `@jse-editor/react-shadcn`) provide the concrete Add Field control.
  * Shell editors consume it — the framework package does not ship the widget.
  */
 export const AddFieldButtonContext = createContext<

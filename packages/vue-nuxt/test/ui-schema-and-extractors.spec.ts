@@ -1,4 +1,4 @@
-import { defineRendererEntry, isSlot, rankWith } from "@jse/ui-schema";
+import { defineRendererEntry, isSlot, rankWith } from "@jse-editor/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";

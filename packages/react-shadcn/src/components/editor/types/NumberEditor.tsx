@@ -4,9 +4,9 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useId } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseNumberInput } from "../../primitives/JseNumberInput.tsx";
 
 type NumberProperty =

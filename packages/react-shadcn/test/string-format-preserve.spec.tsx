@@ -1,4 +1,4 @@
-import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import type { JSONSchema, ObjectJSONSchema } from "@jse-editor/core";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";

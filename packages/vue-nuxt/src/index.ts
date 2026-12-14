@@ -20,7 +20,7 @@ export type {
   ValidationError,
   ValidationResult,
   ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 export {
   BUILTIN_STRING_FORMATS,
   buildValidationTree,
@@ -37,7 +37,7 @@ export {
   resolveStringFormats,
   validateJson,
   zh,
-} from "@jse/core";
+} from "@jse-editor/core";
 
 export type {
   DeleteButtonContext,
@@ -59,7 +59,7 @@ export type {
   TitleInputContext,
   TypePanelContext,
   TypeSelectorContext,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 export {
   and,
   createRendererRegistry,
@@ -76,16 +76,16 @@ export {
   rankWith,
   schemaTypeIs,
   STRING_PANEL_CHILD_SLOTS,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 
-/** Re-export framework wiring from `@jse/vue` for a single import path. */
+/** Re-export framework wiring from `@jse-editor/vue` for a single import path. */
 export type {
   ProvideEditorRenderersOptions,
   PropertyExpandApi,
   PropertyNodeInfo,
   ResolvedEditorRenderers,
   VueSchemaStore,
-} from "@jse/vue";
+} from "@jse-editor/vue";
 export {
   canExpandPropertyBody,
   createVueSchemaStore,
@@ -117,7 +117,7 @@ export {
   useSchemaStore,
   useThemeClasses,
   useTranslation,
-} from "@jse/vue";
+} from "@jse-editor/vue";
 
 export { default as AddFieldButton } from "./components/editor/AddFieldButton.vue";
 export { default as JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.vue";
@@ -139,7 +139,7 @@ export {
   TitleInputField,
   TypeSelectField,
   AddFieldButtonKey,
-} from "@jse/vue";
+} from "@jse-editor/vue";
 export { default as ArrayEditor } from "./components/editor/types/ArrayEditor.vue";
 export { default as BooleanEditor } from "./components/editor/types/BooleanEditor.vue";
 export { default as CombinatorEditor } from "./components/editor/types/CombinatorEditor.vue";

@@ -3,7 +3,7 @@ import {
   getRootType,
   type JSONSchema,
   resolveRootTypeControl,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { onBeforeUnmount, type Ref, type WatchStopHandle, watch } from "vue";
 import type { VueSchemaStore } from "./useSchemaStore.ts";
 

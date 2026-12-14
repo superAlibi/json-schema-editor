@@ -3,7 +3,7 @@ import type {
   JSONSchema,
   OneOfOption,
   OneOfValueType,
-} from "@jse/core";
+} from "@jse-editor/core";
 
 /** Patch payload for schema.title / schema.description owned by a key renderer. */
 export interface KeyInputMetaPatch {

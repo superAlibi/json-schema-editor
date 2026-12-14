@@ -1,4 +1,4 @@
-import { en, type Translation } from "@jse/core";
+import { en, type Translation } from "@jse-editor/core";
 import {
   type ComputedRef,
   computed,

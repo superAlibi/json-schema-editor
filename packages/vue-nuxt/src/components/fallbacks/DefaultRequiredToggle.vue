@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { RequiredToggleContext } from "@jse/ui-schema";
-import { useTranslation } from "@jse/vue";
+import type { RequiredToggleContext } from "@jse-editor/ui-schema";
+import { useTranslation } from "@jse-editor/vue";
 
 const props = defineProps<RequiredToggleContext>();
 const t = useTranslation();

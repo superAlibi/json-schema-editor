@@ -1,9 +1,9 @@
 {
-  "name": "@jse/vue-nuxt",
+  "name": "@jse-editor/vue-nuxt",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "Nuxt UI–styled Vue renderer set and JsonSchemaEditor for @jse/vue (framework + theme split)",
+  "description": "Nuxt UI–styled Vue renderer set and JsonSchemaEditor for @jse-editor/vue (framework + theme split)",
   "sideEffects": [
     "*.css"
   ],
@@ -28,9 +28,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@jse/core": "workspace:*",
-    "@jse/ui-schema": "workspace:*",
-    "@jse/vue": "workspace:*",
+    "@jse-editor/core": "workspace:*",
+    "@jse-editor/ui-schema": "workspace:*",
+    "@jse-editor/vue": "workspace:*",
     "lucide-vue-next": "^0.562.0"
   },
   "peerDependencies": {

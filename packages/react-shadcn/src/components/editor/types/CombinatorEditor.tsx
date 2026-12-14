@@ -11,15 +11,15 @@ import {
   type ObjectJSONSchema,
   setCombinatorBranches,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { ChevronDown, ChevronRight, CirclePlus, X } from "lucide-react";
 import { type FC, useMemo, useState } from "react";
-import { useEditorRenderers } from "@jse/react";
-import { useTranslation } from "@jse/react";
+import { useEditorRenderers } from "@jse-editor/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseButton } from "../../primitives/JseButton.tsx";
 import { JseInput } from "../../primitives/JseInput.tsx";
 import { TypeDropdown } from "../TypeDropdown.tsx";
-import { TypeEditor } from "@jse/react";
+import { TypeEditor } from "@jse-editor/react";
 
 export type CombinatorEditorProps = {
   schema: JSONSchema;

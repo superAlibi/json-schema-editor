@@ -17,7 +17,7 @@ export type {
   ValidationError,
   ValidationResult,
   ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 export {
   BUILTIN_STRING_FORMATS,
   buildValidationTree,
@@ -34,7 +34,7 @@ export {
   resolveStringFormats,
   validateJson,
   zh,
-} from "@jse/core";
+} from "@jse-editor/core";
 
 export type {
   DeleteButtonContext,
@@ -56,7 +56,7 @@ export type {
   TitleInputContext,
   TypePanelContext,
   TypeSelectorContext,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 export {
   and,
   createRendererRegistry,
@@ -73,7 +73,7 @@ export {
   rankWith,
   schemaTypeIs,
   STRING_PANEL_CHILD_SLOTS,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 
 export type {
   ProvideEditorRenderersOptions,

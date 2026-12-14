@@ -3,9 +3,9 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useId } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseSwitch } from "../../primitives/JseSwitch.tsx";
 
 export type BooleanEditorProps = {

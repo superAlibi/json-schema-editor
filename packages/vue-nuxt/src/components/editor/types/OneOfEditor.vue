@@ -10,9 +10,9 @@ import {
   type OneOfValueType,
   readOneOfOptions,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import DefaultOneOfInput from "../../fallbacks/DefaultOneOfInput.vue";
 import JseSelect from "../../primitives/JseSelect.vue";
 

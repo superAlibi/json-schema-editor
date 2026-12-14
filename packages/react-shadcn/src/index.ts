@@ -20,7 +20,7 @@ export type {
   ValidationError,
   ValidationResult,
   ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 export {
   BUILTIN_STRING_FORMATS,
   buildValidationTree,
@@ -37,7 +37,7 @@ export {
   resolveStringFormats,
   validateJson,
   zh,
-} from "@jse/core";
+} from "@jse-editor/core";
 
 export type {
   DeleteButtonContext,
@@ -59,7 +59,7 @@ export type {
   TitleInputContext,
   TypePanelContext,
   TypeSelectorContext,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 export {
   and,
   createRendererRegistry,
@@ -76,9 +76,9 @@ export {
   rankWith,
   schemaTypeIs,
   STRING_PANEL_CHILD_SLOTS,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 
-/** Re-export framework wiring from `@jse/react` for a single import path. */
+/** Re-export framework wiring from `@jse-editor/react` for a single import path. */
 export type {
   PropertyExpandApi,
   PropertyNodeInfo,
@@ -86,7 +86,7 @@ export type {
   ReactRenderer,
   ReactSchemaStore,
   ResolvedEditorRenderers,
-} from "@jse/react";
+} from "@jse-editor/react";
 export {
   canExpandPropertyBody,
   createReactSchemaStore,
@@ -120,7 +120,7 @@ export {
   useSchemaStore,
   useThemeClasses,
   useTranslation,
-} from "@jse/react";
+} from "@jse-editor/react";
 
 export { AddFieldButton } from "./components/editor/AddFieldButton.tsx";
 export { JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.tsx";
@@ -145,7 +145,7 @@ export {
   TypeSelectField,
   AddFieldButtonProvider,
   useAddFieldButton,
-} from "@jse/react";
+} from "@jse-editor/react";
 export { ArrayEditor } from "./components/editor/types/ArrayEditor.tsx";
 export { BooleanEditor } from "./components/editor/types/BooleanEditor.tsx";
 export { CombinatorEditor } from "./components/editor/types/CombinatorEditor.tsx";

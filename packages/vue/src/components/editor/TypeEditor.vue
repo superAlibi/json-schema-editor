@@ -4,7 +4,7 @@ import {
   type JSONSchema,
   type ObjectJSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed } from "vue";
 import { resolveTypePanelEntry, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 

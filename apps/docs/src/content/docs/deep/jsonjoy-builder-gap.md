@@ -9,7 +9,7 @@ sidebar:
 > 源文件仍在仓库 `docs/jsonjoy-builder-gap.md`；本页由 sync 生成。
 
 对标仓库：[lovasoa/jsonjoy-builder](https://github.com/lovasoa/jsonjoy-builder)（npm `1.0.4`）  
-我方仓库：本 monorepo `main`（`@jse/*`）  
+我方仓库：本 monorepo `main`（`@jse-editor/*`）  
 产品偏好：产品「枚举」= labeled `oneOf`；UI「oneOf/anyOf/allOf」= jsonjoy 组合子；默认 key/title 可自定义。**无官方 theme pack**（外观交给宿主 UI + renderers；见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。
 
 > P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。交互案例：`pnpm docs` → `0.0.0.0:4320`。
@@ -65,16 +65,16 @@ sidebar:
 
 ## 2. 我方当前状态（双轨已落地）
 
-| 项 | `@jse/*` |
+| 项 | `@jse-editor/*` |
 | --- | --- |
-| 形态 | pnpm monorepo：`core` / `ui-schema` / `vue` / `vue-shadcn`（+ react/solid 占位）/ `apps/docs` |
+| 形态 | pnpm monorepo：`core` / `ui-schema` / `vue` / `vue-nuxt`（+ react/solid 占位）/ `apps/docs` |
 | 字段类型 | `EditorFieldType = SchemaType \| "enum" \| "oneOf" \| "anyOf" \| "allOf"`（仍缺 `ref`） |
 | 产品枚举（UI `enum`） | labeled Choice：`{ type?, oneOf: [{ const, title?, description? }] }`；`OneOfEditor` |
 | 组合子（UI `oneOf`/`anyOf`/`allOf`） | jsonjoy 风格：`CombinatorEditor` + 默认 `string|number` / `object` 分支 |
 | 判定 | `deriveEditorFieldType`：const-only oneOf / legacy `enum` → `"enum"`；否则有 `oneOf`/`anyOf`/`allOf` → 对应组合子 |
 | 门控 | `enableEnumType`（默认 true）隐藏产品枚举，不影响组合子 |
 | 扩展点 | `label` → `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`；`typePanel`（插槽 + rank；宿主自管参数） |
-| 主题验证包 | `@jse/vue-shadcn`（`shadcnEditorTheme` 替换 key/title 输入） |
+| Vue renderer set | `@jse-editor/vue-nuxt`（Nuxt UI；框架包 `@jse-editor/vue` 无内置 UI） |
 | 源码编辑 | CodeMirror 6 JSON 面板（黑底 / 高亮 / 行号），**无 Monaco** |
 | `$defs` / `$ref` | 类型层有字段，**无 Definitions 编辑 UI / RefEditor** |
 
@@ -137,9 +137,9 @@ jsonjoy **更好**的地方，主要是：
 
 ### P0.5 — 字段行可定制输入 ✅ 已完成（2026-12-07）
 
-- 属性行：内联 **key** + **schema.title**。
-- `titleInput` 扩展点（renderer registry / slot + rank）。
-- 外观走宿主 / 外部 `renderers`（无官方 theme；框架包无内置 UI，见 ADR-0007 / ADR-0008）。
+- 属性行对齐 jsonschema-builder-vue：内联 **key** + **schema.title**。
+- `titleInput` 扩展点（renderer registry / slot + rank）+ `DefaultTitleInput`。
+- Vue 默认可编辑 UI：`@jse-editor/vue-nuxt`；React：`@jse-editor/react-shadcn`（框架包无内置 UI）。
 
 ### P1 — 核心编辑体验
 
@@ -179,12 +179,12 @@ jsonjoy **更好**的地方，主要是：
 
 | jsonjoy 符号 | 建议落点（我方） | 说明 |
 | --- | --- | --- |
-| `SchemaEditorType` | `@jse/core` `EditorFieldType` 扩展 | 含 anyOf/allOf/ref；另留 Choice |
+| `SchemaEditorType` | `@jse-editor/core` `EditorFieldType` 扩展 | 含 anyOf/allOf/ref；另留 Choice |
 | `getEditorType` | 替代/增强 `deriveEditorFieldType` | 组合子优先于 `type` |
-| `CombinatorEditor` + `Combinator` | `@jse/vue` `types/CombinatorEditor.vue` | anyOf/oneOf/allOf 共用 |
+| `CombinatorEditor` + `Combinator` | `@jse-editor/vue` `types/CombinatorEditor.vue` | anyOf/oneOf/allOf 共用 |
 | `DEFAULT_SCHEMAS` | `convertFieldType` / `createFieldSchema` | 默认分支形状 |
-| `DefinitionsEditor` / refUtils | 新模块 `@jse/core` + vue 编辑器 | `$defs` CRUD |
-| i18n：`oneOfAddOption` 等 | `@jse/core` i18n | 键名可直接抄语义 |
+| `DefinitionsEditor` / refUtils | 新模块 `@jse-editor/core` + vue 编辑器 | `$defs` CRUD |
+| i18n：`oneOfAddOption` 等 | `@jse-editor/core` i18n | 键名可直接抄语义 |
 | Registry slots `FieldFrame`… | 可选，后期 | 与现有 renderer registry 不同轴，可并存 |
 | `enum` 约束编辑 | **不直接移植** | 与偏好冲突；用 Choice 替代 |
 
@@ -222,5 +222,5 @@ P0 / P0.5 已完成。后续优先：
 ## 9. 参考路径
 
 - 对标：`lovasoa/jsonjoy-builder`（`getEditorType`、`CombinatorEditor`、`DefinitionsEditor`）  
-- 我方：`packages/core/src/schema/oneOf.ts`、`packages/vue/.../OneOfEditor.vue`、`.../CombinatorEditor.vue`、`packages/vue-shadcn/`  
+- 我方：`packages/core/src/schema/oneOf.ts`、`packages/vue-nuxt/.../OneOfEditor.vue`、`.../CombinatorEditor.vue`、`packages/react-shadcn/`
 - 架构总览：[`architecture.md`](/deep/architecture/)

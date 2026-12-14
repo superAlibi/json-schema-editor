@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type JSONSchema } from "@jse/core";
+import { type JSONSchema } from "@jse-editor/core";
 import { computed, inject, ref } from "vue";
 import LiveFormPreview from "../components/LiveFormPreview.vue";
 import { initialDataSchema } from "../lib/sampleData.ts";

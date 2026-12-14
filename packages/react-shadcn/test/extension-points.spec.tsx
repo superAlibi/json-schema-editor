@@ -1,5 +1,5 @@
-import type { ObjectJSONSchema } from "@jse/core";
-import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse/ui-schema";
+import type { ObjectJSONSchema } from "@jse-editor/core";
+import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse-editor/ui-schema";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { type FC, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +12,7 @@ import type {
   TitleInputContext,
   TypePanelContext,
   TypeSelectorContext,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 
 const CustomKeyPicker: FC<KeyInputContext> = (props) => (
   <div data-custom-key-picker={props.mode}>

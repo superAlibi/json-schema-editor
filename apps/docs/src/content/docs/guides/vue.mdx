@@ -1,27 +1,27 @@
 ---
 title: Vue
-description: 安装 @jse/vue + @jse/vue-nuxt，渲染第一个 JsonSchemaEditor
+description: 安装 @jse-editor/vue + @jse-editor/vue-nuxt，渲染第一个 JsonSchemaEditor
 sidebar:
   order: 1
 ---
 
-用 Vue 3 时安装 **`@jse/vue`**（框架）+ **`@jse/vue-nuxt`**（Nuxt UI renderer set）；不要装 `@jse/react`。完整说明见 [使用指南 · Vue](/guides/usage/#1-vue)。
+用 Vue 3 时安装 **`@jse-editor/vue`**（框架）+ **`@jse-editor/vue-nuxt`**（Nuxt UI renderer set）；不要装 `@jse-editor/react`。完整说明见 [使用指南 · Vue](/guides/usage/#1-vue)。
 
 ## 安装
 
 | 包 | 角色 |
 | --- | --- |
-| `@jse/vue` | Vue 3 框架绑定（peer：`vue >= 3.4`） |
-| `@jse/vue-nuxt` | Nuxt UI 默认可编辑 UI + `JsonSchemaEditor` |
+| `@jse-editor/vue` | Vue 3 框架绑定（peer：`vue >= 3.4`） |
+| `@jse-editor/vue-nuxt` | Nuxt UI 默认可编辑 UI + `JsonSchemaEditor` |
 
 ```bash
-pnpm add @jse/vue @jse/vue-nuxt vue
+pnpm add @jse-editor/vue @jse-editor/vue-nuxt vue
 ```
 
 样式按需引入（包入口也会 side-effect 引入）：
 
 ```ts
-import "@jse/vue-nuxt/styles.css";
+import "@jse-editor/vue-nuxt/styles.css";
 ```
 
 ## 最小示例
@@ -31,8 +31,8 @@ import "@jse/vue-nuxt/styles.css";
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { JsonSchemaEditor, type JSONSchema } from "@jse/vue-nuxt";
-import "@jse/vue-nuxt/styles.css";
+import { JsonSchemaEditor, type JSONSchema } from "@jse-editor/vue-nuxt";
+import "@jse-editor/vue-nuxt/styles.css";
 
 const schema = ref<JSONSchema>({
   type: "object",

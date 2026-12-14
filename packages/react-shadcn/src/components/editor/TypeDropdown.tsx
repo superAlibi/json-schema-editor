@@ -3,8 +3,8 @@ import {
   getTypeBadgeClass,
   getTypeLabel,
   listEditorFieldTypes,
-} from "@jse/core";
-import type { TypeSelectorContext } from "@jse/ui-schema";
+} from "@jse-editor/core";
+import type { TypeSelectorContext } from "@jse-editor/ui-schema";
 import { ChevronDown } from "lucide-react";
 import {
   type CSSProperties,
@@ -15,9 +15,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { useEditorRenderers } from "@jse/react";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
-import { useTranslation } from "@jse/react";
+import { useEditorRenderers } from "@jse-editor/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
+import { useTranslation } from "@jse-editor/react";
 
 export type TypeDropdownProps = Partial<TypeSelectorContext> & {
   modelValue: EditorFieldType;

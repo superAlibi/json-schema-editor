@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cn } from "@jse/core";
+import { cn } from "@jse-editor/core";
 import { computed, onMounted, ref } from "vue";
 
 const props = withDefaults(

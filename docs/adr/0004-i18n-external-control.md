@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-编辑器 UI 文案已集中在 `@jse/core` 的 `Translation` 目录（内置 `en` / `zh`），Vue / React 通过 `provideTranslation` / `TranslationProvider` 下发**完整** catalog。
+编辑器 UI 文案已集中在 `@jse-editor/core` 的 `Translation` 目录（内置 `en` / `zh`），Vue / React 通过 `provideTranslation` / `TranslationProvider` 下发**完整** catalog。
 
 集成方需要的是**可选的外部控制面**，而不是再引入一套完整 i18n 运行时（无 vue-i18n / react-intl 依赖）：
 
@@ -26,7 +26,7 @@ Accepted
 
 ## Decision
 
-1. **`@jse/core` 拥有文案目录与解析**：
+1. **`@jse-editor/core` 拥有文案目录与解析**：
    - 类型：`Translation`（全量 catalog）、`MessageKey`、`MessageOverrides`（`Partial<Translation>`）、`I18nConfig`（`locale?` + `messages?`）、`LocaleCode`。
    - 常量：`DEFAULT_LOCALE = "en"`；内置至少注册 `"en"`、`"zh"`。
    - 纯函数：

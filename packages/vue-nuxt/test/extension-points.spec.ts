@@ -1,5 +1,5 @@
-import type { ObjectJSONSchema } from "@jse/core";
-import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse/ui-schema";
+import type { ObjectJSONSchema } from "@jse-editor/core";
+import { defineRendererEntry, fieldTypeIs, isSlot, rankWith } from "@jse-editor/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";

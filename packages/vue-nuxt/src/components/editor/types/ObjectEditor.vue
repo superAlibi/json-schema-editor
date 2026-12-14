@@ -4,13 +4,13 @@ import {
   isBooleanSchema,
   type JSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed } from "vue";
-import { useSchemaStore } from "@jse/vue";
-import { useTranslation } from "@jse/vue";
+import { useSchemaStore } from "@jse-editor/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseButton from "../../primitives/JseButton.vue";
 import AddFieldButton from "../AddFieldButton.vue";
-import { SchemaPropertyEditor } from "@jse/vue";
+import { SchemaPropertyEditor } from "@jse-editor/vue";
 
 const props = withDefaults(
   defineProps<{

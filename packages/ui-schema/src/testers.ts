@@ -1,5 +1,5 @@
-import type { EditorFieldType, JSONSchema } from "@jse/core";
-import { isObjectSchema } from "@jse/core";
+import type { EditorFieldType, JSONSchema } from "@jse-editor/core";
+import { isObjectSchema } from "@jse-editor/core";
 import type { EditorRenderContext, EditorSlot, RankedTester } from "./types.ts";
 
 /** Tester result meaning "this renderer cannot handle the context". */

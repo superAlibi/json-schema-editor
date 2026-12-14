@@ -1,4 +1,4 @@
-import { type EditorFieldType, listEditorFieldTypes, type JSONSchema } from "@jse/core";
+import { type EditorFieldType, listEditorFieldTypes, type JSONSchema } from "@jse-editor/core";
 import { createElement, type FC, useCallback, useMemo } from "react";
 import { dispatchAtPath, useEditorRenderers } from "../../hooks/useEditorRenderers.ts";
 

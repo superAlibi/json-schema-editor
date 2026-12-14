@@ -9,8 +9,8 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
-import { TypeEditor, TypeSelectField, useEditorRenderers } from "@jse/vue-nuxt";
+} from "@jse-editor/core";
+import { TypeEditor, TypeSelectField, useEditorRenderers } from "@jse-editor/vue-nuxt";
 import { computed, inject, ref, useId } from "vue";
 import { PLAYGROUND_LOCALE_KEY, type ShellLocale } from "../shellI18n.ts";
 

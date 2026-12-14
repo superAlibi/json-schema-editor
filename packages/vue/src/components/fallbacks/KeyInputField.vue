@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { JSONSchema } from "@jse/core";
-import type { KeyInputContext } from "@jse/ui-schema";
+import type { JSONSchema } from "@jse-editor/core";
+import type { KeyInputContext } from "@jse-editor/ui-schema";
 import { computed } from "vue";
 import { dispatchAtPath, useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 

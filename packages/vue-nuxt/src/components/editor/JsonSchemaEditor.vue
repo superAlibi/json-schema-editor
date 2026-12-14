@@ -5,16 +5,16 @@ import type {
   LocaleCode,
   MessageOverrides,
   StringFormatsConfig,
-} from "@jse/core";
+} from "@jse-editor/core";
 import type {
   EditorRendererEntry,
   EditorThemeClasses,
   EditorThemePreset,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import {
   AddFieldButtonKey,
   JsonSchemaEditor as JsonSchemaEditorShell,
-} from "@jse/vue";
+} from "@jse-editor/vue";
 import { type Component, computed, provide } from "vue";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import AddFieldButton from "./AddFieldButton.vue";

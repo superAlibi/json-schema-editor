@@ -32,22 +32,22 @@ importers:
       '@astrojs/vue':
         specifier: ^5.1.0
         version: 5.1.4(@types/node@22.20.7)(astro@5.18.2(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.3)(typescript@5.9.3)(yaml@2.9.1))(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.3)(vue@3.5.47(typescript@5.9.3))(yaml@2.9.1)
-      '@jse/core':
+      '@jse-editor/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@jse/react':
+      '@jse-editor/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@jse/react-shadcn':
+      '@jse-editor/react-shadcn':
         specifier: workspace:*
         version: link:../../packages/react-shadcn
-      '@jse/ui-schema':
+      '@jse-editor/ui-schema':
         specifier: workspace:*
         version: link:../../packages/ui-schema
-      '@jse/vue':
+      '@jse-editor/vue':
         specifier: workspace:*
         version: link:../../packages/vue
-      '@jse/vue-nuxt':
+      '@jse-editor/vue-nuxt':
         specifier: workspace:*
         version: link:../../packages/vue-nuxt
       astro:
@@ -123,10 +123,10 @@ importers:
       '@codemirror/view':
         specifier: ^6.44.2
         version: 6.44.2
-      '@jse/core':
+      '@jse-editor/core':
         specifier: workspace:*
         version: link:../core
-      '@jse/ui-schema':
+      '@jse-editor/ui-schema':
         specifier: workspace:*
         version: link:../ui-schema
       lucide-react:
@@ -160,13 +160,13 @@ importers:
 
   packages/react-shadcn:
     dependencies:
-      '@jse/core':
+      '@jse-editor/core':
         specifier: workspace:*
         version: link:../core
-      '@jse/react':
+      '@jse-editor/react':
         specifier: workspace:*
         version: link:../react
-      '@jse/ui-schema':
+      '@jse-editor/ui-schema':
         specifier: workspace:*
         version: link:../ui-schema
       lucide-react:
@@ -203,7 +203,7 @@ importers:
 
   packages/ui-schema:
     dependencies:
-      '@jse/core':
+      '@jse-editor/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -234,10 +234,10 @@ importers:
       '@codemirror/view':
         specifier: ^6.44.2
         version: 6.44.2
-      '@jse/core':
+      '@jse-editor/core':
         specifier: workspace:*
         version: link:../core
-      '@jse/ui-schema':
+      '@jse-editor/ui-schema':
         specifier: workspace:*
         version: link:../ui-schema
       lucide-vue-next:
@@ -268,13 +268,13 @@ importers:
 
   packages/vue-nuxt:
     dependencies:
-      '@jse/core':
+      '@jse-editor/core':
         specifier: workspace:*
         version: link:../core
-      '@jse/ui-schema':
+      '@jse-editor/ui-schema':
         specifier: workspace:*
         version: link:../ui-schema
-      '@jse/vue':
+      '@jse-editor/vue':
         specifier: workspace:*
         version: link:../vue
       lucide-vue-next:

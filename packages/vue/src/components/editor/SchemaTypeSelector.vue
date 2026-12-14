@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type EditorFieldType, listEditorFieldTypes } from "@jse/core";
+import { type EditorFieldType, listEditorFieldTypes } from "@jse-editor/core";
 import { computed } from "vue";
 import { useEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";

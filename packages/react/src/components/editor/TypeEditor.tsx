@@ -3,7 +3,7 @@ import {
   type JSONSchema,
   type ObjectJSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { createElement, type FC, useMemo } from "react";
 import { resolveTypePanelEntry, useEditorRenderers } from "../../hooks/useEditorRenderers.ts";
 

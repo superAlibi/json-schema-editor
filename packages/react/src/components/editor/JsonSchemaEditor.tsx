@@ -4,14 +4,14 @@ import type {
   LocaleCode,
   MessageOverrides,
   StringFormatsConfig,
-} from "@jse/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse/core";
+} from "@jse-editor/core";
+import { resolveMessages, resolveRootTypeControl } from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   mergeThemePresets,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import { Maximize2, Minimize2 } from "lucide-react";
 import {
   type ComponentType,
@@ -53,7 +53,7 @@ export type JsonSchemaEditorProps = {
   showJsonEditor?: boolean;
   showFullscreen?: boolean;
   /**
-   * Lowest-rank built-in entries. Theme packs (e.g. `@jse/react-shadcn`) pass their
+   * Lowest-rank built-in entries. Theme packs (e.g. `@jse-editor/react-shadcn`) pass their
    * renderer set here; the framework shell does not ship defaults.
    */
   defaultRenderers?: EditorRendererEntry<ComponentType<any>>[];
@@ -67,7 +67,7 @@ export type JsonSchemaEditorProps = {
   /**
    * Customize string `format` options.
    * Pass a string to append one format, or an array to replace all built-ins.
-   * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
+   * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse-editor/core`.
    */
   stringFormats?: StringFormatsConfig;
   /** Optional locale (`en` / `zh` / registered). See ADR-0004. */

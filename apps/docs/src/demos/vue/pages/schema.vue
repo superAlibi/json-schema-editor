@@ -3,8 +3,8 @@ import {
   ALL_EDITOR_FIELD_TYPES,
   type EditorFieldType,
   type JSONSchema,
-} from "@jse/core";
-import { JsonSchemaEditor, JsonValidator, SchemaInferencer } from "@jse/vue-nuxt";
+} from "@jse-editor/core";
+import { JsonSchemaEditor, JsonValidator, SchemaInferencer } from "@jse-editor/vue-nuxt";
 import { computed, inject, ref } from "vue";
 import { initialDataSchema } from "../lib/sampleData.ts";
 import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";

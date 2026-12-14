@@ -1,27 +1,27 @@
 ---
 title: React
-description: 安装 @jse/react + @jse/react-shadcn，渲染第一个 JsonSchemaEditor
+description: 安装 @jse-editor/react + @jse-editor/react-shadcn，渲染第一个 JsonSchemaEditor
 sidebar:
   order: 2
 ---
 
-用 React 18 / 19 时安装 **`@jse/react`**（框架）+ **`@jse/react-shadcn`**（shadcn/ui renderer set）；不要装 `@jse/vue`。完整说明见 [使用指南 · React](/guides/usage/#2-react)。
+用 React 18 / 19 时安装 **`@jse-editor/react`**（框架）+ **`@jse-editor/react-shadcn`**（shadcn/ui renderer set）；不要装 `@jse-editor/vue`。完整说明见 [使用指南 · React](/guides/usage/#2-react)。
 
 ## 安装
 
 | 包 | 角色 |
 | --- | --- |
-| `@jse/react` | React 框架绑定（peer：`react` / `react-dom` `>= 18`） |
-| `@jse/react-shadcn` | shadcn/ui 默认可编辑 UI + `JsonSchemaEditor` |
+| `@jse-editor/react` | React 框架绑定（peer：`react` / `react-dom` `>= 18`） |
+| `@jse-editor/react-shadcn` | shadcn/ui 默认可编辑 UI + `JsonSchemaEditor` |
 
 ```bash
-pnpm add @jse/react @jse/react-shadcn react react-dom
+pnpm add @jse-editor/react @jse-editor/react-shadcn react react-dom
 ```
 
 样式按需引入（包入口也会 side-effect 引入）：
 
 ```ts
-import "@jse/react-shadcn/styles.css";
+import "@jse-editor/react-shadcn/styles.css";
 ```
 
 ## 最小示例
@@ -30,8 +30,8 @@ React 使用 `schema` + `onSchemaChange`（Context 替代 provide/inject；同�
 
 ```tsx
 import { useState } from "react";
-import { JsonSchemaEditor, type JSONSchema } from "@jse/react-shadcn";
-import "@jse/react-shadcn/styles.css";
+import { JsonSchemaEditor, type JSONSchema } from "@jse-editor/react-shadcn";
+import "@jse-editor/react-shadcn/styles.css";
 
 export function App() {
   const [schema, setSchema] = useState<JSONSchema>({

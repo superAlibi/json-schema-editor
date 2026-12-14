@@ -42,7 +42,7 @@ Form UI 若需要，后续另开 apps/ 或独立仓，**不回流**进本编辑�
 
 ## Decision
 
-1. `@jse/ui-schema` 以 **`EditorRendererEntry { name, renderer, tester, defaultOptions? }`** 为唯一注册单元。
+1. `@jse-editor/ui-schema` 以 **`EditorRendererEntry { name, renderer, tester, defaultOptions? }`** 为唯一注册单元。
 2. Dispatch 输入为 **`EditorRenderContext`**（至少含 `slot`、`path`、`schema`、可选 `fieldType` / `mode`）。**不含**路径解析出的 `uiNode`。
 3. Tester 返回 `number`；`-1`（`NOT_APPLICABLE`）表示不适用；适用者中 **rank 最大** 胜出；并列时 **后注册优先**。
 4. **不**暴露路径级 `editorUiSchema` / `ui:renderer` / `ui:options` / 相关 `ui:*`。覆盖内置靠更高 rank（路径细分可用 `pathEndsWith` 等 tester）。历史上的 `ui:keyWidget` 等命名槽位指令已删除。

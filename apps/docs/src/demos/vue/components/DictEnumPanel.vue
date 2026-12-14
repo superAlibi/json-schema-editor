@@ -9,7 +9,7 @@ import {
   type OneOfOption,
   type OneOfValueType,
   readOneOfOptions,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
 import DictOneOfImporter from "./DictOneOfImporter.vue";
 
