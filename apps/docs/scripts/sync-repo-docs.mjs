@@ -15,6 +15,7 @@ const LINK_MAP = [
   [/\]\(\.\/usage\.md(#[^)]*)?\)/g, "](/guides/usage/$1)"],
   [/\]\(\.\/architecture\.md(#[^)]*)?\)/g, "](/deep/architecture/$1)"],
   [/\]\(\.\/jsonjoy-builder-gap\.md(#[^)]*)?\)/g, "](/deep/jsonjoy-builder-gap/$1)"],
+  [/\]\(\.\/publishing\.md(#[^)]*)?\)/g, "](/deep/publishing/$1)"],
   [/\]\(\.\/README\.md(#[^)]*)?\)/g, "](/$1)"],
   [/\]\(\.\/adr\/([^)#]+)(?:\.md)?(#[^)]*)?\)/g, "](/deep/adr/$1/$2)"],
   [/\]\(\.\/specs\/([^)#]+)(?:\.md)?(#[^)]*)?\)/g, "](/deep/specs/$1/$2)"],
@@ -92,6 +93,10 @@ async function main() {
   await syncFile("jsonjoy-builder-gap.md", "deep/jsonjoy-builder-gap.md", {
     order: 40,
     description: "与 jsonjoy-builder 的缺口跟踪",
+  });
+  await syncFile("publishing.md", "deep/publishing.md", {
+    order: 50,
+    description: "npm / Changesets 发版约定",
   });
 
   const adrs = (await fs.readdir(path.join(repoDocs, "adr")))

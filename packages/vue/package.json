@@ -20,6 +20,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "unbuild && node ../../scripts/rewrite-dist-ts-ext.mjs dist",
     "typecheck": "vue-tsc --noEmit",

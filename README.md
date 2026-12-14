@@ -133,6 +133,16 @@ pnpm build
 pnpm docs       # same as Interactive demos → http://0.0.0.0:4320
 ```
 
+## Publishing
+
+Published packages use the `@jse-editor` npm scope and [Changesets](https://github.com/changesets/changesets) (fixed versioning). See [`docs/publishing.md`](./docs/publishing.md).
+
+```bash
+pnpm changeset          # record a user-facing change
+pnpm version-packages   # bump versions + changelogs
+pnpm release            # build + publish (requires npm login)
+```
+
 More detail: [`docs/usage.md`](./docs/usage.md), [`docs/architecture.md`](./docs/architecture.md), [`docs/jsonjoy-builder-gap.md`](./docs/jsonjoy-builder-gap.md), [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Attribution & License

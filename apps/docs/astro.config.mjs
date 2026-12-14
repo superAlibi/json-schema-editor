@@ -65,6 +65,7 @@ export default defineConfig({
               autogenerate: { directory: "deep/specs" },
             },
             { label: "对标缺口", slug: "deep/jsonjoy-builder-gap" },
+            { label: "发布与版本", slug: "deep/publishing" },
           ],
         },
         {

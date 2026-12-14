@@ -19,6 +19,7 @@
 | [`adr/`](./adr/) | 架构决策记录（如 [0001](./adr/0001-jsonforms-style-renderer-registry.md) … [0007 无官方 theme / 保留 ui-schema](./adr/0007-no-official-themes-keep-ui-schema.md)、[0008 框架包无内置 UI](./adr/0008-framework-bindings-no-builtin-ui.md)） |
 | [`specs/`](./specs/) | 能力规格（如 [renderer-registry](./specs/renderer-registry.md)、[i18n](./specs/i18n.md)、[root-type](./specs/root-type.md)） |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
+| [`publishing.md`](./publishing.md) | npm / Changesets 发版约定 |
 
 人读浏览站：[`apps/docs`](../apps/docs)（Astro Starlight，三栏由浅入深）。`pnpm sync-docs` 从本目录生成页面（源真相仍在这里）；Vue/React 交互案例以 islands 维护在文档站；不做站级内容 i18n。编辑器绑定不做 Astro。
 
