@@ -14,7 +14,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| [`usage.md`](./usage.md) | 安装、快速开始、编辑用法、自定义 renderer |
+| [`usage.md`](./usage.md) | 按框架分章（Vue / React）安装与接入，以及共享编辑 / 自定义 renderer |
 | [`architecture.md`](./architecture.md) | 包拓扑与分层总览 |
 | [`adr/`](./adr/) | 架构决策记录（如 [0001](./adr/0001-jsonforms-style-renderer-registry.md)、[0002](./adr/0002-property-slot-hierarchy-and-type-panels.md)、[0003 框架绑定范围](./adr/0003-framework-bindings-scope.md)、[0004 i18n 外部控制](./adr/0004-i18n-external-control.md)、[0005 bundless ESM](./adr/0005-bundless-esm-packages.md)、[0006 root type](./adr/0006-root-schema-type-control.md)、[0007 无官方 theme / 保留 ui-schema](./adr/0007-no-official-themes-keep-ui-schema.md)） |
 | [`specs/`](./specs/) | 能力规格（如 [renderer-registry](./specs/renderer-registry.md)、[i18n](./specs/i18n.md)、[root-type](./specs/root-type.md)） |

@@ -14,7 +14,7 @@ export default defineConfig({
   output: "static",
   integrations: [
     starlight({
-      title: "JSE Docs",
+      title: "json-schema-editor",
       description: "可扩展 JSON Schema 编辑器文档（Astro Starlight + Vue/React islands）",
       // Monolingual Chinese UI chrome — not full content i18n.
       defaultLocale: "root",
@@ -33,7 +33,8 @@ export default defineConfig({
           label: "开始",
           items: [
             { label: "简介", link: "/" },
-            { label: "安装与快速开始", slug: "guides/getting-started" },
+            { label: "Vue", slug: "guides/vue" },
+            { label: "React", slug: "guides/react" },
             { label: "使用指南", slug: "guides/usage" },
           ],
         },

@@ -157,7 +157,7 @@ jsonjoy **更好**的地方，主要是：
 11. patternProperties UI。  
 12. 外部 `$ref` resolver。  
 13. 布局 slot（FieldFrame…）—— 仅当要做 design-system 白标时再挖。  
-14. **已裁剪**：库内 `propsSchema` / `UiSchemaEditor` 元编辑，以及路径级 `editorUiSchema` / `ui:*`，均已移出本仓（本仓只做 JSON Schema 编辑与生成；Form UI 另轨）。保留 renderer registry（插槽 + tester + rank）与自定义插槽；推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文，见 [`usage.md` §4.6](./usage.md) / [`architecture.md` §3](./architecture.md)。
+14. **已裁剪**：库内 `propsSchema` / `UiSchemaEditor` 元编辑，以及路径级 `editorUiSchema` / `ui:*`，均已移出本仓（本仓只做 JSON Schema 编辑与生成；Form UI 另轨）。保留 renderer registry（插槽 + tester + rank）与自定义插槽；推荐第三方：自定义组件自管参数 + 框架 provide/inject 上下文，见 [`usage.md` §4.4](./usage.md) / [`architecture.md` §3](./architecture.md)。
 
 ### 明确不建议
 

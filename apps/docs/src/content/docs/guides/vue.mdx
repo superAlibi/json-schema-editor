@@ -1,0 +1,58 @@
+---
+title: Vue
+description: 安装 @jse/vue，渲染第一个 JsonSchemaEditor
+sidebar:
+  order: 1
+---
+
+用 Vue 3 时只装 **`@jse/vue`**（不要装 `@jse/react`）。共享的 `@jse/core` / `@jse/ui-schema` 一般由 `@jse/vue` 传递依赖。完整说明见 [使用指南 · Vue](/guides/usage/#1-vue)。
+
+## 安装
+
+| 包 | 角色 |
+| --- | --- |
+| `@jse/vue` | Vue 3 编辑器宿主（peer：`vue >= 3.4`） |
+
+```bash
+pnpm add @jse/vue vue
+```
+
+> 无官方 theme pack；外观用宿主 UI + 更高 rank `renderers`（见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）。
+
+样式按需引入：
+
+```ts
+import "@jse/vue/styles.css";
+import "@jse/vue/tokens.css";
+import "@jse/vue/tailwind.css";
+```
+
+## 最小示例
+
+`JsonSchemaEditor` 使用 `:schema` + `@update:schema`（**不是** `v-model`）。
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/vue";
+import "@jse/vue/styles.css";
+
+const schema = ref<JSONSchema>({
+  type: "object",
+  properties: {
+    username: { type: "string", title: "Username" },
+    age: { type: "integer", minimum: 0, title: "Age" },
+  },
+});
+</script>
+
+<template>
+  <JsonSchemaEditor :schema="schema" @update:schema="schema = $event" />
+</template>
+```
+
+## 接下来
+
+1. [使用指南 · Vue](/guides/usage/#1-vue)：i18n、主题、完整示例。
+2. [使用指南 · 基本编辑](/guides/usage/#3-基本编辑用法)：props、Choice vs combinator。
+3. [自定义组件](/guides/custom-components/) 与 [Vue 示例](/demos/)。
