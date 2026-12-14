@@ -86,22 +86,11 @@ JsonSchemaEditor
 | **框架职责** | 渲染时 **provide / inject** 下发上下文 | — |
 | **docs demos** | `/demos/schema`、`/demos/expand-symbol`、`/demos/key-input`、`/demos/title-input`、`/demos/type-selector`、`/demos/required-toggle`、`/demos/delete-button`、`/demos/property-label`、`/demos/enum-panel`、`/demos/type-panel`、`/demos/object-panel`、`/demos/array-panel`、`/demos/string-formats`、`/demos/property-hooks`、`/demos/preview`；React：`/demos-react/*` | — |
 
-见 [`usage.md` §4.6](./usage.md)。
+见 [`usage.md` §4.4](./usage.md)。槽位 Context 参数表见 [`usage.md` §4.2](./usage.md)；决策见 [ADR-0002](./adr/0002-property-slot-hierarchy-and-type-panels.md)。
 
 ---
 
-## 4. （已移出）propsSchema 元编辑 / 路径 EditorUiSchema
-
-历史上曾规划：
-
-1. `UiSchemaEditor`、entry `propsSchema`、docgen extractors 与 `validateOptions` / manifest（Form UI 元编辑闭环）——**已删**。
-2. 路径级 `EditorUiSchema` / `ui:renderer` / `ui:options`（宿主经 `:editor-ui-schema` 传入）——**已删**；组件不再暴露该属性。
-
-本仓只服务 JSON Schema 编辑与生成；Form UI / 控件映射另做。**保留** renderer registry：父槽 `label`（自定义时整块含展开符号）→ 行内子槽（未自定义时可单独换 `expandSymbol` 等）；同级 `typePanel` → 面板内控件子槽（如 `stringFormat`）。各槽 Context 参数表见 [`usage.md` §4.2](./usage.md)。见 [ADR-0002](./adr/0002-property-slot-hierarchy-and-type-panels.md)。
-
----
-
-## 5. UI 扩展：JSON Forms 风格 renderer registry
+## 4. UI 扩展：JSON Forms 风格 renderer registry
 
 自定义控件注册为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](./adr/0001-jsonforms-style-renderer-registry.md)、[ADR-0002](./adr/0002-property-slot-hierarchy-and-type-panels.md) 与 [Spec](./specs/renderer-registry.md)）。
 
@@ -109,7 +98,7 @@ JsonSchemaEditor
 2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, defaultOptions? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `pathEndsWith` 等组合子。
 3. **Dispatch**：最高 rank 胜出，并列后注册优先。覆盖内置 = 注册更高 rank 的同 slot entry。
 4. **外观**：宿主传入 `renderers`（可用自组 preset 打包 tokens/classes/renderers）；**无**官方 theme pack。见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)。
-5. **宿主自管参数**：不经库内 `propsSchema` 元编辑；选项经 entry `defaultOptions` / 组件 props 由宿主写入。
+5. **宿主自管参数**：选项经 entry `defaultOptions` / 组件 props 由宿主写入。
 
 | 方面 | JSON Forms | 本 Monorepo（`@jse/*`） |
 | --- | --- | --- |
@@ -119,13 +108,13 @@ JsonSchemaEditor
 
 ---
 
-## 5.1 i18n（外部控制，非完整框架）
+## 4.1 i18n（外部控制，非完整框架）
 
 文案目录与解析在 `@jse/core`：`resolveMessages` / `registerLocale` / 可选 `createTranslator`；缺省 `en`，内置 `zh`。宿主可传 `locale` + 部分 `messages`，或先 `registerLocale` 再只切 locale。Vue / React 经根 props 或 `provideTranslation` / `TranslationProvider` 注入。见 [ADR-0004](./adr/0004-i18n-external-control.md)、[Spec: i18n](./specs/i18n.md)。
 
 ---
 
-## 6. 保留的关键 Vue / Store 不变量
+## 5. 保留的关键 Vue / Store 不变量
 
 1. **注入组件自动 `markRaw()`**：经 `:renderers`（及宿主自组 preset）提供的组件在 `provideEditorRenderers()` 内自动 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。
 2. **原子批量 Choice 更新**：默认 enum 面板内的 `DefaultOneOfInput`，以及宿主自定义的 enum `typePanel`，都应一次性提交完整带标签选项数组（单次 `store.updateProperty` / `@change`）。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
@@ -137,7 +126,7 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 
 ---
 
-## 7. 壳样式钩子（非官方主题产品）
+## 6. 壳样式钩子（非官方主题产品）
 
 **产品不维护官方 theme pack**（ADR-0007）。下列仅为框架绑定包内可选的壳 chrome 钩子；控件外观请用宿主 UI + `renderers`。
 
@@ -147,7 +136,7 @@ jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放
 
 ---
 
-## 8. 框架绑定：React（进行中）、Solid（预留）、Astro（不做）
+## 7. 框架绑定：React（进行中）、Solid（预留）、Astro（不做）
 
 因为 `@jse/core` 与 `@jse/ui-schema` 均为 100% 框架无关。决策见 [ADR-0003](./adr/0003-framework-bindings-scope.md)。
 
