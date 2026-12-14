@@ -11,6 +11,9 @@ concurrency:
   # Do not cancel an in-flight publish.
   cancel-in-progress: false
 
+# Also require repo setting: Actions → General → Workflow permissions →
+# "Allow GitHub Actions to create and approve pull requests"
+# (otherwise creating the Version PR fails with HttpError).
 permissions:
   contents: write
   pull-requests: write
