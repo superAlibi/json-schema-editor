@@ -9,7 +9,7 @@ import { useSchemaStore } from "@jse/react";
 import { useTranslation } from "@jse/react";
 import { JseButton } from "../../primitives/JseButton.tsx";
 import { AddFieldButton } from "../AddFieldButton.tsx";
-import { SchemaPropertyEditor } from "../SchemaPropertyEditor.tsx";
+import { SchemaPropertyEditor } from "@jse/react";
 
 export type ObjectEditorProps = {
   schema: JSONSchema;

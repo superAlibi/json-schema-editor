@@ -20,7 +20,7 @@ import { useTranslation } from "@jse/vue";
 import JseButton from "../../primitives/JseButton.vue";
 import JseInput from "../../primitives/JseInput.vue";
 import TypeDropdown from "../TypeDropdown.vue";
-import TypeEditor from "../TypeEditor.vue";
+import { TypeEditor } from "@jse/vue";
 
 const props = withDefaults(
   defineProps<{

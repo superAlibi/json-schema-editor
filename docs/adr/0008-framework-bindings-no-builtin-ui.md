@@ -26,12 +26,12 @@ Accepted
 
 ## Decision
 
-1. **框架绑定包无内置 UI 绑定**  
-   `@jse/vue` / `@jse/react` MUST 定位为框架适配器：接线 `createSchemaStore`、提供 Context / provide·inject、派发 registry、扩展点。它们 MUST NOT 将某一 UI 组件库作为产品绑定。
+1. **框架绑定包无内置控件外观**  
+   `@jse/vue` / `@jse/react` MUST 定位为框架适配器：接线 `createSchemaStore`、提供 Context / provide·inject、派发 registry、扩展点，以及**编辑器布局壳与插槽派发器**（如 `JsonSchemaEditor` 分栏壳、`SchemaPropertyEditor` 行布局、`*Field` 槽位派发）。它们 MUST NOT 将某一 UI 组件库（`JseButton` / `AddFieldButton` / type editors / Default* 控件）作为产品绑定。壳通过 inject / Context 消费主题包提供的 `AddFieldButton`，并通过 `defaultRenderers` prop 接入主题 renderer set。
 
 2. **外观与控件来源**  
-   控件外观与交互控件 MUST 来自：
-   - **独立 renderer set 包**（Vue：`@jse/vue-nuxt`；React：`@jse/react-shadcn`）；和 / 或  
+   具体控件外观与交互控件 MUST 来自：
+   - **独立 renderer set 包**（Vue：`@jse/vue-nuxt`；React：`@jse/react-shadcn`）——含 `AddFieldButton`、type editors、Default* / 主题 primitives，以及对外的 `JsonSchemaEditor` 包装（注入默认 renderers + Add Field）；和 / 或  
    - **宿主直接注册**的更高 rank `renderers`。  
    与 JSON Forms「框架包 + 独立 renderer set」同构。**不**恢复仅换肤的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes`（ADR-0007；本实现已删除）。
 

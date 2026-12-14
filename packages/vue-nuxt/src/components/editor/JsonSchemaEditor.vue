@@ -6,54 +6,35 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse/core";
-import {
-  type EditorRendererEntry,
-  type EditorThemeClasses,
-  type EditorThemePreset,
-  mergeThemePresets,
+import type {
+  EditorRendererEntry,
+  EditorThemeClasses,
+  EditorThemePreset,
 } from "@jse/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-vue-next";
-import { type Component, computed, ref } from "vue";
-import { provideEditorRenderers } from "@jse/vue";
-import { providePropertyExpandState } from "@jse/vue";
-import { useRootTypeControl } from "@jse/vue";
-import { createVueSchemaStore, provideSchemaStore } from "@jse/vue";
-import { mergeThemeClass, provideThemeClasses } from "@jse/vue";
-import { provideTranslation, useTranslation } from "@jse/vue";
+import {
+  AddFieldButtonKey,
+  JsonSchemaEditor as JsonSchemaEditorShell,
+} from "@jse/vue";
+import { type Component, computed, provide } from "vue";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
-import JseButton from "../primitives/JseButton.vue";
-import JsonSchemaPreview from "./JsonSchemaPreview.vue";
-import SchemaVisualEditor from "./SchemaVisualEditor.vue";
+import AddFieldButton from "./AddFieldButton.vue";
 
 const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
-    /**
-     * Controlled root schema editor type (`EditorFieldType`).
-     * When set, the store root is converted to match (see ADR-0006).
-     * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
-     */
     rootType?: EditorFieldType;
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
-    /** JSON Forms–style renderer entries (appended after defaults + theme). */
+    /** Extra renderer entries (appended after Nuxt defaults + theme). */
     renderers?: EditorRendererEntry<Component>[];
     theme?: EditorThemeClasses;
     themePreset?: EditorThemePreset<Component>;
     enableEnumType?: boolean;
     disabledFieldTypes?: EditorFieldType[];
     hidePropertyMeta?: boolean;
-    /**
-     * Customize string `format` options.
-     * Pass a string to append one format, or an array to replace all built-ins.
-     * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
-     */
     stringFormats?: StringFormatsConfig;
-    /** Optional locale (`en` / `zh` / registered). See ADR-0004. */
     locale?: LocaleCode;
-    /** Partial message overlay on the resolved locale catalog. */
     messages?: MessageOverrides;
   }>(),
   {
@@ -76,150 +57,34 @@ const emit = defineEmits<{
   "update:rootType": [rootType: EditorFieldType];
 }>();
 
-const ancestorTranslation = useTranslation();
-const t = provideTranslation(() => {
-  if (props.locale === undefined && props.messages === undefined) {
-    return ancestorTranslation.value;
-  }
-  return resolveMessages({ locale: props.locale, messages: props.messages });
-});
-const isFullscreen = ref(false);
-const splitRef = ref<HTMLElement | null>(null);
-const jsonPanelWidthPercent = ref(40);
-const isSplitDragging = ref(false);
+provide(AddFieldButtonKey, AddFieldButton);
+
 const defaultRenderers = createDefaultEditorRenderers();
 
-const splitStyle = computed(() => ({
-  "--jse-json-panel-width": `${jsonPanelWidthPercent.value}%`,
-}));
-
-const startSplitDrag = (event: PointerEvent) => {
-  if (!props.showJsonEditor) return;
-  const split = splitRef.value;
-  if (!split) return;
-
-  event.preventDefault();
-  isSplitDragging.value = true;
-  const rect = split.getBoundingClientRect();
-  const pointerId = event.pointerId;
-  const target = event.currentTarget as HTMLElement | null;
-  target?.setPointerCapture?.(pointerId);
-
-  const onMove = (moveEvent: PointerEvent) => {
-    const ratio = (moveEvent.clientX - rect.left) / rect.width;
-    const jsonPercent = (1 - ratio) * 100;
-    jsonPanelWidthPercent.value = Math.min(75, Math.max(20, jsonPercent));
-  };
-
-  const onUp = () => {
-    isSplitDragging.value = false;
-    target?.releasePointerCapture?.(pointerId);
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", onUp);
-    window.removeEventListener("pointercancel", onUp);
-  };
-
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onUp);
-};
-
-const mergedPreset = computed(() =>
-  mergeThemePresets<Component>(
-    props.themePreset,
-    props.theme ? { classes: props.theme } : undefined,
-  ),
-);
-
-provideEditorRenderers({
-  defaultRenderers: () => defaultRenderers,
-  renderers: () => props.renderers,
-  themePreset: () => mergedPreset.value,
-  enableEnumType: () => props.enableEnumType,
-  disabledFieldTypes: () => props.disabledFieldTypes,
-  hidePropertyMeta: () => props.hidePropertyMeta,
-  stringFormats: () => props.stringFormats,
-});
-
-const theme = provideThemeClasses(() => mergedPreset.value.classes);
-const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
-
-const initialResolved = resolveRootTypeControl(props.schema, props.rootType, {
+const shellProps = computed(() => ({
+  schema: props.schema,
+  rootType: props.rootType,
+  readOnly: props.readOnly,
+  showJsonEditor: props.showJsonEditor,
+  showFullscreen: props.showFullscreen,
+  renderers: props.renderers,
+  theme: props.theme,
+  themePreset: props.themePreset,
   enableEnumType: props.enableEnumType,
-});
-const store = createVueSchemaStore(initialResolved.schema);
-provideSchemaStore(store);
-providePropertyExpandState();
-
-useRootTypeControl({
-  store,
-  schema: () => props.schema,
-  rootType: () => props.rootType,
-  enableEnumType: () => props.enableEnumType,
-  emit,
-});
-
-const handleJsonPanelChange = (nextSchema: JSONSchema) => {
-  const resolved = resolveRootTypeControl(nextSchema, props.rootType, {
-    enableEnumType: props.enableEnumType,
-  });
-  store.replaceSchema(resolved.schema);
-};
+  disabledFieldTypes: props.disabledFieldTypes,
+  hidePropertyMeta: props.hidePropertyMeta,
+  stringFormats: props.stringFormats,
+  locale: props.locale,
+  messages: props.messages,
+  defaultRenderers,
+  rootClass: "jse-nuxtui",
+}));
 </script>
 
 <template>
-  <div
-    :class="
-      mergeThemeClass(
-        isFullscreen ? 'jse-root jse-nuxtui jse-fullscreen' : 'jse-root jse-nuxtui',
-        theme.root,
-      )
-    "
-    :style="tokenStyle"
-    data-jse-root
-  >
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
-      <div class="jse-row-gap">
-        <span class="jse-title">{{ t.schemaEditorTitle }}</span>
-        <span v-if="readOnly" class="jse-badge jse-badge-null">RO</span>
-      </div>
-
-      <JseButton
-        v-if="showFullscreen"
-        type="button"
-        variant="ghost"
-        size="icon"
-        :aria-label="t.schemaEditorToggleFullscreen"
-        @click="isFullscreen = !isFullscreen"
-      >
-        <Minimize2 v-if="isFullscreen" :size="15" aria-hidden="true" />
-        <Maximize2 v-else :size="15" aria-hidden="true" />
-      </JseButton>
-    </div>
-
-    <div
-      ref="splitRef"
-      class="jse-split"
-      :class="{ 'jse-split-single': !showJsonEditor }"
-      :style="splitStyle"
-    >
-      <SchemaVisualEditor :read-only="readOnly" />
-      <button
-        v-if="showJsonEditor"
-        type="button"
-        class="jse-split-divider"
-        :class="{ 'is-dragging': isSplitDragging }"
-        :aria-label="t.schemaEditorResizePanels"
-        aria-orientation="vertical"
-        data-jse-split-divider
-        @pointerdown="startSplitDrag"
-      />
-      <JsonSchemaPreview
-        v-if="showJsonEditor"
-        :schema="store.schema.value"
-        :read-only="readOnly"
-        @update:schema="handleJsonPanelChange"
-      />
-    </div>
-  </div>
+  <JsonSchemaEditorShell
+    v-bind="shellProps"
+    @update:schema="emit('update:schema', $event)"
+    @update:root-type="emit('update:rootType', $event)"
+  />
 </template>

@@ -19,8 +19,8 @@
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/vue` | Vue 3 框架绑定 | peer：`vue >= 3.4`；store / registry / 上下文；**无**内置 UI（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
-| `@jse/vue-nuxt` | Nuxt UI renderer set | `JsonSchemaEditor`、默认 renderers、样式；依赖 `@jse/vue` |
+| `@jse/vue` | Vue 3 框架绑定 + 布局壳 | peer：`vue >= 3.4`；store / registry / 上下文；编辑器壳与插槽派发；**无**具体控件（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
+| `@jse/vue-nuxt` | Nuxt UI renderer set | 包装后的 `JsonSchemaEditor`、`AddFieldButton`、type editors、默认 renderers、样式；依赖 `@jse/vue` |
 | `@jse/core` | 无头 JSON Schema 领域 | 经框架包传递依赖即可 |
 | `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"`（见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)） |
 
@@ -157,8 +157,8 @@ registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/react` | React 18/19 框架绑定 | peer：`react` / `react-dom` `>= 18`；store / registry / 上下文；**无**内置 UI（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
-| `@jse/react-shadcn` | shadcn/ui renderer set | `JsonSchemaEditor`、默认 renderers、样式；依赖 `@jse/react` |
+| `@jse/react` | React 18/19 框架绑定 + 布局壳 | peer：`react` / `react-dom` `>= 18`；store / registry / 上下文；编辑器壳与插槽派发；**无**具体控件（[ADR-0008](./adr/0008-framework-bindings-no-builtin-ui.md)） |
+| `@jse/react-shadcn` | shadcn/ui renderer set | 包装后的 `JsonSchemaEditor`、`AddFieldButton`、type editors、默认 renderers、样式；依赖 `@jse/react` |
 | `@jse/core` | 无头 JSON Schema 领域 | 经框架包传递依赖即可 |
 | `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接从 `@jse/ui-schema` / `@jse/react` 导入（见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)） |
 

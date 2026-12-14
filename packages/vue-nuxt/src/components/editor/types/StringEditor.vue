@@ -11,7 +11,7 @@ import {
 import { computed, useId } from "vue";
 import { useEditorRenderers } from "@jse/vue";
 import { useTranslation } from "@jse/vue";
-import StringFormatField from "../../fallbacks/StringFormatField.vue";
+import { StringFormatField } from "@jse/vue";
 import JseInput from "../../primitives/JseInput.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 

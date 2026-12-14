@@ -96,7 +96,7 @@ export {
   EditorRenderersProvider,
   hasCustomLabel,
   mergeThemeClass,
-  pathKey as propertyPathKey,
+  propertyPathKey,
   PropertyExpandContext,
   PropertyExpandProvider,
   resolveLabelEntry,
@@ -125,17 +125,27 @@ export {
 export { AddFieldButton } from "./components/editor/AddFieldButton.tsx";
 export { JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.tsx";
 export type { JsonSchemaEditorProps } from "./components/editor/JsonSchemaEditor.tsx";
-/** Standalone black JSON preview (CodeMirror: highlight + line numbers). */
-export { JsonSchemaPreview } from "./components/editor/JsonSchemaPreview.tsx";
-/** @deprecated Use `JsonSchemaPreview`. */
-export { JsonSchemaPreview as JsonSchemaSourcePanel } from "./components/editor/JsonSchemaPreview.tsx";
-export { SchemaFieldList } from "./components/editor/SchemaFieldList.tsx";
-export { SchemaPropertyEditor } from "./components/editor/SchemaPropertyEditor.tsx";
-export { SchemaTypeSelector } from "./components/editor/SchemaTypeSelector.tsx";
 export { SchemaVisualEditor } from "./components/editor/SchemaVisualEditor.tsx";
 export type { SchemaVisualEditorProps } from "./components/editor/SchemaVisualEditor.tsx";
 export { TypeDropdown } from "./components/editor/TypeDropdown.tsx";
-export { TypeEditor } from "./components/editor/TypeEditor.tsx";
+/** Layout shells / slot dispatchers from the framework package. */
+export {
+  JsonSchemaPreview,
+  JsonSchemaSourcePanel,
+  SchemaFieldList,
+  SchemaPropertyEditor,
+  SchemaTypeSelector,
+  TypeEditor,
+  DeleteButtonField,
+  ExpandSymbolField,
+  KeyInputField,
+  RequiredToggleField,
+  StringFormatField,
+  TitleInputField,
+  TypeSelectField,
+  AddFieldButtonProvider,
+  useAddFieldButton,
+} from "@jse/react";
 export { ArrayEditor } from "./components/editor/types/ArrayEditor.tsx";
 export { BooleanEditor } from "./components/editor/types/BooleanEditor.tsx";
 export { CombinatorEditor } from "./components/editor/types/CombinatorEditor.tsx";
@@ -151,13 +161,6 @@ export { DefaultOneOfInput } from "./components/fallbacks/DefaultOneOfInput.tsx"
 export { DefaultRequiredToggle } from "./components/fallbacks/DefaultRequiredToggle.tsx";
 export { DefaultStringFormatSelect } from "./components/fallbacks/DefaultStringFormatSelect.tsx";
 export { DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.tsx";
-export { DeleteButtonField } from "./components/fallbacks/DeleteButtonField.tsx";
-export { ExpandSymbolField } from "./components/fallbacks/ExpandSymbolField.tsx";
-export { KeyInputField } from "./components/fallbacks/KeyInputField.tsx";
-export { RequiredToggleField } from "./components/fallbacks/RequiredToggleField.tsx";
-export { StringFormatField } from "./components/fallbacks/StringFormatField.tsx";
-export { TitleInputField } from "./components/fallbacks/TitleInputField.tsx";
-export { TypeSelectField } from "./components/fallbacks/TypeSelectField.tsx";
 export { JsonValidator } from "./components/features/JsonValidator.tsx";
 export { SchemaInferencer } from "./components/features/SchemaInferencer.tsx";
 export { JseBadge } from "./components/primitives/JseBadge.tsx";

@@ -125,3 +125,30 @@ export {
   TranslationProvider,
   useTranslation,
 } from "./hooks/useTranslation.ts";
+
+export {
+  AddFieldButtonContext,
+  AddFieldButtonProvider,
+  useAddFieldButton,
+} from "./chrome.tsx";
+export type { AddFieldButtonProps } from "./chrome.tsx";
+
+/** Layout shell + slot dispatchers (concrete widgets live in theme packs). */
+export { JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.tsx";
+export type { JsonSchemaEditorProps } from "./components/editor/JsonSchemaEditor.tsx";
+export { JsonSchemaPreview } from "./components/editor/JsonSchemaPreview.tsx";
+/** @deprecated Use `JsonSchemaPreview`. */
+export { JsonSchemaPreview as JsonSchemaSourcePanel } from "./components/editor/JsonSchemaPreview.tsx";
+export { SchemaFieldList } from "./components/editor/SchemaFieldList.tsx";
+export { SchemaPropertyEditor } from "./components/editor/SchemaPropertyEditor.tsx";
+export { SchemaTypeSelector } from "./components/editor/SchemaTypeSelector.tsx";
+export { SchemaVisualEditor } from "./components/editor/SchemaVisualEditor.tsx";
+export type { SchemaVisualEditorProps } from "./components/editor/SchemaVisualEditor.tsx";
+export { TypeEditor } from "./components/editor/TypeEditor.tsx";
+export { DeleteButtonField } from "./components/fallbacks/DeleteButtonField.tsx";
+export { ExpandSymbolField } from "./components/fallbacks/ExpandSymbolField.tsx";
+export { KeyInputField } from "./components/fallbacks/KeyInputField.tsx";
+export { RequiredToggleField } from "./components/fallbacks/RequiredToggleField.tsx";
+export { StringFormatField } from "./components/fallbacks/StringFormatField.tsx";
+export { TitleInputField } from "./components/fallbacks/TitleInputField.tsx";
+export { TypeSelectField } from "./components/fallbacks/TypeSelectField.tsx";

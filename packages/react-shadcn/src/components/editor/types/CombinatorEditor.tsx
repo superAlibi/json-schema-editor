@@ -19,7 +19,7 @@ import { useTranslation } from "@jse/react";
 import { JseButton } from "../../primitives/JseButton.tsx";
 import { JseInput } from "../../primitives/JseInput.tsx";
 import { TypeDropdown } from "../TypeDropdown.tsx";
-import { TypeEditor } from "../TypeEditor.tsx";
+import { TypeEditor } from "@jse/react";
 
 export type CombinatorEditorProps = {
   schema: JSONSchema;

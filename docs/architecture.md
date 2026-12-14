@@ -17,10 +17,10 @@ jse-monorepo/
 ├── packages/
 │   ├── core/          # @jse/core — 纯 JSON Schema 领域（零 UI/框架依赖）
 │   ├── ui-schema/     # @jse/ui-schema — renderer registry、slot context 契约（保留；非主题）
-│   ├── vue/           # @jse/vue — Vue 3 框架绑定（store / registry / 上下文；无内置 UI）
-│   ├── vue-nuxt/      # @jse/vue-nuxt — Nuxt UI renderer set + JsonSchemaEditor
-│   ├── react/         # @jse/react — React 框架绑定（Context；无内置 UI）
-│   ├── react-shadcn/  # @jse/react-shadcn — shadcn/ui renderer set + JsonSchemaEditor
+│   ├── vue/           # @jse/vue — Vue 3 框架绑定 + 布局壳 / 插槽派发（无具体控件）
+│   ├── vue-nuxt/      # @jse/vue-nuxt — Nuxt UI renderer set + JsonSchemaEditor 包装
+│   ├── react/         # @jse/react — React 框架绑定 + 布局壳 / 插槽派发（无具体控件）
+│   ├── react-shadcn/  # @jse/react-shadcn — shadcn/ui renderer set + JsonSchemaEditor 包装
 │   └── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
 ├── apps/
 │   └── docs/              # @jse/docs — Astro Starlight；Vue/React 交互案例以 islands 维护于此
@@ -62,9 +62,9 @@ jse-monorepo/
 | --- | --- | --- | --- |
 | **数据 Schema 层** | `@jse/core` | 描述数据结构与约束。UI 字段类型包括 `string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及双模式 **`enum`（带标签的 Choice oneOf）** 与组合子 **`oneOf` / `anyOf` / `allOf`**。 | 标准 JSON Schema（`JSONSchema`） |
 | **编辑器扩展层** | `@jse/ui-schema` | renderer registry（tester + rank）、slot context 类型（插槽契约；非主题）。 | `EditorRendererEntry` 等 |
-| **视图层** | `@jse/vue`、`@jse/react`（及未来 solid） | 绑定无头 store 与 registry（**无**内置 UI kit）。 | 框架绑定 |
-| **Vue renderer set** | `@jse/vue-nuxt` | Nuxt UI 风格默认可编辑控件 + `JsonSchemaEditor`；宿主可用更高 rank `renderers` 覆盖。 | Vue 组件 + CSS |
-| **React renderer set** | `@jse/react-shadcn` | shadcn/ui 风格默认可编辑控件 + `JsonSchemaEditor`。 | React 组件 + CSS |
+| **视图层** | `@jse/vue`、`@jse/react`（及未来 solid） | 绑定无头 store 与 registry；布局壳与插槽派发（**无**具体控件 kit）。 | 框架绑定 + 壳 |
+| **Vue renderer set** | `@jse/vue-nuxt` | Nuxt UI 风格默认可编辑控件 + `JsonSchemaEditor` 包装；宿主可用更高 rank `renderers` 覆盖。 | Vue 组件 + CSS |
+| **React renderer set** | `@jse/react-shadcn` | shadcn/ui 风格默认可编辑控件 + `JsonSchemaEditor` 包装。 | React 组件 + CSS |
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
 - **无路径 EditorUiSchema**：`JsonSchemaEditor` **不**暴露 `editorUiSchema` / `ui:*`；匹配靠 slot tester + rank（可选 `pathEndsWith` 等）。

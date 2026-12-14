@@ -8,10 +8,10 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by the React [`
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
 | [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic **slot / registry contract**: `defineRendererEntry` + testers, slot context types (not a theme pack; see [ADR-0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md)). |
-| [`@jse/vue`](./packages/vue) | Vue 3 framework binding: store / registry / context wiring; **no built-in UI** (ADR-0008). |
-| [`@jse/vue-nuxt`](./packages/vue-nuxt) | Nuxt UI renderer set + `JsonSchemaEditor` for Vue. |
-| [`@jse/react`](./packages/react) | React framework binding: Context / hooks; **no built-in UI** (ADR-0008). |
-| [`@jse/react-shadcn`](./packages/react-shadcn) | shadcn/ui renderer set + `JsonSchemaEditor` for React. |
+| [`@jse/vue`](./packages/vue) | Vue 3 bindings + editor layout shell / slot dispatchers (**no** concrete widgets; ADR-0008). |
+| [`@jse/vue-nuxt`](./packages/vue-nuxt) | Nuxt UI renderer set + `JsonSchemaEditor` wrapper for Vue. |
+| [`@jse/react`](./packages/react) | React bindings + editor layout shell / slot dispatchers (**no** concrete widgets; ADR-0008). |
+| [`@jse/react-shadcn`](./packages/react-shadcn) | shadcn/ui renderer set + `JsonSchemaEditor` wrapper for React. |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, hosts Vue/React demo islands. Not an Astro editor binding; no site-wide content i18n. |
 

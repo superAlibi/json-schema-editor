@@ -10,7 +10,7 @@ import { useSchemaStore } from "@jse/vue";
 import { useTranslation } from "@jse/vue";
 import JseButton from "../../primitives/JseButton.vue";
 import AddFieldButton from "../AddFieldButton.vue";
-import SchemaPropertyEditor from "../SchemaPropertyEditor.vue";
+import { SchemaPropertyEditor } from "@jse/vue";
 
 const props = withDefaults(
   defineProps<{

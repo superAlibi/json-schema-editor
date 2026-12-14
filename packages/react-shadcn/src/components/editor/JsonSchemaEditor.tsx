@@ -5,254 +5,32 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse/core";
-import {
-  type EditorRendererEntry,
-  type EditorThemeClasses,
-  type EditorThemePreset,
-  mergeThemePresets,
+import type {
+  EditorRendererEntry,
+  EditorThemeClasses,
+  EditorThemePreset,
 } from "@jse/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-react";
 import {
-  type ComponentType,
-  type CSSProperties,
-  type FC,
-  type PointerEvent as ReactPointerEvent,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { EditorRenderersProvider, type ReactRenderer } from "@jse/react";
-import { PropertyExpandProvider } from "@jse/react";
-import {
-  SchemaStoreProvider,
-  useControlledSchemaStore,
-  useSchemaSnapshot,
+  AddFieldButtonProvider,
+  JsonSchemaEditor as JsonSchemaEditorShell,
+  type JsonSchemaEditorProps as ShellProps,
 } from "@jse/react";
-import {
-  mergeThemeClass,
-  ThemeClassesProvider,
-  useThemeClasses,
-} from "@jse/react";
-import { TranslationProvider, useTranslation } from "@jse/react";
+import { type ComponentType, type FC, useMemo } from "react";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
-import { JseButton } from "../primitives/JseButton.tsx";
-import { JsonSchemaPreview } from "./JsonSchemaPreview.tsx";
-import { SchemaVisualEditor } from "./SchemaVisualEditor.tsx";
+import { AddFieldButton } from "./AddFieldButton.tsx";
 
-export type JsonSchemaEditorProps = {
-  schema?: JSONSchema;
-  /**
-   * Controlled root schema editor type (`EditorFieldType`).
-   * When set, the store root is converted to match (see ADR-0006).
-   * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
-   */
-  rootType?: EditorFieldType;
-  readOnly?: boolean;
-  showJsonEditor?: boolean;
-  showFullscreen?: boolean;
-  /** JSON Forms–style renderer entries (appended after defaults + theme). */
-  renderers?: EditorRendererEntry<ComponentType<any>>[];
-  theme?: EditorThemeClasses;
-  themePreset?: EditorThemePreset<ComponentType<any>>;
-  enableEnumType?: boolean;
-  disabledFieldTypes?: EditorFieldType[];
-  hidePropertyMeta?: boolean;
-  /**
-   * Customize string `format` options.
-   * Pass a string to append one format, or an array to replace all built-ins.
-   * Built-ins: `BUILTIN_STRING_FORMATS` from `@jse/core`.
-   */
-  stringFormats?: StringFormatsConfig;
-  /** Optional locale (`en` / `zh` / registered). See ADR-0004. */
-  locale?: LocaleCode;
-  /** Partial message overlay on the resolved locale catalog. */
-  messages?: MessageOverrides;
-  onSchemaChange?: (schema: JSONSchema) => void;
-  onRootTypeChange?: (rootType: EditorFieldType) => void;
-};
+export type JsonSchemaEditorProps = Omit<ShellProps, "defaultRenderers" | "rootClass">;
 
-const JsonSchemaEditorBody: FC<{
-  readOnly: boolean;
-  showJsonEditor: boolean;
-  showFullscreen: boolean;
-  tokenStyle: CSSProperties;
-  onJsonPanelChange: (nextSchema: JSONSchema) => void;
-}> = ({ readOnly, showJsonEditor, showFullscreen, tokenStyle, onJsonPanelChange }) => {
-  const t = useTranslation();
-  const theme = useThemeClasses();
-  const snapshot = useSchemaSnapshot();
-
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const splitRef = useRef<HTMLDivElement>(null);
-  const [jsonPanelWidthPercent, setJsonPanelWidthPercent] = useState(40);
-  const [isSplitDragging, setIsSplitDragging] = useState(false);
-
-  const splitStyle = {
-    "--jse-json-panel-width": `${jsonPanelWidthPercent}%`,
-  } as CSSProperties;
-
-  const startSplitDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!showJsonEditor) return;
-    const split = splitRef.current;
-    if (!split) return;
-
-    event.preventDefault();
-    setIsSplitDragging(true);
-    const rect = split.getBoundingClientRect();
-    const pointerId = event.pointerId;
-    const target = event.currentTarget;
-    target.setPointerCapture?.(pointerId);
-
-    const onMove = (moveEvent: PointerEvent) => {
-      const ratio = (moveEvent.clientX - rect.left) / rect.width;
-      const jsonPercent = (1 - ratio) * 100;
-      setJsonPanelWidthPercent(Math.min(75, Math.max(20, jsonPercent)));
-    };
-
-    const onUp = () => {
-      setIsSplitDragging(false);
-      target.releasePointerCapture?.(pointerId);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-    };
-
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-  };
-
-  return (
-    <div
-      className={mergeThemeClass(isFullscreen ? "jse-root jse-shadcn jse-fullscreen" : "jse-root jse-shadcn", theme.root)}
-      style={tokenStyle}
-      data-jse-root=""
-    >
-      <div className={mergeThemeClass("jse-toolbar", theme.header)}>
-        <div className="jse-row-gap">
-          <span className="jse-title">{t.schemaEditorTitle}</span>
-          {readOnly ? <span className="jse-badge jse-badge-null">RO</span> : null}
-        </div>
-
-        {showFullscreen ? (
-          <JseButton
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t.schemaEditorToggleFullscreen}
-            onClick={() => setIsFullscreen(!isFullscreen)}
-          >
-            {isFullscreen ? (
-              <Minimize2 size={15} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={15} aria-hidden="true" />
-            )}
-          </JseButton>
-        ) : null}
-      </div>
-
-      <div
-        ref={splitRef}
-        className={`jse-split${showJsonEditor ? "" : " jse-split-single"}`}
-        style={splitStyle}
-      >
-        <SchemaVisualEditor readOnly={readOnly} />
-        {showJsonEditor ? (
-          <button
-            type="button"
-            className={`jse-split-divider${isSplitDragging ? " is-dragging" : ""}`}
-            aria-label={t.schemaEditorResizePanels}
-            aria-orientation="vertical"
-            data-jse-split-divider=""
-            onPointerDown={startSplitDrag}
-          />
-        ) : null}
-        {showJsonEditor ? (
-          <JsonSchemaPreview
-            schema={snapshot}
-            readOnly={readOnly}
-            onSchemaChange={onJsonPanelChange}
-          />
-        ) : null}
-      </div>
-    </div>
-  );
-};
-
-export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
-  schema = { type: "object", properties: {} },
-  rootType,
-  readOnly = false,
-  showJsonEditor = true,
-  showFullscreen = true,
-  renderers,
-  theme,
-  themePreset,
-  enableEnumType = true,
-  disabledFieldTypes = [],
-  hidePropertyMeta,
-  stringFormats,
-  locale,
-  messages,
-  onSchemaChange,
-  onRootTypeChange,
-}) => {
+export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = (props) => {
   const defaultRenderers = useMemo(() => createDefaultEditorRenderers(), []);
-  const ancestorTranslation = useTranslation();
-  const translation = useMemo(() => {
-    if (locale === undefined && messages === undefined) return ancestorTranslation;
-    return resolveMessages({ locale, messages });
-  }, [ancestorTranslation, locale, messages]);
-
-  const mergedPreset = useMemo(
-    () =>
-      mergeThemePresets<ReactRenderer>(
-        themePreset as EditorThemePreset<ReactRenderer> | undefined,
-        theme ? { classes: theme } : undefined,
-      ),
-    [themePreset, theme],
-  );
-
-  const store = useControlledSchemaStore(schema, {
-    rootType,
-    enableEnumType,
-    onSchemaChange,
-    onRootTypeChange,
-  });
-  const tokenStyle = (mergedPreset.tokens ?? {}) as CSSProperties;
-
-  const handleJsonPanelChange = (nextSchema: JSONSchema) => {
-    const resolved = resolveRootTypeControl(nextSchema, rootType, { enableEnumType });
-    store.replaceSchema(resolved.schema);
-  };
-
   return (
-    <TranslationProvider translation={translation}>
-      <SchemaStoreProvider store={store}>
-        <EditorRenderersProvider
-          defaultRenderers={defaultRenderers}
-          renderers={renderers as EditorRendererEntry<ReactRenderer>[] | undefined}
-          themePreset={mergedPreset}
-          enableEnumType={enableEnumType}
-          disabledFieldTypes={disabledFieldTypes}
-          hidePropertyMeta={hidePropertyMeta}
-          stringFormats={stringFormats}
-        >
-          <ThemeClassesProvider theme={mergedPreset.classes}>
-            <PropertyExpandProvider>
-              <JsonSchemaEditorBody
-                readOnly={readOnly}
-                showJsonEditor={showJsonEditor}
-                showFullscreen={showFullscreen}
-                tokenStyle={tokenStyle}
-                onJsonPanelChange={handleJsonPanelChange}
-              />
-            </PropertyExpandProvider>
-          </ThemeClassesProvider>
-        </EditorRenderersProvider>
-      </SchemaStoreProvider>
-    </TranslationProvider>
+    <AddFieldButtonProvider component={AddFieldButton}>
+      <JsonSchemaEditorShell
+        {...props}
+        defaultRenderers={defaultRenderers}
+        rootClass="jse-shadcn"
+      />
+    </AddFieldButtonProvider>
   );
 };
 

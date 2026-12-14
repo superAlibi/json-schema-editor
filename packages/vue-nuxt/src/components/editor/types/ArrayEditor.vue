@@ -13,10 +13,10 @@ import {
 import { computed, useId } from "vue";
 import { useEditorRenderers } from "@jse/vue";
 import { useTranslation } from "@jse/vue";
-import TypeSelectField from "../../fallbacks/TypeSelectField.vue";
+import { TypeSelectField } from "@jse/vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 import JseSwitch from "../../primitives/JseSwitch.vue";
-import TypeEditor from "../TypeEditor.vue";
+import { TypeEditor } from "@jse/vue";
 
 const props = withDefaults(
   defineProps<{

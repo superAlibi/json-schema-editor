@@ -6,13 +6,15 @@ import { shouldHidePropertyMeta, useEditorRenderers } from "@jse/react";
 import { useSchemaStore } from "@jse/react";
 import { mergeThemeClass, useThemeClasses } from "@jse/react";
 import { useTranslation } from "@jse/react";
-import { KeyInputField } from "../fallbacks/KeyInputField.tsx";
-import { TitleInputField } from "../fallbacks/TitleInputField.tsx";
+import {
+  KeyInputField,
+  SchemaTypeSelector,
+  TitleInputField,
+} from "@jse/react";
 import { JseButton } from "../primitives/JseButton.tsx";
 import { JseDialog } from "../primitives/JseDialog.tsx";
 import { JseInput } from "../primitives/JseInput.tsx";
 import { JseSwitch } from "../primitives/JseSwitch.tsx";
-import { SchemaTypeSelector } from "./SchemaTypeSelector.tsx";
 
 export type AddFieldButtonProps = {
   path: string[];

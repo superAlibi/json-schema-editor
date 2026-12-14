@@ -94,7 +94,7 @@ export {
   EditorRenderersKey,
   hasCustomLabel,
   mergeThemeClass,
-  pathKey as propertyPathKey,
+  propertyPathKey,
   PropertyExpandKey,
   provideEditorRenderers,
   providePropertyExpandState,
@@ -121,16 +121,25 @@ export {
 
 export { default as AddFieldButton } from "./components/editor/AddFieldButton.vue";
 export { default as JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.vue";
-/** Standalone black JSON preview (CodeMirror: highlight + line numbers). */
-export { default as JsonSchemaPreview } from "./components/editor/JsonSchemaPreview.vue";
-/** @deprecated Use `JsonSchemaPreview`. */
-export { default as JsonSchemaSourcePanel } from "./components/editor/JsonSchemaPreview.vue";
-export { default as SchemaFieldList } from "./components/editor/SchemaFieldList.vue";
-export { default as SchemaPropertyEditor } from "./components/editor/SchemaPropertyEditor.vue";
-export { default as SchemaTypeSelector } from "./components/editor/SchemaTypeSelector.vue";
 export { default as SchemaVisualEditor } from "./components/editor/SchemaVisualEditor.vue";
 export { default as TypeDropdown } from "./components/editor/TypeDropdown.vue";
-export { default as TypeEditor } from "./components/editor/TypeEditor.vue";
+/** Layout shells / slot dispatchers from the framework package. */
+export {
+  JsonSchemaPreview,
+  JsonSchemaSourcePanel,
+  SchemaFieldList,
+  SchemaPropertyEditor,
+  SchemaTypeSelector,
+  TypeEditor,
+  DeleteButtonField,
+  ExpandSymbolField,
+  KeyInputField,
+  RequiredToggleField,
+  StringFormatField,
+  TitleInputField,
+  TypeSelectField,
+  AddFieldButtonKey,
+} from "@jse/vue";
 export { default as ArrayEditor } from "./components/editor/types/ArrayEditor.vue";
 export { default as BooleanEditor } from "./components/editor/types/BooleanEditor.vue";
 export { default as CombinatorEditor } from "./components/editor/types/CombinatorEditor.vue";
@@ -146,13 +155,6 @@ export { default as DefaultOneOfInput } from "./components/fallbacks/DefaultOneO
 export { default as DefaultRequiredToggle } from "./components/fallbacks/DefaultRequiredToggle.vue";
 export { default as DefaultStringFormatSelect } from "./components/fallbacks/DefaultStringFormatSelect.vue";
 export { default as DefaultTitleInput } from "./components/fallbacks/DefaultTitleInput.vue";
-export { default as DeleteButtonField } from "./components/fallbacks/DeleteButtonField.vue";
-export { default as ExpandSymbolField } from "./components/fallbacks/ExpandSymbolField.vue";
-export { default as KeyInputField } from "./components/fallbacks/KeyInputField.vue";
-export { default as RequiredToggleField } from "./components/fallbacks/RequiredToggleField.vue";
-export { default as StringFormatField } from "./components/fallbacks/StringFormatField.vue";
-export { default as TitleInputField } from "./components/fallbacks/TitleInputField.vue";
-export { default as TypeSelectField } from "./components/fallbacks/TypeSelectField.vue";
 export { default as NuxtUiKeyInput } from "./components/fallbacks/NuxtUiKeyInput.vue";
 export { default as NuxtUiTitleInput } from "./components/fallbacks/NuxtUiTitleInput.vue";
 export { default as NuxtUiInput } from "./components/ui/Input.vue";

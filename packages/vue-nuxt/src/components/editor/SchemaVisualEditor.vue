@@ -1,44 +1,25 @@
 <script setup lang="ts">
-import {
-  buildValidationTree,
-  type EditorFieldType,
-  getRootType,
-  isObjectSchema,
-  type JSONSchema,
-  type ObjectJSONSchema,
-  resolveRootTypeControl,
-  type StringFormatsConfig,
+import type {
+  EditorFieldType,
+  JSONSchema,
+  StringFormatsConfig,
 } from "@jse/core";
-import {
-  type EditorRendererEntry,
-  type EditorThemeClasses,
-  type EditorThemePreset,
-  mergeThemePresets,
+import type {
+  EditorRendererEntry,
+  EditorThemeClasses,
+  EditorThemePreset,
 } from "@jse/ui-schema";
-import { type Component, computed } from "vue";
-import { provideEditorRenderers } from "@jse/vue";
-import { providePropertyExpandState } from "@jse/vue";
-import { useRootTypeControl } from "@jse/vue";
 import {
-  createVueSchemaStore,
-  provideSchemaStore,
-  useOptionalSchemaStore,
+  AddFieldButtonKey,
+  SchemaVisualEditor as SchemaVisualEditorShell,
 } from "@jse/vue";
-import {
-  mergeThemeClass,
-  provideThemeClasses,
-  useThemeClasses,
-} from "@jse/vue";
-import { useTranslation } from "@jse/vue";
+import { type Component, computed, provide } from "vue";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import AddFieldButton from "./AddFieldButton.vue";
-import SchemaFieldList from "./SchemaFieldList.vue";
-import TypeEditor from "./TypeEditor.vue";
 
 const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
-    /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
     rootType?: EditorFieldType;
     readOnly?: boolean;
     renderers?: EditorRendererEntry<Component>[];
@@ -47,7 +28,6 @@ const props = withDefaults(
     enableEnumType?: boolean;
     disabledFieldTypes?: EditorFieldType[];
     hidePropertyMeta?: boolean;
-    /** See `JsonSchemaEditor` — string appends; array replaces built-ins. */
     stringFormats?: StringFormatsConfig;
   }>(),
   {
@@ -66,115 +46,29 @@ const emit = defineEmits<{
   "update:rootType": [rootType: EditorFieldType];
 }>();
 
-const t = useTranslation();
+provide(AddFieldButtonKey, AddFieldButton);
+
 const defaultRenderers = createDefaultEditorRenderers();
 
-const mergedPreset = computed(() =>
-  mergeThemePresets<Component>(
-    props.themePreset,
-    props.theme ? { classes: props.theme } : undefined,
-  ),
-);
-
-// Always provide so standalone mounts get defaults; nested under JsonSchemaEditor
-// merges onto the parent registry (defaults are not double-registered).
-provideEditorRenderers({
-  defaultRenderers: () => defaultRenderers,
-  renderers: () => props.renderers,
-  themePreset: () => mergedPreset.value,
-  enableEnumType:
-    props.enableEnumType !== undefined ? () => Boolean(props.enableEnumType) : undefined,
-  disabledFieldTypes:
-    props.disabledFieldTypes !== undefined ? () => props.disabledFieldTypes : undefined,
-  hidePropertyMeta:
-    props.hidePropertyMeta !== undefined ? () => props.hidePropertyMeta : undefined,
-  stringFormats: props.stringFormats !== undefined ? () => props.stringFormats : undefined,
-});
-
-const parentTheme = useThemeClasses();
-const theme = computed<EditorThemeClasses>(() => ({
-  ...parentTheme.value,
-  ...(mergedPreset.value.classes ?? {}),
+const shellProps = computed(() => ({
+  schema: props.schema,
+  rootType: props.rootType,
+  readOnly: props.readOnly,
+  renderers: props.renderers,
+  theme: props.theme,
+  themePreset: props.themePreset,
+  enableEnumType: props.enableEnumType,
+  disabledFieldTypes: props.disabledFieldTypes,
+  hidePropertyMeta: props.hidePropertyMeta,
+  stringFormats: props.stringFormats,
+  defaultRenderers,
 }));
-if (props.theme !== undefined || props.themePreset?.classes !== undefined) {
-  provideThemeClasses(() => theme.value);
-}
-
-const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
-
-const injectedStore = useOptionalSchemaStore();
-const useStandalone = !injectedStore || props.schema !== undefined;
-const initialSchema = (() => {
-  const base = props.schema ?? { type: "object", properties: {} };
-  return resolveRootTypeControl(base, props.rootType, {
-    enableEnumType: props.enableEnumType ?? true,
-  }).schema;
-})();
-const store = useStandalone ? createVueSchemaStore(initialSchema) : injectedStore;
-
-// One expand-state map per visual editor tree (shared by property rows + host hooks).
-providePropertyExpandState();
-
-if (useStandalone) {
-  provideSchemaStore(store);
-  useRootTypeControl({
-    store,
-    schema: () => props.schema,
-    rootType: () => props.rootType,
-    enableEnumType: () => props.enableEnumType,
-    emit,
-  });
-}
-
-const enableEnumType = computed(() => props.enableEnumType ?? true);
-
-const rootFieldType = computed(() => getRootType(store.schema.value, enableEnumType.value));
-
-const isObjectRoot = computed(() => rootFieldType.value === "object");
-
-const hasFields = computed(() => {
-  const s = store.schema.value;
-  return isObjectSchema(s) && s.properties !== undefined && Object.keys(s.properties).length > 0;
-});
-
-const validationTree = computed(() => buildValidationTree(store.schema.value, t.value));
-
-const handleRootSchemaChange = (next: ObjectJSONSchema) => {
-  store.replaceSchema(next);
-};
 </script>
 
 <template>
-  <div :class="mergeThemeClass('jse-visual-panel', theme.panel)" :style="tokenStyle">
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
-      <div class="jse-row-gap">
-        <span class="jse-title">{{ t.schemaEditorEditModeVisual }}</span>
-        <span v-if="!readOnly && isObjectRoot && !hasFields" class="jse-muted">{{
-          t.visualEditorNoFieldsHint2
-        }}</span>
-      </div>
-      <AddFieldButton v-if="!readOnly && isObjectRoot" :path="[]" />
-    </div>
-
-    <div class="jse-visual-body">
-      <template v-if="isObjectRoot">
-        <div v-if="!hasFields" class="jse-empty">
-          <p class="jse-empty-title">{{ t.visualEditorNoFieldsHint1 }}</p>
-          <p class="jse-empty-hint">{{ t.visualEditorNoFieldsHint2 }}</p>
-          <AddFieldButton v-if="!readOnly" :path="[]" variant="primary" />
-        </div>
-        <SchemaFieldList v-else :read-only="readOnly" :validation-node="validationTree" />
-      </template>
-      <div v-else data-jse-root-type-editor>
-        <TypeEditor
-          :read-only="readOnly"
-          :schema="store.schema.value"
-          :path="[]"
-          :validation-node="validationTree"
-          :depth="0"
-          @change="handleRootSchemaChange"
-        />
-      </div>
-    </div>
-  </div>
+  <SchemaVisualEditorShell
+    v-bind="shellProps"
+    @update:schema="emit('update:schema', $event)"
+    @update:root-type="emit('update:rootType', $event)"
+  />
 </template>

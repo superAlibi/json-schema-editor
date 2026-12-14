@@ -12,10 +12,10 @@ import {
 import { type FC, useId, useMemo } from "react";
 import { useEditorRenderers } from "@jse/react";
 import { useTranslation } from "@jse/react";
-import { TypeSelectField } from "../../fallbacks/TypeSelectField.tsx";
+import { TypeSelectField } from "@jse/react";
 import { JseNumberInput } from "../../primitives/JseNumberInput.tsx";
 import { JseSwitch } from "../../primitives/JseSwitch.tsx";
-import { TypeEditor } from "../TypeEditor.tsx";
+import { TypeEditor } from "@jse/react";
 
 export type ArrayEditorProps = {
   schema: JSONSchema;

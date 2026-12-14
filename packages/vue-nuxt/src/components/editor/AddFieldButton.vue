@@ -10,13 +10,15 @@ import {
 import { useSchemaStore } from "@jse/vue";
 import { mergeThemeClass, useThemeClasses } from "@jse/vue";
 import { useTranslation } from "@jse/vue";
-import KeyInputField from "../fallbacks/KeyInputField.vue";
-import TitleInputField from "../fallbacks/TitleInputField.vue";
+import {
+  KeyInputField,
+  SchemaTypeSelector,
+  TitleInputField,
+} from "@jse/vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseDialog from "../primitives/JseDialog.vue";
 import JseInput from "../primitives/JseInput.vue";
 import JseSwitch from "../primitives/JseSwitch.vue";
-import SchemaTypeSelector from "./SchemaTypeSelector.vue";
 
 const props = withDefaults(
   defineProps<{

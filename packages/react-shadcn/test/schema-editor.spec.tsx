@@ -151,7 +151,7 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     const host = container.querySelector("[data-jse-json-textarea]") as HTMLElement;
     const editorEl = host.querySelector(".cm-editor");
     expect(editorEl).toBeTruthy();
-    const { EditorView } = await import("../src/components/editor/jsonSourceEditor.ts");
+    const { EditorView } = await import("@codemirror/view");
     const view = EditorView.findFromDOM(editorEl as HTMLElement);
     expect(view).toBeTruthy();
 

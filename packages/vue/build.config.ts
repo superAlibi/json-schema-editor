@@ -5,14 +5,32 @@ export default defineBuildConfig({
     {
       builder: "mkdist",
       input: "./src",
+      pattern: ["**/*.vue"],
+      loaders: ["vue"],
+    },
+    {
+      builder: "mkdist",
+      input: "./src",
       pattern: ["**/*.ts"],
       format: "esm",
       loaders: ["js"],
       ext: "js",
     },
+    {
+      builder: "mkdist",
+      input: "./src",
+      pattern: ["**/*.css"],
+      loaders: ["postcss", "js"],
+    },
   ],
   declaration: true,
   clean: true,
   failOnWarn: false,
-  externals: ["vue", "@jse/core", "@jse/ui-schema"],
+  externals: [
+    "vue",
+    "@jse/core",
+    "@jse/ui-schema",
+    "lucide-vue-next",
+    /^@codemirror\//,
+  ],
 });

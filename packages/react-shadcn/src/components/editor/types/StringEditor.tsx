@@ -10,7 +10,7 @@ import {
 import { type FC, useId, useMemo } from "react";
 import { useEditorRenderers } from "@jse/react";
 import { useTranslation } from "@jse/react";
-import { StringFormatField } from "../../fallbacks/StringFormatField.tsx";
+import { StringFormatField } from "@jse/react";
 import { JseInput } from "../../primitives/JseInput.tsx";
 import { JseNumberInput } from "../../primitives/JseNumberInput.tsx";
 
