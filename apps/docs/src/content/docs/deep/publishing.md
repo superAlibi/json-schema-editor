@@ -40,14 +40,32 @@ pnpm changeset
 
 仅文档 / 内部工具 / 无对外行为变化的 PR 可跳过 changeset。
 
-## 发版流程
+## CI：`Release` workflow
+
+文件：`.github/workflows/release.yml`。使用 [`changesets/action`](https://github.com/changesets/action)。
+
+| 项 | 说明 |
+| --- | --- |
+| Workflow 名 | `Release` |
+| 触发 | `push` 到 `main`；也可 `workflow_dispatch` 手动跑 |
+| 有 pending changeset | 开或更新 **Version Packages** PR（`pnpm version-packages`） |
+| 无 pending changeset | 执行 `pnpm release`（只 build `packages/**` + `changeset publish`） |
+| dist-tag | 默认 `latest`（0.x 直发；不加 `alpha` / `--tag`） |
+| Node / 包管理 | Node **22**；`pnpm` 版本取自根 `packageManager` |
+| 所需 Secret | Environment **`publisher`** 中的 **`NPM_TOKEN`**（非 repo secrets；需能发 `@jse-editor/*`）。Version PR 用默认 `GITHUB_TOKEN` |
+
+合并带 changeset 的 PR 到 `main` 后，`Release` 会开 Version PR；合并 Version PR 后再 push `main` 才会真正 publish。`Release` job 已设 `environment: publisher`，才能读到该环境下的 `NPM_TOKEN`。
+
+## 本地发版（可选）
+
+CI 是默认路径。需要手工发版时：
 
 1. 登录有 `@jse-editor` publish 权限的 npm 账号。
-2. 在干净的 `main`（或发版分支）上：
+2. 在干净的 `main` 上：
 
 ```bash
 pnpm version-packages   # 消费 .changeset/*.md → bump version + 各包 CHANGELOG
-# review diff 后提交
+# review diff 后提交并合并
 pnpm release            # 仅 build packages/** + changeset publish（不含 docs）
 ```
 
@@ -64,8 +82,3 @@ pnpm -r --filter './packages/*' publish --dry-run
 ## 与根 CHANGELOG
 
 历史根 [`CHANGELOG.md`](../CHANGELOG.md) 仍可保留总览；发版后各包目录会有 Changesets 生成的 `CHANGELOG.md`。新发布说明以 Changesets 为准。
-
-## 尚未接入
-
-- 自动 GitHub Action（`changesets/action`）可后续再加；本文件只落地 CLI 与约定。
-- 不在此流程内真正 `publish`，除非维护者显式执行 `pnpm release`。
