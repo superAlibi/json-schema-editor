@@ -4,35 +4,32 @@ This project draws inspiration from and migrates core JSON Schema logic
 (schema types, validation tree, JSON Schema inference, Ajv validation, i18n
 copy, and anti-loop store design) from:
 
-1. jsonschema-builder-vue (https://github.com/gcasotti/jsonschema-builder-vue)
-   Copyright (c) 2026 Gianluca Casotti (Vue port)
-   Licensed under the MIT License.
-
-2. jsonjoy-builder (https://github.com/lovasoa/jsonjoy-builder)
+1. jsonjoy-builder (https://github.com/lovasoa/jsonjoy-builder)
    git@github.com:lovasoa/jsonjoy-builder.git
    Copyright (c) 2025 Ophir LOJKINE
    Licensed under the MIT License.
 
 UI-layer design in this repository also references:
 
-3. JSON Forms (https://github.com/eclipsesource/jsonforms)
+2. JSON Forms (https://github.com/eclipsesource/jsonforms)
    git@github.com:eclipsesource/jsonforms.git
-   EclipseSource — renderer registry model (`tester` + `rank`)
+   EclipseSource — renderer registry model (`tester` + `rank`);
+   package split of framework bindings without UI vs external renderer sets
 
-4. react-jsonschema-form (https://github.com/rjsf-team/react-jsonschema-form)
+3. react-jsonschema-form (https://github.com/rjsf-team/react-jsonschema-form)
    git@github.com:rjsf-team/react-jsonschema-form.git
-   RJSF Team — UI Schema / widgets / fields patterns
+   RJSF Team — early UI Schema / widgets / fields patterns (superseded here
+   by the JSON Forms–style registry)
 
 Substantial architectural changes in this repository include:
 - Splitting framework-agnostic schema logic into `@jse/core`
-- Replacing PrimeVue UI primitives with dependency-free accessible primitives
-- Introducing `--jse-*` semantic CSS variables and Tailwind CSS v4 presets
+- Keeping `@jse/ui-schema` as an independent slot / registry contract package
+- Framework bindings (`@jse/vue` / `@jse/react`) without built-in UI kit binding;
+  appearance via external theme libraries and/or host `renderers`
 - Dual-mode field types: UI `enum` stores labeled oneOf Choice
   (`const` + `title`/`description`); UI `oneOf`/`anyOf`/`allOf` use a shared
   CombinatorEditor (jsonjoy-style arbitrary branch schemas)
-- Injectable extension points (`keyInput`, `titleInput`, `oneOfInput`,
-  `typeSelector`) with safe fallbacks, `markRaw` protection, and atomic batch
-  labeled-oneOf updates
-- Property-row UX aligned with jsonschema-builder-vue (inline key + schema.title)
-- Optional `@jse/vue-shadcn` theme pack verifying custom key/title inputs
+- Injectable extension points (`keyInput`, `titleInput`, `typeSelector`, …)
+  via renderer registry (tester + rank)
+- Property-row UX with inline key + schema.title
 - Exposing `integer` in type selection UI

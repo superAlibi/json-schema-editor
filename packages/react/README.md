@@ -1,12 +1,12 @@
 # `@jse/react`
 
-React visual JSON Schema editor built on `@jse/core` + `@jse/ui-schema`.
+React **framework binding** for the JSON Schema editor (`@jse/core` + `@jse/ui-schema`). Product target: **no built-in UI kit** — appearance from external theme libraries / host `renderers` ([ADR-0008](../../docs/adr/0008-framework-bindings-no-builtin-ui.md)). No official theme packs ([ADR-0007](../../docs/adr/0007-no-official-themes-keep-ui-schema.md)).
 
-## Defaults
+## Binding notes
 
-- Primitives: `JseInput`, `JseButton`, … (`--jse-*` tokens). Property row: inline **key** + **title**.
+- Optional chrome: `JseInput` / `JseButton` … and `--jse-*` tokens (not a theme product). Property row: inline **key** + **title**.
 - Slot tree: optional `label` (custom = whole row incl. expand) → row children (`expandSymbol`, `keyInput`, …); sibling `typePanel` → control children (e.g. `stringFormat`).
-- Default renderers (rank 1) for row/typePanel/control slots (`DefaultOneOfInput` is composed inside the enum panel, not a slot).
+- Transitional rank-1 fallbacks may still exist in code until a follow-up; prefer host / external `renderers`.
 - Path hooks: `useSchemaAtPath` / `usePropertyNode` / `usePropertyExpanded`.
 - Dual-mode routing in `TypeEditor`: UI `enum` → `OneOfEditor`; UI `oneOf`/`anyOf`/`allOf` → `CombinatorEditor`; `"ref"` → `RefEditor`.
 - `enableEnumType` (default `true`); `disabledFieldTypes` opt-out list.

@@ -1,12 +1,12 @@
 # `@jse/vue`
 
-Vue 3 visual JSON Schema editor built on `@jse/core` + `@jse/ui-schema`.
+Vue 3 **framework binding** for the JSON Schema editor (`@jse/core` + `@jse/ui-schema`). Product target: **no built-in UI kit** — appearance from external theme libraries / host `renderers` ([ADR-0008](../../docs/adr/0008-framework-bindings-no-builtin-ui.md)). No official theme packs ([ADR-0007](../../docs/adr/0007-no-official-themes-keep-ui-schema.md)).
 
-## Defaults
+## Binding notes
 
-- Primitives: `JseInput`, `JseButton`, … (`--jse-*` tokens). Property row: inline **key** + **title**.
+- Optional chrome: `JseInput` / `JseButton` … and `--jse-*` tokens (not a theme product). Property row: inline **key** + **title**.
 - Slot tree: optional `label` (custom = whole row incl. expand) → row children (`expandSymbol`, `keyInput`, …); sibling `typePanel` → control children (e.g. `stringFormat`).
-- Default renderers (rank 1) for row/typePanel/control slots (`DefaultOneOfInput` is composed inside the enum panel, not a slot).
+- Transitional rank-1 fallbacks may still exist in code until a follow-up; prefer host / external `renderers`.
 - Path hooks: `useSchemaAtPath` / `usePropertyNode` / `usePropertyExpanded` (see `docs/usage.md` §4.3).
 - Dual-mode routing in `TypeEditor`: UI `enum` → `OneOfEditor`; UI `oneOf`/`anyOf`/`allOf` → `CombinatorEditor`; `"ref"` → `RefEditor`.
 - `:enable-enum-type` (default `true`); `:disabled-field-types` opt-out list.
@@ -34,8 +34,6 @@ const renderers = [
 />
 ```
 
-Or use a theme pack: [`@jse/vue-shadcn`](../vue-shadcn) / [`@jse/vue-nuxtui`](../vue-nuxtui) via `:theme-preset`.
-
-Full integration guide: [`docs/usage.md`](../../docs/usage.md). Registry contract: [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md) and [Spec](../../docs/specs/renderer-registry.md).
+Full integration guide: [`docs/usage.md`](../../docs/usage.md). Registry: [ADR-0001](../../docs/adr/0001-jsonforms-style-renderer-registry.md), [ADR-0008](../../docs/adr/0008-framework-bindings-no-builtin-ui.md), [Spec](../../docs/specs/renderer-registry.md).
 
 Styles: `@jse/vue/styles.css`, `@jse/vue/tokens.css`, `@jse/vue/tailwind.css`.

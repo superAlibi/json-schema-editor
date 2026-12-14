@@ -1,7 +1,7 @@
 # Spec: Renderer Registry
 
 Status: Active  
-Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md), [ADR-0002](../adr/0002-property-slot-hierarchy-and-type-panels.md), [ADR-0007](../adr/0007-no-official-themes-keep-ui-schema.md)
+Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md), [ADR-0002](../adr/0002-property-slot-hierarchy-and-type-panels.md), [ADR-0007](../adr/0007-no-official-themes-keep-ui-schema.md), [ADR-0008](../adr/0008-framework-bindings-no-builtin-ui.md)
 
 ## Goal
 
@@ -14,7 +14,7 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
 | Slots: `label` → children (incl. `expandSymbol`); sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
-| Host UI appearance via custom `renderers` (ADR-0007) | Official theme packs / first-party skin catalog |
+| Appearance via external theme libraries and/or host `renderers` (ADR-0007 / ADR-0008) | Official theme packs / first-party skin catalog; built-in UI kit inside `@jse/vue` / `@jse/react` |
 
 ## Terms
 
@@ -108,7 +108,7 @@ Recommended registration patterns (normative examples of how hosts SHOULD match)
 ### Vue host
 
 25. `JsonSchemaEditor` MUST take `:renderers` (and optional host-preset `renderers` if that API remains) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
-26. Default key/title/typeSelector/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them. These defaults are functional fallbacks, not official themes.
+26. Product target (ADR-0008): `@jse/vue` / `@jse/react` MUST NOT ship a built-in UI kit binding; control appearance MUST come from an external theme / renderer library and/or host-registered `renderers`. If transitional rank-`1` fallback entries still exist in code, they MUST NOT be documented or marketed as an official theme, and hosts MUST be able to fully replace them with higher-rank entries.
 27. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
 28. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
 29. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.

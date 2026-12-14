@@ -14,6 +14,8 @@ Accepted
 
 部分 supersede [ADR-0001](./0001-jsonforms-style-renderer-registry.md) 中「官方主题包 / ThemePreset 作为产品面」的叙述；**不** supersede registry（tester + rank）与插槽模型本身。
 
+**部分被 supersede：** §1.3「功能默认 renderers 继续保留在框架绑定包内」作为目标产品面 → 见 [ADR-0008](./0008-framework-bindings-no-builtin-ui.md)（框架包无内置 UI 绑定；外观来自外部主题库 / 宿主 renderers）。无官方 theme 与 ui-schema 独立包仍以本 ADR 为准。
+
 ## Context
 
 产品已确认：

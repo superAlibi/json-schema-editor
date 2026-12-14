@@ -11,13 +11,13 @@ sidebar:
 
 | 包 | 角色 |
 | --- | --- |
-| `@jse/vue` | Vue 3 编辑器宿主（peer：`vue >= 3.4`） |
+| `@jse/vue` | Vue 3 框架绑定（peer：`vue >= 3.4`；无内置 UI kit） |
 
 ```bash
 pnpm add @jse/vue vue
 ```
 
-> 无官方 theme pack；外观用宿主 UI + 更高 rank `renderers`（见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）。
+> 无官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）；框架包不绑定 UI，外观用外部主题库 / 宿主 `renderers`（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui/)）。
 
 样式按需引入：
 

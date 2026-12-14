@@ -129,9 +129,9 @@ jsonjoy **更好**的地方，主要是：
 
 ### P0.5 — 字段行可定制输入 ✅ 已完成（2026-12-07）
 
-- 属性行对齐 jsonschema-builder-vue：内联 **key** + **schema.title**。
-- `titleInput` 扩展点（renderer registry / slot + rank）+ `DefaultTitleInput`。
-- `@jse/vue-shadcn` 作为自定义 key/title 验证子包；docs demos 主题可选 shadcn。
+- 属性行：内联 **key** + **schema.title**。
+- `titleInput` 扩展点（renderer registry / slot + rank）。
+- 外观走宿主 / 外部 `renderers`（无官方 theme；框架包无内置 UI，见 ADR-0007 / ADR-0008）。
 
 ### P1 — 核心编辑体验
 

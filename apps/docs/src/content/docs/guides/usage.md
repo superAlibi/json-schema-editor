@@ -8,7 +8,7 @@ sidebar:
 
 > 源文件仍在仓库 `docs/usage.md`；本页由 sync 生成。
 
-按你使用的 UI 框架进入对应章节安装与接入；**不要**同时安装 `@jse/vue` 与 `@jse/react`。共享的 `@jse/core` / `@jse/ui-schema` 一般由框架包传递依赖即可。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。框架范围见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)（**不做 Astro**）。无官方 theme、外观交给宿主 UI 见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)。
+按你使用的 UI 框架进入对应章节安装与接入；**不要**同时安装 `@jse/vue` 与 `@jse/react`。共享的 `@jse/core` / `@jse/ui-schema` 一般由框架包传递依赖即可。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。框架范围见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)（**不做 Astro**）。无官方 theme 见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)；框架包无内置 UI、外观来自外部主题库 / 宿主 `renderers` 见 [ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)。
 
 | 你用的框架 | 安装这个包 | 章节 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ sidebar:
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/vue` | Vue 3 编辑器宿主 | peer：`vue >= 3.4`；再导出常用 `@jse/core` / `@jse/ui-schema` API；含功能默认 renderers |
+| `@jse/vue` | Vue 3 框架绑定 | peer：`vue >= 3.4`；再导出常用 `@jse/core` / `@jse/ui-schema` API；**无**内置 UI kit（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)） |
 | `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/vue` 传递依赖即可 |
 | `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"`（**非主题**；见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)） |
 
@@ -35,7 +35,7 @@ sidebar:
 pnpm add @jse/vue vue
 ```
 
-> **无官方 theme pack。** 外观用宿主 UI 组件注册更高 rank 的 `renderers`（见 §4）。历史上的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 不再作为产品推荐。
+> **无官方 theme pack**（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。框架包不绑定 UI；外观用**外部主题库**和 / 或宿主更高 rank 的 `renderers`（见 §4、[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)）。历史上的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 不再作为产品推荐。
 
 样式入口（按需其一）：
 
@@ -140,11 +140,11 @@ registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
 <JsonSchemaEditor locale="zh" :messages="{ schemaEditorTitle: '我的编辑器' }" />
 ```
 
-### 1.4 外观与壳样式（无官方主题）
+### 1.4 外观与壳样式（无官方主题；框架包无内置 UI）
 
-产品**不**提供官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。推荐路径：
+产品**不**提供官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）；`@jse/vue` **不**绑定 UI 组件库（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)）。推荐路径：
 
-1. **控件外观**：用宿主 UI 框架组件写自定义 renderer，经 `:renderers` 以更高 rank 覆盖默认槽（见 §4）。
+1. **控件外观**：接入外部主题 / renderer 库，或用宿主设计系统组件写自定义 renderer，经 `:renderers` 注册（rank 通常 ≥ 2；见 §4）。
 2. **壳 chrome（可选）**：覆盖 `--jse-*`，或引入 `@jse/vue/tailwind.css` 后传 `:theme="{ root: '…', header: '…' }"`。
 3. **自组 preset（可选）**：若仍使用 `themePreset` API，仅表示你自己打包的 tokens/classes/renderers，不是官方皮肤。
 
@@ -166,7 +166,7 @@ registerLocale("ja", { fieldAddNewButton: "フィールドを追加" });
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/react` | React 18/19 编辑器宿主（进行中） | peer：`react` / `react-dom` `>= 18`；同一套 registry 槽位；含功能默认 renderers |
+| `@jse/react` | React 18/19 框架绑定（进行中） | peer：`react` / `react-dom` `>= 18`；同一套 registry 槽位；**无**内置 UI kit（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)） |
 | `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/react` 传递依赖即可 |
 | `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接从 `@jse/ui-schema` / `@jse/react` 导入（**非主题**；见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)） |
 
@@ -182,7 +182,7 @@ import "@jse/react/tokens.css";
 import "@jse/react/tailwind.css";
 ```
 
-> **无官方 theme pack**（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。外观用宿主 UI 组件 + 更高 rank `renderers`；壳可用 CSS tokens / `theme` class。
+> **无官方 theme pack**（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。框架包不绑定 UI；外观用外部主题库 / 宿主更高 rank `renderers`（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)）；壳可用 CSS tokens / `theme` class。
 
 ### 2.2 快速开始
 
@@ -578,9 +578,8 @@ Playground：`/property-hooks`。
 
 | 项目 | 借鉴点 | 本仓库差异 |
 | --- | --- | --- |
-| [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) | Vue 侧 schema store 不变量、属性行 key + title UX | 抽成 `@jse/core`；无 PrimeVue 强依赖 |
-| [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) | 组合子编辑、相关编辑行为 | Vue 适配 + 产品 Choice / 组合子双模式 |
-| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | **renderer registry：`tester` + `rank`** | 用于 schema **编辑器**控件（非 Form 运行时） |
+| [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) | 组合子编辑、相关编辑行为 | Vue / React 绑定 + 产品 Choice / 组合子双模式 |
+| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | **renderer registry：`tester` + `rank`**；框架绑定与外部 renderer set 拆分 | 用于 schema **编辑器**控件（非 Form 运行时）；本仓框架包同样无内置 UI（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui.md/)） |
 | [`rjsf-team/react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form) | 早期 UI Schema / widgets 思路 | **已切换**为 JSON Forms 风格 registry；勿按 RJSF widget map 集成 |
 
 缺口跟踪：[`jsonjoy-builder-gap.md`](/deep/jsonjoy-builder-gap/)。决策背景：[ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。
