@@ -2,9 +2,9 @@
 
 对标仓库：[lovasoa/jsonjoy-builder](https://github.com/lovasoa/jsonjoy-builder)（npm `1.0.4`）  
 我方仓库：本 monorepo `main`（`@jse/*`）  
-产品偏好：产品「枚举」= labeled `oneOf`；UI「oneOf/anyOf/allOf」= jsonjoy 组合子；默认 key/title 可自定义，shadcn 版在 `@jse/vue-shadcn`。
+产品偏好：产品「枚举」= labeled `oneOf`；UI「oneOf/anyOf/allOf」= jsonjoy 组合子；默认 key/title 可自定义。**无官方 theme pack**（外观交给宿主 UI + renderers；见 [ADR-0007](./adr/0007-no-official-themes-keep-ui-schema.md)）。
 
-> P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。`titleInput` + `@jse/vue-shadcn` 已落地。交互案例：`pnpm docs` → `0.0.0.0:4320`。
+> P0 双轨（Choice `enum` vs Combinator `oneOf`/`anyOf`/`allOf`）已落地。交互案例：`pnpm docs` → `0.0.0.0:4320`。
 
 ---
 

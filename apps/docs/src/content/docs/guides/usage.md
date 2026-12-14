@@ -8,7 +8,7 @@ sidebar:
 
 > 源文件仍在仓库 `docs/usage.md`；本页由 sync 生成。
 
-面向 `@jse/vue` / `@jse/react` 集成方：安装、快速开始、基本编辑、以及 JSON Forms 风格的 renderer 扩展。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。框架范围见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)（**不做 Astro**）。
+面向 `@jse/vue` / `@jse/react` 集成方：安装、快速开始、基本编辑、以及 JSON Forms 风格的 renderer 扩展。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。框架范围见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)（**不做 Astro**）。无官方 theme、外观交给宿主 UI 见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)。
 
 ---
 
@@ -18,11 +18,10 @@ sidebar:
 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
-| `@jse/vue` | Vue 3 编辑器宿主 | peer：`vue >= 3.4`；再导出常用 `@jse/core` / `@jse/ui-schema` API |
+| `@jse/vue` | Vue 3 编辑器宿主 | peer：`vue >= 3.4`；再导出常用 `@jse/core` / `@jse/ui-schema` API；含功能默认 renderers |
 | `@jse/react` | React 18/19 编辑器宿主（进行中） | peer：`react` / `react-dom` `>= 18`；同一套 registry 槽位 |
 | `@jse/core` | 无头 JSON Schema 领域 | 经 `@jse/vue` / `@jse/react` 传递依赖即可 |
-| `@jse/ui-schema` | UI 定义 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"` |
-| `@jse/vue-shadcn` / `@jse/vue-nuxtui` | 可选主题包（Vue） | 覆盖 `keyInput` / `titleInput`（rank 2） |
+| `@jse/ui-schema` | 插槽契约 + renderer registry | 也可直接 `import { defineRendererEntry, … } from "@jse/ui-schema"`（**非主题**；见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)） |
 
 ```bash
 # Vue
@@ -30,12 +29,9 @@ pnpm add @jse/vue vue
 
 # React
 pnpm add @jse/react react react-dom
-
-# 可选主题（目前仅 Vue）
-pnpm add @jse/vue-shadcn
-# 或
-pnpm add @jse/vue-nuxtui
 ```
+
+> **无官方 theme pack。** 外观用宿主 UI 组件注册更高 rank 的 `renderers`（见 §4）。历史上的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 不再作为产品推荐。
 
 样式入口（按需其一）：
 
@@ -165,8 +161,8 @@ const renderers = [
 | `readOnly` | `false` | 只读 |
 | `showJsonEditor` | `true` | 右侧 JSON 源码面板 |
 | `showFullscreen` | `true` | 全屏切换 |
-| `renderers` | — | 追加的 renderer entries（排在 defaults + theme 之后） |
-| `theme` / `themePreset` | — | Tailwind class 覆盖 / 完整主题包 |
+| `renderers` | — | 追加的 renderer entries（排在功能 defaults 之后） |
+| `theme` / `themePreset` | — | 可选：壳 class 覆盖 / 宿主自组 tokens+classes+renderers（**非**官方主题包） |
 | `enableEnumType` | `true` | 是否暴露产品 Choice（UI `enum`） |
 | `disabledFieldTypes` | `[]` | 从类型选择器隐藏的类型，如 `['boolean','allOf']` |
 | `hidePropertyMeta` | — | 隐藏属性行内置 title/description 元信息控件 |
@@ -246,30 +242,13 @@ import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse/rea
 <JsonSchemaEditor locale="zh" messages={{ fieldAddNewButton: "Add property" }} />
 ```
 
-### 3.4 主题
+### 3.4 外观与壳样式（无官方主题）
 
-```vue
-<script setup lang="ts">
-import { JsonSchemaEditor } from "@jse/vue";
-import { shadcnEditorTheme } from "@jse/vue-shadcn";
-import "@jse/vue/styles.css";
-import "@jse/vue-shadcn/styles.css";
-</script>
+产品**不**提供官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。推荐路径：
 
-<template>
-  <div class="jse-shadcn">
-    <JsonSchemaEditor
-      :schema="schema"
-      :theme-preset="shadcnEditorTheme"
-      @update:schema="schema = $event"
-    />
-  </div>
-</template>
-```
-
-- 纯 CSS：覆盖 `--jse-*`，或切换 `.dark` / `[data-theme="dark"]`。
-- Tailwind v4：引入 `@jse/vue/tailwind.css`，传 `:theme="{ root: '…', header: '…' }"`。
-- 主题包通过 `EditorThemePreset.renderers` 注入更高 rank 的 entries，**不是**旧的 `registry.widgets` map。
+1. **控件外观**：用宿主 UI 框架组件写自定义 renderer，经 `:renderers` / `renderers` 以更高 rank 覆盖默认槽（见 §4）。
+2. **壳 chrome（可选）**：覆盖 `--jse-*`，或引入 `@jse/vue/tailwind.css` 后传 `:theme="{ root: '…', header: '…' }"`。
+3. **自组 preset（可选）**：若仍使用 `themePreset` API，仅表示你自己打包的 tokens/classes/renderers，不是官方皮肤。
 
 交互演示见文档站：`pnpm docs` → `/demos/`（Vue）、`/demos-react/`（React）。
 
@@ -282,7 +261,7 @@ import "@jse/vue-shadcn/styles.css";
 1. 用 `defineRendererEntry` 声明 `{ name, renderer, tester, defaultOptions? }`。
 2. `tester` 对 `EditorRenderContext` 打分；`-1` 不适用；**最高 rank 胜出**；并列时**后注册优先**。
 3. **不**暴露路径级 `editorUiSchema` / `ui:*`；覆盖内置 = 注册更高 rank 的同 slot entry（路径细分可用 `pathEndsWith`）。
-4. 内置 defaults 通常为 rank `1`；主题包 rank `2`；应用覆盖建议 `≥ 5`。
+4. 内置功能 defaults 通常为 rank `1`；应用 / 宿主 UI 覆盖建议 `≥ 2`（常用 `≥ 5`）。
 
 槽位树（包含关系；mermaid 图见 [ADR-0002 §1](/deep/adr/0002-property-slot-hierarchy-and-type-panels.md/#1-属性树--插槽层级)）：
 
@@ -433,7 +412,7 @@ defineRendererEntry({
 />
 ```
 
-Playground：`/key-input`。经 `:renderers` / `:theme-preset` 注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
+Playground：`/key-input`。经 `:renderers`（及宿主自组 preset）注入的组件会在 `provideEditorRenderers` 内自动 `markRaw()`；自行组装列表时仍建议 `markRaw`。
 
 #### `titleInput` → `TitleInputContext`
 
@@ -568,7 +547,7 @@ Playground：`/property-hooks`。
 | 文档 | 内容 |
 | --- | --- |
 | [根 README](../README.md) | 包一览、快速示例、Attribution |
-| [`architecture.md`](/deep/architecture/) | 分层、推荐集成、主题、多框架规划 |
+| [`architecture.md`](/deep/architecture/) | 分层、推荐集成、壳样式钩子、多框架规划 |
 | [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) | Registry 行为需求 |
 | [`apps/docs`](../apps/docs) | 文档站与交互案例入口 |
 | [`packages/vue/README.md`](../packages/vue/README.md) | Vue 包短说明 |

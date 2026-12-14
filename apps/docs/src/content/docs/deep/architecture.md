@@ -11,7 +11,7 @@ sidebar:
 本 monorepo 实现一个可扩展、与框架无关的 **JSON Schema 编辑器与生成器**，围绕两大架构支柱：
 
 1. **无头核心 vs. 视图适配器**（借鉴 `gcasotti/jsonschema-builder-vue` 的不可变 store 不变量，并从 Vue/PrimeVue 中抽离）。
-2. **数据 Schema 与编辑器扩展点分离**（`schema` + JSON Forms 风格 renderer registry + Theme）。自定义控件参数与状态由**宿主自管**；框架只 provide/inject 渲染上下文。不暴露路径级 `editorUiSchema` / `ui:*`。
+2. **数据 Schema 与编辑器扩展点分离**（`schema` + JSON Forms 风格 renderer registry）。自定义控件参数与状态由**宿主自管**；外观对接宿主 UI 框架；框架只 provide/inject 渲染上下文。不暴露路径级 `editorUiSchema` / `ui:*`。无官方 theme pack（见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)）。
 
 > **产品范围：** 本仓库不做 Form UI Schema / 业务表单控件映射产品，也不提供用编辑器回写 `propsSchema` 的元编辑闭环。那类能力若需要，后续另开 apps/ 或独立仓。
 
@@ -24,18 +24,17 @@ sidebar:
 jse-monorepo/
 ├── packages/
 │   ├── core/          # @jse/core — 纯 JSON Schema 领域（零 UI/框架依赖）
-│   ├── ui-schema/     # @jse/ui-schema — renderer registry、slot context、ThemePreset
-│   ├── vue/           # @jse/vue — Vue 3 视图组件、--jse-* 样式、Tailwind 预设、默认 renderers
-│   ├── vue-shadcn/    # @jse/vue-shadcn — shadcn 风格 key/title 主题包
-│   ├── vue-nuxtui/    # @jse/vue-nuxtui — Nuxt UI 风格 key/title 主题包
-│   ├── react/         # @jse/react — React 18/19 适配器（进行中；Context + useSyncExternalStore）
-│   ├── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
-│   └── themes/        # （预留）更多第三方 UI 主题包（如 antd、naive）
+│   ├── ui-schema/     # @jse/ui-schema — renderer registry、slot context 契约（保留；非主题）
+│   ├── vue/           # @jse/vue — Vue 3 视图、功能默认 renderers、可选壳 CSS
+│   ├── react/         # @jse/react — React 18/19 适配器（Context + useSyncExternalStore）
+│   └── solid/         # （预留）@jse/solid — 未来 SolidJS 适配器
 ├── apps/
 │   └── docs/              # @jse/docs — Astro Starlight；Vue/React 交互案例以 islands 维护于此
 └── docs/
     └── architecture.md
 ```
+
+> **已裁产品面：** 官方 theme pack（历史上的 `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes`）不再维护；外观用宿主 UI + 自定义 renderers。见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)。
 
 > **框架范围：** 一等绑定 = Vue + React。**不规划 Astro**（非动态 UI 框架定位）。Solid 等后续可选。见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)。
 
@@ -47,15 +46,14 @@ jse-monorepo/
 @jse/core  （纯 JSON Schema：类型、操作、store、校验、推断、i18n）
     ▲
     │ （types + validateJson + cn）
-@jse/ui-schema  （renderer registry + testers、slot context、ThemePreset）
+@jse/ui-schema  （renderer registry + testers、slot context 契约）
     ▲
     ├─────────────────┬─────────────────┐
     │                 │                 │
-@jse/vue         @jse/react       @jse/solid   （框架绑定、默认原语与回退组件）
-    ▲
-    │ （可选）
-@jse/theme-*     （覆盖 ThemePreset：tokens + Tailwind classes + renderers[]）
+@jse/vue         @jse/react       @jse/solid   （框架绑定 + 功能默认 renderers）
 ```
+
+宿主用更高 rank 的 `renderers` 对接自有 UI；**无**官方 `@jse/theme-*` 层（ADR-0007）。
 
 ---
 
@@ -66,8 +64,8 @@ jse-monorepo/
 | 层级 | 包 | 职责 | 产物 |
 | --- | --- | --- | --- |
 | **数据 Schema 层** | `@jse/core` | 描述数据结构与约束。UI 字段类型包括 `string` / `number` / `integer` / `boolean` / `object` / `array` / `null`，以及双模式 **`enum`（带标签的 Choice oneOf）** 与组合子 **`oneOf` / `anyOf` / `allOf`**。 | 标准 JSON Schema（`JSONSchema`） |
-| **编辑器扩展层** | `@jse/ui-schema` | renderer registry（tester + rank）、slot context 类型、主题包。 | `EditorRendererEntry` / `EditorThemePreset` |
-| **视图与主题层** | `@jse/vue`、`@jse/react`（进行中）、主题包（及未来 solid） | 将无头 store 与 registry 绑定到具体 UI 组件和 CSS token。 | 框架组件 + CSS |
+| **编辑器扩展层** | `@jse/ui-schema` | renderer registry（tester + rank）、slot context 类型（插槽契约；非主题）。 | `EditorRendererEntry` 等 |
+| **视图层** | `@jse/vue`、`@jse/react`（及未来 solid） | 绑定无头 store 与 registry；提供功能默认 renderers；可选壳 CSS。外观由宿主自定义 renderer 对接。 | 框架组件 + 可选 CSS |
 
 - **禁止交叉污染**：`createSchemaStore` 产出的数据 schema 永不包含 `x-ui-*` 或自定义渲染噪声。
 - **无路径 EditorUiSchema**：`JsonSchemaEditor` **不**暴露 `editorUiSchema` / `ui:*`；匹配靠 slot tester + rank（可选 `pathEndsWith` 等）。
@@ -115,10 +113,10 @@ JsonSchemaEditor
 
 自定义控件注册为 **JSON Forms 风格的 `{ renderer, tester }[]`**（见 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)、[ADR-0002](/deep/adr/0002-property-slot-hierarchy-and-type-panels.md/) 与 [Spec](/deep/specs/renderer-registry.md/)）。
 
-1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（registry + dispatch）→ `@jse/vue` / 主题包。
+1. **分层 Monorepo**：`@jse/core`（数据）→ `@jse/ui-schema`（registry + dispatch）→ `@jse/vue` / `@jse/react`。
 2. **Renderer entries**：`defineRendererEntry({ name, renderer, tester, defaultOptions? })`；`rankWith` / `isSlot` / `fieldTypeIs` / `pathEndsWith` 等组合子。
 3. **Dispatch**：最高 rank 胜出，并列后注册优先。覆盖内置 = 注册更高 rank 的同 slot entry。
-4. **主题包**：`EditorThemePreset.renderers` 数组展开（如 `shadcnEditorTheme` / `nuxtUiEditorTheme`），不再提供 `registry.widgets` map。
+4. **外观**：宿主传入 `renderers`（可用自组 preset 打包 tokens/classes/renderers）；**无**官方 theme pack。见 [ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema.md/)。
 5. **宿主自管参数**：不经库内 `propsSchema` 元编辑；选项经 entry `defaultOptions` / 组件 props 由宿主写入。
 
 | 方面 | JSON Forms | 本 Monorepo（`@jse/*`） |
@@ -137,23 +135,23 @@ JsonSchemaEditor
 
 ## 6. 保留的关键 Vue / Store 不变量
 
-1. **注入组件自动 `markRaw()`**：经 `:renderers`、`:theme-preset` 提供的组件在 `provideEditorRenderers()` 内自动 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。
+1. **注入组件自动 `markRaw()`**：经 `:renderers`（及宿主自组 preset）提供的组件在 `provideEditorRenderers()` 内自动 `markRaw()`，避免 Vue 响应式代理开销与控制台警告。
 2. **原子批量 Choice 更新**：默认 enum 面板内的 `DefaultOneOfInput`，以及宿主自定义的 enum `typePanel`，都应一次性提交完整带标签选项数组（单次 `store.updateProperty` / `@change`）。这可避免在导入 20–500+ 字典值时触发 store 的防循环限速（`maxCommitsPerBatch = 10`）。
 3. **双模式 + Integer + `$ref`**：`EditorFieldType` 含 `enum` / 组合子 / `ref` 等。UI `enum` 是产品 Choice（带标签的 `oneOf`）；组合子共用 `CombinatorEditor`。用 `enableEnumType` 门控 Choice；`:disabled-field-types` 可 opt-out 任意类型。
 4. **属性行 key + title**：内联重命名与 `schema.title` 编辑，经 `isSlot("keyInput")` / `isSlot("titleInput")` tester 路由到对应 renderer。
-5. **不强制 PrimeVue / Monaco**：`@jse/vue` 自带无依赖原语；右侧 JSON 源码面板用 **CodeMirror 6**（黑底 + JSON 高亮 + 行号），不引入 Monaco。可选 `@jse/vue-shadcn` / `@jse/vue-nuxtui` 通过更高 rank 的 theme `renderers` 覆盖 key/title。
+5. **不强制第三方 UI kit / Monaco**：`@jse/vue` / `@jse/react` 自带无依赖功能默认；右侧 JSON 源码面板用 **CodeMirror 6**。外观对接宿主控件 = 更高 rank 的自定义 `renderers`（ADR-0007），不是官方主题包。
 
 jsonjoy-builder 对齐待办（P0 双模式已关闭；`$ref` / Monaco 仍开放）见 [`jsonjoy-builder-gap.md`](/deep/jsonjoy-builder-gap/)。
 
 ---
 
-## 7. 主题系统（`--jse-*` + Tailwind CSS v4）
+## 7. 壳样式钩子（非官方主题产品）
 
-三级渐进定制：
+**产品不维护官方 theme pack**（ADR-0007）。下列仅为框架绑定包内可选的壳 chrome 钩子；控件外观请用宿主 UI + `renderers`。
 
-1. **纯 CSS 变量（`@jse/vue/tokens.css`）**：覆盖 `--jse-bg`、`--jse-fg`、`--jse-border`、`--jse-accent`、`--jse-danger`、`--jse-radius-*`，或切换 `.dark` / `[data-theme="dark"]`。无需 Tailwind。
-2. **Tailwind CSS v4 预设（`@jse/vue/tailwind.css`）**：将 `--color-jse-*` 映射进 Tailwind 的 `@theme` 块，使消费者可写 `bg-jse-accent`、`border-jse-border` 等，并传入 `:theme="{ root: 'rounded-2xl shadow-lg', header: 'bg-indigo-50' }"`（经 `tailwind-merge` 安全合并）。
-3. **完整主题包（`:theme-preset`）**：传入组合了 `tokens`、`classes` 与 `renderers[]` 的 `EditorThemePreset<Component>`（如 `shadcnEditorTheme`、`nuxtUiEditorTheme`）。
+1. **纯 CSS 变量（`@jse/vue/tokens.css` 等）**：覆盖 `--jse-bg`、`--jse-fg`、`--jse-border`、`--jse-accent`、`--jse-danger`、`--jse-radius-*`，或切换 `.dark` / `[data-theme="dark"]`。
+2. **Tailwind CSS v4 预设（`@jse/vue/tailwind.css` 等）**：映射 `--color-jse-*`；可传 `:theme="{ root: '…', header: '…' }"`（经 `tailwind-merge`）。
+3. **宿主自组 preset（可选）**：若 API 仍接受 `themePreset`，仅表示宿主自带的 tokens/classes/renderers 打包，**不是**官方皮肤目录。
 
 ---
 

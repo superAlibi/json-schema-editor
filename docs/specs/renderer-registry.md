@@ -1,7 +1,7 @@
 # Spec: Renderer Registry
 
 Status: Active  
-Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md), [ADR-0002](../adr/0002-property-slot-hierarchy-and-type-panels.md)
+Related: [ADR-0001](../adr/0001-jsonforms-style-renderer-registry.md), [ADR-0002](../adr/0002-property-slot-hierarchy-and-type-panels.md), [ADR-0007](../adr/0007-no-official-themes-keep-ui-schema.md)
 
 ## Goal
 
@@ -14,6 +14,7 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 | JSON Schema visual editing / generation | Form UI Schema / form-control mapping product |
 | Slots: `label` → children (incl. `expandSymbol`); sibling `typePanel` → control children (e.g. `stringFormat`) | Path-level `editorUiSchema` / `ui:*`; former nested `oneOfInput` |
 | Host-owned widget state + parameters; provide/inject render context | `UiSchemaEditor` / entry `propsSchema` meta-edit loop |
+| Host UI appearance via custom `renderers` (ADR-0007) | Official theme packs / first-party skin catalog |
 
 ## Terms
 
@@ -31,9 +32,10 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 ### Registration
 
 1. The system MUST accept an ordered list of `EditorRendererEntry` values as the renderer set.
-2. Theme presets MUST contribute via `renderers` arrays merged left-to-right (later entries appended after earlier ones).
+2. If a host-supplied preset (optional convenience bundling tokens/classes/`renderers`) is accepted, its `renderers` MUST be merged left-to-right (later entries appended after earlier ones). The product MUST NOT ship or require official theme packs (see ADR-0007).
 3. Each entry SHOULD have a unique `name` within a registry; duplicate names MUST make the later entry win for `get(name)`.
 4. Host-owned widget parameters travel via entry `defaultOptions` / component props (passed through as `uiOptions` at render time). The library MUST NOT require a path-level `EditorUiSchema` or meta-edit a `propsSchema` on entries.
+4a. `@jse/ui-schema` (or an equivalent package surface) MUST remain the home of registry/slot contract types and testers; it is NOT a theme package. Merging it into `@jse/core` MUST NOT happen without an explicit superseding ADR.
 
 ### Context
 
@@ -105,8 +107,8 @@ Recommended registration patterns (normative examples of how hosts SHOULD match)
 
 ### Vue host
 
-25. `JsonSchemaEditor` MUST take `:renderers` (and theme `renderers`) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
-26. Default key/title/typeSelector/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them.
+25. `JsonSchemaEditor` MUST take `:renderers` (and optional host-preset `renderers` if that API remains) rather than `:components` / `:registry` widget maps or `:editor-ui-schema`.
+26. Default key/title/typeSelector/typePanel editors MUST be registered as entries (typically rank `1`) so custom entries can outrank them. These defaults are functional fallbacks, not official themes.
 27. When rendering a selected entry, the Vue host SHOULD merge `entry.defaultOptions` into the component's `uiOptions` prop.
 28. Custom slot components own their extra state; the editor MUST only provide/inject render context and MUST NOT proxy-manage host widget state.
 29. Vue helpers SHOULD expose `resolveTypePanelEntry` / `canExpandPropertyBody` for the unsupported-type gating rules above.
@@ -115,8 +117,8 @@ Recommended registration patterns (normative examples of how hosts SHOULD match)
 
 ### React host
 
-32. The React package (`@jse/react`) MUST expose `JsonSchemaEditor` with a `renderers` prop (and theme `renderers`) rather than widget-map / path `editorUiSchema` APIs.
-33. React MUST use Context (not Vue provide/inject) for schema store, renderer registry, theme classes, translation, and property expand state.
+32. The React package (`@jse/react`) MUST expose `JsonSchemaEditor` with a `renderers` prop (and optional host-preset `renderers` if that API remains) rather than widget-map / path `editorUiSchema` APIs.
+33. React MUST use Context (not Vue provide/inject) for schema store, renderer registry, optional host chrome classes, translation, and property expand state.
 34. React MUST bind `createSchemaStore` via `useSyncExternalStore` (or an equivalent external-store subscription).
 35. Requirements 26–29 and the unsupported-type / `typePanel` gating rules apply equally to the React host (`resolveTypePanelEntry` / `canExpandPropertyBody`).
 36. React MUST share expand UI state via Context (`PropertyExpandProvider` / `usePropertyExpanded`) and SHOULD export `useSchemaAtPath` / `usePropertyNode`.
@@ -137,9 +139,9 @@ When dispatching at path `["profile", "country"]`
 Then that entry is selected; at `["profile", "role"]` it is not.  
 No path `editorUiSchema` is consulted.
 
-### Theme then app override
+### Host preset then app override
 
-Given theme title renderer rank 2 and app title renderer rank 2 appended later  
+Given a host-preset title renderer rank 2 and an app title renderer rank 2 appended later  
 When both testers apply  
 Then the app renderer wins (later at equal rank).
 

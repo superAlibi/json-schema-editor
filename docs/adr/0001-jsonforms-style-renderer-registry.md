@@ -4,6 +4,8 @@
 
 Accepted（修订：路径级 `EditorUiSchema` / `ui:*` 已裁掉；`field` → `typePanel`；去掉嵌套 `oneOfInput`；新增父槽 `label`）
 
+**部分 supersede：** 官方主题包 / 换肤产品面见 [ADR-0007](./0007-no-official-themes-keep-ui-schema.md)。本 ADR 的 registry（tester + rank）与插槽模型仍然有效。
+
 ## Context
 
 Schema editor 需要可替换的 UI 控件（key / title / type selector / per-type expansion panels）。初版借鉴 RJSF：`widgets` / `fields` / `templates` 命名表 + `ui:keyWidget` 等路径绑定。
