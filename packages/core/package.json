@@ -1,6 +1,6 @@
 {
   "name": "@jse-editor/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Framework-agnostic JSON Schema store, validation, inference, i18n, and extension contracts",
