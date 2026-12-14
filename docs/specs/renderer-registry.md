@@ -35,7 +35,7 @@ Define how schema-editor UI pieces are registered and selected for a slot (and o
 2. If a host-supplied preset (optional convenience bundling tokens/classes/`renderers`) is accepted, its `renderers` MUST be merged left-to-right (later entries appended after earlier ones). The product MUST NOT ship or require official theme packs (see ADR-0007).
 3. Each entry SHOULD have a unique `name` within a registry; duplicate names MUST make the later entry win for `get(name)`.
 4. Host-owned widget parameters travel via entry `defaultOptions` / component props (passed through as `uiOptions` at render time). The library MUST NOT require a path-level `EditorUiSchema` or meta-edit a `propsSchema` on entries.
-4a. `@jse/ui-schema` (or an equivalent package surface) MUST remain the home of registry/slot contract types and testers; it is NOT a theme package. Merging it into `@jse/core` MUST NOT happen without an explicit superseding ADR.
+4a. `@jse/ui-schema` MUST remain a **separate** package and the home of registry/slot contract types and testers; it is NOT a theme package. It MUST NOT be merged into `@jse/core` (ADR-0007; product confirmed). Any future merge MUST supersede ADR-0007 first.
 
 ### Context
 

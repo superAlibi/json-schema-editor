@@ -14,7 +14,7 @@ Accepted
 2. 再维护官方 theme pack（如 `@jse/vue-shadcn`、`@jse/vue-nuxtui`、`packages/themes`）与宿主 UI **重复**，维护成本高、覆盖面又窄（现仅换 key/title）。
 3. 外观应交给宿主：用更高 rank 的自定义 renderer（插件）对接宿主控件。
 4. `@jse/ui-schema` 仍要保留：它定义插槽如何声明、tester/rank 派发与 slot context 契约（见 ADR-0001 / ADR-0002）。
-5. 另有讨论：是否把 `@jse/ui-schema` **并入** `@jse/core`。本 ADR 给出建议；**未获明确确认前不合并包**。
+5. 曾讨论是否把 `@jse/ui-schema` **并入** `@jse/core`；产品已确认：**保持独立包，不并入 core**。
 
 此前设计判断见项目 store `internal/external-render-design.md`：须区分「主题/换肤」与「功能默认 renderers」。
 
@@ -28,22 +28,20 @@ Accepted
 4. 壳层可选 CSS（`--jse-*` / Tailwind class 合并）可保留为轻量 chrome 钩子；**不**承诺多皮肤矩阵，也不再以「主题包」叙事推广。
 5. `EditorThemePreset` 类型若仍存在，仅作**宿主自组** tokens/classes/renderers 的便利结构；**官方不发布**基于该类型的 theme pack。后续实现裁剪可另开变更删除类型或收窄 API，不阻塞本决策。
 
-### 2. 保留 `@jse/ui-schema`
+### 2. 保留 `@jse/ui-schema` 为独立包（已确认）
 
-1. **`@jse/ui-schema` 保留为独立（或等价）契约层**：renderer registry、tester 组合子、slot / context 类型、dispatch。这是跨 Vue/React 的扩展轴，不是主题。
+1. **`@jse/ui-schema` MUST 保持独立包**，**不得**并入 `@jse/core`（产品已确认）。职责：renderer registry、tester 组合子、slot / context 类型、dispatch。跨 Vue/React 的扩展轴，不是主题。
 2. 槽位树与 `typePanel` 职责仍以 [ADR-0002](./0002-property-slot-hierarchy-and-type-panels.md) 与 [`specs/renderer-registry.md`](../specs/renderer-registry.md) 为准。
+3. 分层边界固定：`@jse/core` = 数据 Schema / store；`@jse/ui-schema` = 编辑器 UI 契约。只消费 schema 的工具不必拖 registry；契约与领域模型可独立 semver。
+4. 若将来要重新考虑合并，MUST 用新 ADR **supersede** 本条，并同步 Spec / 代码；在此之前不得合并。
 
-### 3. 是否并入 `@jse/core`（建议，未确认不执行）
+### 3. 曾考虑的并入选项（否决）
 
-| | **保持独立 `@jse/ui-schema`（建议默认）** | **并入 `@jse/core`** |
+| | **独立 `@jse/ui-schema`（已采纳）** | **并入 `@jse/core`（否决）** |
 | --- | --- | --- |
-| **边界** | core = 数据 Schema / store；ui-schema = 编辑器 UI 契约。与「schema 不得带 `ui:*`」叙事清晰。 | 单包导入更简单；边界靠目录约定。 |
-| **依赖** | core 可保持更少概念面；只消费 schema 的工具不必拖 registry。 | 任何依赖 core 的包都会看到 registry/slot 类型。 |
-| **版本** | UI 契约与领域模型可不同步 semver（若需要）。 | 一次 bump；改槽位也动 core 大版本。 |
-| **心智** | 与 ADR-0001「扩展层」一致。 | 包更少；新人少记一个名字。 |
-| **成本** | 多一个包与 exports。 | 迁移 import、docs、bundless 产物路径；一次性破坏。 |
-
-**建议：暂保持独立包。** 仅当确认「永远只有编辑器宿主消费 core、且希望减少包数」时再开合并任务；合并前须更新本 ADR（supersede 本节）并改 Spec / 代码。
+| **边界** | core = 数据；ui-schema = UI 契约；与「schema 不得带 `ui:*`」清晰。 | 单包更简单，但边界靠目录约定。 |
+| **依赖** | 纯 schema 消费者不拖 registry。 | 依赖 core 即见 slot 类型。 |
+| **版本** | 契约与领域可不同步。 | 改槽位也动 core 大版本。 |
 
 ## Consequences
 
