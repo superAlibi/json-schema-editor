@@ -11,7 +11,14 @@ npm scope：`@jse-editor`。可发布包当前 **fixed** 同版本（见 `.chang
 | `@jse-editor/vue` / `@jse-editor/react` | 框架绑定（无内置 UI） |
 | `@jse-editor/vue-nuxt` / `@jse-editor/react-shadcn` | 默认可编辑 renderer set |
 
-忽略：`@jse-editor/docs`（private 文档站）。根 `jse-monorepo` 不发布。
+## 绝不发布到 npm
+
+| 包 / 项目 | 原因 |
+| --- | --- |
+| `@jse-editor/docs` | 文档站（Astro）；`package.json` 必须保持 `"private": true`；Changesets `ignore` 已列入；站点发布走 Cloudflare Pages / `pnpm docs` 部署，**不是** `changeset publish` |
+| `jse-monorepo`（根） | 私有 workspace 根 |
+
+`pnpm release` 只构建 `packages/**` 再 `changeset publish`，不会把 docs 推上 npm。勿去掉 docs 的 `private`，勿把它加入 `.changeset` 的 `fixed` 列表。
 
 ## 开发约定
 
@@ -33,10 +40,10 @@ pnpm changeset
 ```bash
 pnpm version-packages   # 消费 .changeset/*.md → bump version + 各包 CHANGELOG
 # review diff 后提交
-pnpm release            # pnpm build && changeset publish
+pnpm release            # 仅 build packages/** + changeset publish（不含 docs）
 ```
 
-`workspace:*` 会在 publish 时写成真实版本。scoped 包已设 `publishConfig.access: "public"`。
+`workspace:*` 会在 publish 时写成真实版本。scoped 可发布包已设 `publishConfig.access: "public"`。`@jse-editor/docs` 不在此路径内。
 
 首次发布前可用：
 

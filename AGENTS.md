@@ -34,10 +34,10 @@ pnpm docs                            # 或 pnpm --filter @jse-editor/docs dev �
 pnpm --filter @jse-editor/docs run build:site   # 独立静态构建 → apps/docs/dist
 pnpm changeset                       # 记录用户可见变更（发版前）
 pnpm version-packages                # bump 版本 + 写 changelog
-pnpm release                         # build 后 changeset publish（需 npm 登录）
+pnpm release                         # 仅 packages/** build + changeset publish（不含 docs；需 npm 登录）
 ```
 
-框架范围：Vue + React 一等绑定；**不做 Astro 编辑器绑定**（见 ADR-0003）。文档站可用 Astro。
+框架范围：Vue + React 一等绑定；**不做 Astro 编辑器绑定**（见 ADR-0003）。文档站可用 Astro。`@jse-editor/docs` **保持 private，不发布到 npm**。
 
 ## 硬约束
 

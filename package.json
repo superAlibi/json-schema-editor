@@ -15,7 +15,7 @@
     "lint:fix": "biome check --write .",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm --filter \"./packages/**\" build && changeset publish"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.10",

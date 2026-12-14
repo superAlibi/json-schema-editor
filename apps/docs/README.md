@@ -1,6 +1,8 @@
 # `@jse-editor/docs`
 
-Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独立构建 / 独立发布**为静态站点。
+Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。`package.json` 为 **`"private": true`**——**不要**发布到 npm；站点用 Cloudflare Pages / `build:site` 部署。Changesets 已 `ignore` 本包。
+
+可**独立构建 / 独立发布**为静态站点（非 npm）。
 
 - 三栏文档布局：左侧栏 · 正文 · 右侧本页 TOC（Starlight 默认）
 - 侧栏由浅入深：**开始 → 自定义组件（Vue / React 示例）→ 深入（架构 / ADR / Specs）→ 关于**
