@@ -16,5 +16,6 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@jse-editor/docs"]
+  "ignore": ["@jse-editor/docs"],
+  "format": false
 }

@@ -48,6 +48,8 @@ pnpm changeset
 
 合并带 changeset 的 PR 到 `main` 后，`Release` 会开 Version PR；合并 Version PR 后再 push `main` 才会真正 publish。`Release` job 已设 `environment: publisher`，才能读到该环境下的 `NPM_TOKEN`。
 
+`.changeset/config.json` 设 `"format": false`：Changesets `@changesets/format` 在 pnpm 下会跑 `pnpm exec @biomejs/biome`（包名而非 bin 名 `biome`），导致 exit 254；关闭自动 format 避免 `version-packages` 失败。
+
 ## 本地发版（可选）
 
 CI 是默认路径。需要手工发版时：
