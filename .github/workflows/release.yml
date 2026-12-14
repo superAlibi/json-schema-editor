@@ -19,6 +19,8 @@ jobs:
   release:
     name: Version or publish
     runs-on: ubuntu-latest
+    # NPM_TOKEN lives in Environment secrets (not repo secrets).
+    environment: publisher
     timeout-minutes: 30
     steps:
       - name: Checkout
