@@ -1,6 +1,6 @@
 {
   "name": "@jse-editor/react-shadcn",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "shadcn/ui–styled React renderer set and JsonSchemaEditor for @jse-editor/react (framework + theme split)",
