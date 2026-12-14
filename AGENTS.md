@@ -39,7 +39,7 @@ pnpm --filter @jse/docs run build:site   # 独立静态构建 → apps/docs/dist
 - 数据 JSON Schema 与 UI 定义分离；store 产出的 schema 不得带 `ui:*`。
 - 根 schema type 控制面在 `@jse/core`（`rootType` / `getRootType` / `applyRootType` / `resolveRootTypeControl` / `setRootType`），框架绑定只接线；见 ADR-0006 与 `docs/specs/root-type.md`。
 - UI 自定义组件走 **renderer registry（tester + rank）**，见 ADR-0001；属性树槽位层级 / `typePanel` 契约见 ADR-0002 与 `docs/specs/renderer-registry.md`。
-- **无官方 theme pack**；外观交给宿主 UI + 自定义 renderers；`@jse/ui-schema` **保持独立包**（不并入 core；见 ADR-0007）。功能默认 renderers 仍在框架绑定包内，不是主题。
+- **无官方 theme pack**；`@jse/ui-schema` **保持独立包**（不并入 core；见 ADR-0007）。框架包（`@jse/vue` / `@jse/react`）**无内置 UI 绑定**；外观 / 控件来自外部主题库与宿主 `renderers`（JSON Forms 式拆分；见 ADR-0008）。
 - 文案外部控制：`locale` + `messages` / `registerLocale`（core 纯函数），见 ADR-0004 与 `docs/specs/i18n.md`；不做完整 i18n 框架。
 - 新增架构级决策：先写 / 更新 ADR，再改 Spec，再改代码。
 - 不擅自加运行时依赖。

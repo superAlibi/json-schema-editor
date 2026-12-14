@@ -11,7 +11,7 @@ sidebar:
 
 | 包 | 角色 |
 | --- | --- |
-| `@jse/react` | React 编辑器宿主（peer：`react` / `react-dom` `>= 18`；进行中） |
+| `@jse/react` | React 框架绑定（peer：`react` / `react-dom` `>= 18`；进行中；无内置 UI kit） |
 
 ```bash
 pnpm add @jse/react react react-dom
@@ -25,7 +25,7 @@ import "@jse/react/tokens.css";
 import "@jse/react/tailwind.css";
 ```
 
-无官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）；外观用宿主 UI + 更高 rank `renderers`，壳可用 CSS tokens / `theme` class。
+无官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）；框架包不绑定 UI，外观用外部主题库 / 宿主 `renderers`（[ADR-0008](/deep/adr/0008-framework-bindings-no-builtin-ui/)）；壳可用 CSS tokens / `theme` class。
 
 ## 最小示例
 

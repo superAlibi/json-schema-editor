@@ -1,6 +1,6 @@
 # JSE Monorepo — Extensible JSON Schema Editor
 
-A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) (and the original React [`jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) by Ophir LOJKINE). UI extension uses a **JSON Forms–style renderer registry** (`tester` + `rank`); see [ADR-0001](./docs/adr/0001-jsonforms-style-renderer-registry.md).
+A framework-agnostic JSON Schema visual editor monorepo inspired by the React [`jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) (Ophir LOJKINE). UI extension uses a **JSON Forms–style renderer registry** (`tester` + `rank`); framework bindings ship **without built-in UI** — appearance comes from external theme / host `renderers` (see [ADR-0001](./docs/adr/0001-jsonforms-style-renderer-registry.md), [ADR-0008](./docs/adr/0008-framework-bindings-no-builtin-ui.md)).
 
 ## Packages
 
@@ -8,12 +8,12 @@ A framework-agnostic JSON Schema visual editor monorepo inspired by [`gcasotti/j
 | --- | --- |
 | [`@jse/core`](./packages/core) | Pure TypeScript JSON Schema domain: types, immutable operations, observable store, Zod constraint validation, pluggable Ajv JSON validator, JSON-to-schema inference, and i18n (`en` / `zh`). Zero Vue/React/PrimeVue dependencies. |
 | [`@jse/ui-schema`](./packages/ui-schema) | Framework-agnostic **slot / registry contract**: `defineRendererEntry` + testers, slot context types (not a theme pack; see [ADR-0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md)). |
-| [`@jse/vue`](./packages/vue) | Vue 3 visual schema editor (`JsonSchemaEditor`, `SchemaVisualEditor`), functional default renderers, optional `--jse-*` / Tailwind chrome hooks. |
-| [`@jse/react`](./packages/react) | React 18/19 adapter reusing `@jse/core` + `@jse/ui-schema` (same slots / registry). |
+| [`@jse/vue`](./packages/vue) | Vue 3 framework binding (`JsonSchemaEditor`, `SchemaVisualEditor`): store / registry wiring; **no built-in UI kit** (ADR-0008). Optional `--jse-*` / Tailwind chrome hooks only. |
+| [`@jse/react`](./packages/react) | React 18/19 binding reusing `@jse/core` + `@jse/ui-schema` (same slots / registry); **no built-in UI kit** (ADR-0008). |
 | `packages/solid` | Reserved for future SolidJS adapter reusing `@jse/core` + `@jse/ui-schema`. |
 | [`@jse/docs`](./apps/docs) | Astro Starlight docs (sidebar: getting started → custom components → deep ADR/specs). Syncs repo `docs/`, hosts Vue/React demo islands. Not an Astro editor binding; no site-wide content i18n. |
 
-> **No official theme packs.** Appearance comes from host UI via custom `renderers`. Legacy `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes` are not product surface (ADR-0007); removal is a follow-up.
+> **No official theme packs** (ADR-0007). Framework packages do **not** bind a UI kit (ADR-0008); appearance comes from external theme libraries and/or host `renderers`. Legacy `@jse/vue-shadcn` / `@jse/vue-nuxtui` / `packages/themes` are not product surface; removal is a follow-up.
 
 ## Field-type dual mode (important)
 
@@ -103,11 +103,11 @@ const customRenderers = [
 />
 ```
 
-Functional defaults ship at rank 1; host UI overrides typically ≥ 2 (often ≥ 5). Custom widgets own their parameters (`defaultOptions` / component state); the editor only provide/injects render context. There is no path-level `editorUiSchema` and **no official theme packs**. Slot tree: optional parent `label` → children `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`; sibling `typePanel`. More: [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md). ADR: [0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md).
+Provide a renderer set from an external theme library and/or host `renderers` (typically rank ≥ 2, often ≥ 5). Custom widgets own their parameters (`defaultOptions` / component state); the binding only provide/injects render context. There is no path-level `editorUiSchema` and **no official theme packs**. Slot tree: optional parent `label` → children `keyInput` / `titleInput` / `typeSelector` / `requiredToggle` / `deleteButton`; sibling `typePanel`. More: [`docs/usage.md`](./docs/usage.md). Spec: [`docs/specs/renderer-registry.md`](./docs/specs/renderer-registry.md). ADR: [0007](./docs/adr/0007-no-official-themes-keep-ui-schema.md), [0008](./docs/adr/0008-framework-bindings-no-builtin-ui.md).
 
-## Appearance (host UI + optional chrome hooks)
+## Appearance (external theme / host + optional chrome hooks)
 
-- **Controls**: Register higher-rank `renderers` that wrap your design-system components.
+- **Controls**: Pass `renderers` from an external theme library or wrap your design-system components (ADR-0008).
 - **Optional shell CSS**: Import `@jse/vue/styles.css` and override `--jse-*` (or toggle `.dark` / `[data-theme="dark"]`); or import `@jse/vue/tailwind.css` and pass `:theme` class maps.
 - Do **not** rely on first-party shadcn / Nuxt UI theme packages (ADR-0007).
 
@@ -141,9 +141,8 @@ This repository draws from the following projects (see [`NOTICE`](./NOTICE) for 
 
 | Project | Role in this monorepo |
 | --- | --- |
-| [`gcasotti/jsonschema-builder-vue`](https://github.com/gcasotti/jsonschema-builder-vue) | Vue port baseline (schema types, store patterns, property-row UX) |
 | [`lovasoa/jsonjoy-builder`](https://github.com/lovasoa/jsonjoy-builder) | Original React schema builder; combinator UX and related editor behaviors |
-| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | JSON Forms–style renderer registry (`tester` + `rank`) for UI extension |
-| [`rjsf-team/react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form) | UI Schema / widgets / fields patterns that informed the UI layer |
+| [`eclipsesource/jsonforms`](https://github.com/eclipsesource/jsonforms) | JSON Forms–style renderer registry (`tester` + `rank`); package split (bindings without UI + external renderer sets) |
+| [`rjsf-team/react-jsonschema-form`](https://github.com/rjsf-team/react-jsonschema-form) | Early UI Schema / widgets / fields ideas; this repo switched to the JSON Forms registry model |
 
 Clone URLs: `git@github.com:lovasoa/jsonjoy-builder.git`, `git@github.com:eclipsesource/jsonforms.git`, `git@github.com:rjsf-team/react-jsonschema-form.git`.
