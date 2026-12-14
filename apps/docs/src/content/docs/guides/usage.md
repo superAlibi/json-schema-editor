@@ -10,8 +10,6 @@ sidebar:
 
 面向 `@jse/vue` / `@jse/react` 集成方：安装、快速开始、基本编辑、以及 JSON Forms 风格的 renderer 扩展。架构全景见 [`architecture.md`](/deep/architecture/)；注册与派发契约见 [`specs/renderer-registry.md`](/deep/specs/renderer-registry.md/) 与 [ADR-0001](/deep/adr/0001-jsonforms-style-renderer-registry.md/)。框架范围见 [ADR-0003](/deep/adr/0003-framework-bindings-scope.md/)（**不做 Astro**）。
 
-> **API 注意：** 扩展点是 `{ renderer, tester }[]`（`defineRendererEntry` + `rankWith` / `isSlot`）。仓库已废弃 RJSF 式 `widgets` / `fields` map 与 `ui:keyWidget` 等命名槽位绑定，请勿再按旧文档使用 `:components` / `:registry`。
-
 ---
 
 ## 1. 安装与依赖
