@@ -53,6 +53,7 @@ pnpm changeset
 | dist-tag | 默认 `latest`（0.x 直发；不加 `alpha` / `--tag`） |
 | Node / 包管理 | Node **22**；`pnpm` 版本取自根 `packageManager` |
 | 所需 Secret | Environment **`publisher`** 中的 **`NPM_TOKEN`**（非 repo secrets；需能发 `@jse-editor/*`）。Version PR 用默认 `GITHUB_TOKEN` |
+| 仓库设置（必开） | **Settings → Actions → General → Workflow permissions**：勾选 **Allow GitHub Actions to create and approve pull requests**。否则 `changesets/action` 能 bump / push `changeset-release/main`，但创建 Version PR 会报 `GitHub Actions is not permitted to create or approve pull requests` |
 
 合并带 changeset 的 PR 到 `main` 后，`Release` 会开 Version PR；合并 Version PR 后再 push `main` 才会真正 publish。`Release` job 已设 `environment: publisher`，才能读到该环境下的 `NPM_TOKEN`。
 
