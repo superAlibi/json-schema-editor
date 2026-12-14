@@ -33,7 +33,8 @@ export default defineConfig({
           label: "开始",
           items: [
             { label: "简介", link: "/" },
-            { label: "安装与快速开始", slug: "guides/getting-started" },
+            { label: "Vue", slug: "guides/vue" },
+            { label: "React", slug: "guides/react" },
             { label: "使用指南", slug: "guides/usage" },
           ],
         },

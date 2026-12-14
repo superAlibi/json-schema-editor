@@ -1,0 +1,59 @@
+---
+title: React
+description: 安装 @jse/react，渲染第一个 JsonSchemaEditor
+sidebar:
+  order: 2
+---
+
+用 React 18 / 19 时只装 **`@jse/react`**（不要装 `@jse/vue`）。共享的 `@jse/core` / `@jse/ui-schema` 一般由 `@jse/react` 传递依赖。完整说明见 [使用指南 · React](/guides/usage/#2-react)。
+
+## 安装
+
+| 包 | 角色 |
+| --- | --- |
+| `@jse/react` | React 编辑器宿主（peer：`react` / `react-dom` `>= 18`；进行中） |
+
+```bash
+pnpm add @jse/react react react-dom
+```
+
+样式按需引入：
+
+```ts
+import "@jse/react/styles.css";
+import "@jse/react/tokens.css";
+import "@jse/react/tailwind.css";
+```
+
+无官方 theme pack（[ADR-0007](/deep/adr/0007-no-official-themes-keep-ui-schema/)）；外观用宿主 UI + 更高 rank `renderers`，壳可用 CSS tokens / `theme` class。
+
+## 最小示例
+
+React 使用 `schema` + `onSchemaChange`（Context 替代 provide/inject；同一套 registry 槽位）。
+
+```tsx
+import { useState } from "react";
+import { JsonSchemaEditor, type JSONSchema } from "@jse/react";
+import "@jse/react/styles.css";
+
+export function App() {
+  const [schema, setSchema] = useState<JSONSchema>({
+    type: "object",
+    properties: {
+      username: { type: "string", title: "Username" },
+      age: { type: "integer", minimum: 0, title: "Age" },
+    },
+    required: ["username"],
+  });
+
+  return (
+    <JsonSchemaEditor schema={schema} onSchemaChange={setSchema} />
+  );
+}
+```
+
+## 接下来
+
+1. [使用指南 · React](/guides/usage/#2-react)：i18n、自定义 renderer 示例。
+2. [使用指南 · 基本编辑](/guides/usage/#3-基本编辑用法)：props、Choice vs combinator。
+3. [自定义组件](/guides/custom-components/) 与 [React 示例](/demos-react/)。

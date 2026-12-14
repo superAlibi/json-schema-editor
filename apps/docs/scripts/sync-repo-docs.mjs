@@ -82,8 +82,8 @@ async function syncFile(repoRel, outRel, { order, description } = {}) {
 
 async function main() {
   await syncFile("usage.md", "guides/usage.md", {
-    order: 2,
-    description: "安装、快速开始、编辑与自定义 renderer",
+    order: 3,
+    description: "按框架分章安装；共享编辑与自定义 renderer",
   });
   await syncFile("architecture.md", "deep/architecture.md", {
     order: 1,
