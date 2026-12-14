@@ -1,5 +1,5 @@
-import type { JSONSchema } from "@jse/core";
-import type { StringFormatContext } from "@jse/ui-schema";
+import type { JSONSchema } from "@jse-editor/core";
+import type { StringFormatContext } from "@jse-editor/ui-schema";
 import { createElement, type FC, useMemo } from "react";
 import { dispatchAtPath, useEditorRenderers } from "../../hooks/useEditorRenderers.ts";
 

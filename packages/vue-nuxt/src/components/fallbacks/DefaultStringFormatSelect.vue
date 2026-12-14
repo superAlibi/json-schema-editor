@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { StringFormatContext } from "@jse/ui-schema";
+import type { StringFormatContext } from "@jse-editor/ui-schema";
 import { useId } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseSelect from "../primitives/JseSelect.vue";
 
 const props = defineProps<StringFormatContext>();

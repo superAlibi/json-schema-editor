@@ -17,10 +17,10 @@ Accepted
 1. **可发布包产物为 bundless ESM**：按源文件 emit（`tsc` 或 `unbuild`/`mkdist`），**不**打单文件大 bundle。
 2. **仅 ESM**：`package.json` 设 `"type": "module"`；`exports` 只暴露 `import` / `types`（及 CSS 子路径）。**不**产出 CJS / UMD，除非出现硬阻塞并另开 ADR。
 3. **工具选择**：
-   - 纯 TS（`@jse/core`、`@jse/ui-schema`）与 React（`@jse/react`）：`tsc` emit（`rewriteRelativeImportExtensions`），样式按目录复制。
-   - 含 `.vue` SFC 的包（`@jse/vue-nuxt`）：`unbuild` + `mkdist` 按文件 emit（`.vue` 保留给消费方 Vite/Rolldown 编译；`.ts` → ESM `.js`；CSS 原样复制），再用脚本把相对导入的 `.ts` 扩展名改写为 `.js`。
-   - 纯 TS 框架包（`@jse/vue`）：同上 mkdist，无 SFC。
-   - React 包（`@jse/react`、`@jse/react-shadcn`）：`tsc` emit ESM + `.d.ts`（`react-shadcn` 另复制 `styles/`）。
+   - 纯 TS（`@jse-editor/core`、`@jse-editor/ui-schema`）与 React（`@jse-editor/react`）：`tsc` emit（`rewriteRelativeImportExtensions`），样式按目录复制。
+   - 含 `.vue` SFC 的包（`@jse-editor/vue-nuxt`）：`unbuild` + `mkdist` 按文件 emit（`.vue` 保留给消费方 Vite/Rolldown 编译；`.ts` → ESM `.js`；CSS 原样复制），再用脚本把相对导入的 `.ts` 扩展名改写为 `.js`。
+   - 纯 TS 框架包（`@jse-editor/vue`）：同上 mkdist，无 SFC。
+   - React 包（`@jse-editor/react`、`@jse-editor/react-shadcn`）：`tsc` emit ESM + `.d.ts`（`react-shadcn` 另复制 `styles/`）。
 4. **类型**：`exports["."].types` 指向对应 `.d.ts`；保持与源码同构的目录结构。
 
 ## Consequences

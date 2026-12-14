@@ -1,5 +1,5 @@
 import type { FC, SelectHTMLAttributes } from "react";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
 
 export interface SelectOption {
   label: string;

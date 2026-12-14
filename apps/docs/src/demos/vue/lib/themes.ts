@@ -1,7 +1,7 @@
-import type { EditorThemePreset } from "@jse/ui-schema";
+import type { EditorThemePreset } from "@jse-editor/ui-schema";
 import type { Component } from "vue";
 
-/** Demo chrome presets on top of `@jse/vue-nuxt` (Nuxt UI is the default skin). */
+/** Demo chrome presets on top of `@jse-editor/vue-nuxt` (Nuxt UI is the default skin). */
 export type ThemeKey = "light" | "dark" | "indigo" | "emerald";
 
 export const THEME_PRESETS: Record<ThemeKey, EditorThemePreset<Component>> = {

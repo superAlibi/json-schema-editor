@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { en, zh } from "@jse/core";
-import { provideTranslation } from "@jse/vue-nuxt";
+import { en, zh } from "@jse-editor/core";
+import { provideTranslation } from "@jse-editor/vue-nuxt";
 import type { ThemeKey } from "@vue-demos/lib/themes.ts";
 import {
   PLAYGROUND_LOCALE_KEY,

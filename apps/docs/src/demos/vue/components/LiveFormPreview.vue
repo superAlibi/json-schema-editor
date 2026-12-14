@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isObjectSchema, type JSONSchema, type ObjectJSONSchema, validateJson } from "@jse/core";
+import { isObjectSchema, type JSONSchema, type ObjectJSONSchema, validateJson } from "@jse-editor/core";
 import { computed, inject, ref, watch } from "vue";
 import {
   PLAYGROUND_LOCALE_KEY,
@@ -194,7 +194,7 @@ const validation = computed(() => validateJson(serializedJson.value, props.schem
 
     <div class="jse-root">
       <div class="jse-toolbar">
-        <span class="jse-title">Live Output &amp; @jse/core Validation</span>
+        <span class="jse-title">Live Output &amp; @jse-editor/core Validation</span>
         <span
           class="jse-badge"
           :class="validation.valid ? 'jse-badge-string' : 'jse-badge-oneof'"

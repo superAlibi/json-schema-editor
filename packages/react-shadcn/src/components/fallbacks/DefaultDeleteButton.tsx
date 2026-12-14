@@ -1,7 +1,7 @@
-import type { DeleteButtonContext } from "@jse/ui-schema";
+import type { DeleteButtonContext } from "@jse-editor/ui-schema";
 import { Trash2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseButton } from "../primitives/JseButton.tsx";
 
 export const DefaultDeleteButton: FC<DeleteButtonContext> = ({ readOnly, onDelete }) => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { mergeThemeClass, useThemeClasses } from "@jse/vue";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/vue";
 
 export interface SelectOption {
   label: string;

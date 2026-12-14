@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, FC, ReactNode } from "react";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
 
 export type JseButtonProps = {
   type?: "button" | "submit" | "reset";

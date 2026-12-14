@@ -9,14 +9,14 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
-import { useEditorRenderers } from "@jse/vue";
-import { useTranslation } from "@jse/vue";
-import { TypeSelectField } from "@jse/vue";
+import { useEditorRenderers } from "@jse-editor/vue";
+import { useTranslation } from "@jse-editor/vue";
+import { TypeSelectField } from "@jse-editor/vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 import JseSwitch from "../../primitives/JseSwitch.vue";
-import { TypeEditor } from "@jse/vue";
+import { TypeEditor } from "@jse-editor/vue";
 
 const props = withDefaults(
   defineProps<{

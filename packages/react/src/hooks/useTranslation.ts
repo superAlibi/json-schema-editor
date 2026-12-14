@@ -1,4 +1,4 @@
-import { en, type Translation } from "@jse/core";
+import { en, type Translation } from "@jse-editor/core";
 import { createContext, createElement, type ReactNode, useContext } from "react";
 
 export const TranslationContext = createContext<Translation>(en);

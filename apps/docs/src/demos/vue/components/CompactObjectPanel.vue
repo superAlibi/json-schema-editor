@@ -6,8 +6,8 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
-import { AddFieldButton, SchemaPropertyEditor } from "@jse/vue-nuxt";
+} from "@jse-editor/core";
+import { AddFieldButton, SchemaPropertyEditor } from "@jse-editor/vue-nuxt";
 import { computed, inject, ref, useId } from "vue";
 import { PLAYGROUND_LOCALE_KEY, type ShellLocale } from "../shellI18n.ts";
 

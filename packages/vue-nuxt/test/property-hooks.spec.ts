@@ -1,4 +1,4 @@
-import { LABEL_CHILD_SLOTS } from "@jse/ui-schema";
+import { LABEL_CHILD_SLOTS } from "@jse-editor/ui-schema";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";

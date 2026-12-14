@@ -1,13 +1,15 @@
-# `@jse/docs`
+# `@jse-editor/docs`
 
-Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独立构建 / 独立发布**为静态站点。
+Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。`package.json` 为 **`"private": true`**——**不要**发布到 npm；站点用 Cloudflare Pages / `build:site` 部署。Changesets 已 `ignore` 本包。
+
+可**独立构建 / 独立发布**为静态站点（非 npm）。
 
 - 三栏文档布局：左侧栏 · 正文 · 右侧本页 TOC（Starlight 默认）
 - 侧栏由浅入深：**开始 → 自定义组件（Vue / React 示例）→ 深入（架构 / ADR / Specs）→ 关于**
 - **单一文档站**：Vue/React demo 都嵌在本站；不另开独立 demo 站。Demo 页用 **splash 全宽** + `not-content` / CSS 隔离，避免 Starlight 主题打乱编辑器行布局
 - 仓库 [`docs/`](../../docs/) 仍是 Markdown 源真相；`pnpm sync-docs` 生成对应页面
 - Vue / React 交互案例以 islands 嵌入（`client:only="vue"` / `client:only="react"`）；源码在 `src/demos/`
-- Vue demo：**颜色模式跟随 Starlight**（亮/暗自适应）；可编辑 UI 来自 **`@jse/vue-nuxt`**（Nuxt UI）
+- Vue demo：**颜色模式跟随 Starlight**（亮/暗自适应）；可编辑 UI 来自 **`@jse-editor/vue-nuxt`**（Nuxt UI）
 - **不做站级内容国际化**（Starlight UI 固定简体中文 chrome）
 - [致谢](./src/content/docs/about/acknowledgements.mdx)页 + 页脚入口（对齐 README / NOTICE）
 
@@ -16,9 +18,9 @@ Astro **Starlight** 文档站（**不是**编辑器 Astro 绑定）。可**独�
 ```bash
 # 仓库根目录
 pnpm install
-pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build
-pnpm --filter @jse/vue build && pnpm --filter @jse/vue-nuxt build
-pnpm --filter @jse/react build && pnpm --filter @jse/react-shadcn build
+pnpm --filter @jse-editor/core build && pnpm --filter @jse-editor/ui-schema build
+pnpm --filter @jse-editor/vue build && pnpm --filter @jse-editor/vue-nuxt build
+pnpm --filter @jse-editor/react build && pnpm --filter @jse-editor/react-shadcn build
 pnpm docs
 # → http://0.0.0.0:4320
 ```
@@ -30,15 +32,15 @@ pnpm docs
 ```bash
 # 仓库根目录
 pnpm install
-pnpm --filter @jse/docs run build:site
+pnpm --filter @jse-editor/docs run build:site
 # 产物：apps/docs/dist
 ```
 
 仅 docs（依赖包已 build 过）：
 
 ```bash
-pnpm --filter @jse/docs build
-pnpm --filter @jse/docs preview
+pnpm --filter @jse-editor/docs build
+pnpm --filter @jse-editor/docs preview
 ```
 
 ## 独立发布（Cloudflare Pages）
@@ -49,8 +51,8 @@ pnpm --filter @jse/docs preview
 
 ```bash
 # 需已登录：npx wrangler login
-pnpm --filter @jse/docs deploy
-# 等价：pnpm --filter @jse/docs run build:site && pnpm --filter @jse/docs exec wrangler pages deploy dist --project-name=jse-docs
+pnpm --filter @jse-editor/docs deploy
+# 等价：pnpm --filter @jse-editor/docs run build:site && pnpm --filter @jse-editor/docs exec wrangler pages deploy dist --project-name=jse-docs
 ```
 
 ### B. Cloudflare Dashboard 接 Git（推荐生产）
@@ -60,11 +62,11 @@ pnpm --filter @jse/docs deploy
 | 项 | 值 |
 | --- | --- |
 | Root directory | *(留空 = 仓库根)* |
-| Build command | `pnpm install && pnpm --filter @jse/docs run build:site` |
+| Build command | `pnpm install && pnpm --filter @jse-editor/docs run build:site` |
 | Build output directory | `apps/docs/dist` |
 | Node version | `22`（环境变量 `NODE_VERSION=22`） |
 
-无需把 root 设成 `apps/docs`：文档站依赖 monorepo workspace 包，必须从仓库根安装并先 build `@jse/*`。
+无需把 root 设成 `apps/docs`：文档站依赖 monorepo workspace 包，必须从仓库根安装并先 build `@jse-editor/*`。
 
 ### C. 任意静态宿主
 
@@ -89,4 +91,4 @@ apps/docs/
     PlaygroundReactDemoIsland.tsx
 ```
 
-改了仓库 `docs/*.md` 后跑一次 `pnpm --filter @jse/docs sync-docs`（`dev` / `build` 会自动 pre 跑）。
+改了仓库 `docs/*.md` 后跑一次 `pnpm --filter @jse-editor/docs sync-docs`（`dev` / `build` 会自动 pre 跑）。

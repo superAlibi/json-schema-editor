@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StringFormatContext } from "@jse/ui-schema";
+import type { StringFormatContext } from "@jse-editor/ui-schema";
 
 /** Host-owned stringFormat slot: pill buttons instead of the default select. */
 const props = defineProps<StringFormatContext>();

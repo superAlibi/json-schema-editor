@@ -4,7 +4,7 @@ import {
   getSchemaProperties,
   type JSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed } from "vue";
 import { useSchemaStore } from "../../composables/useSchemaStore.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";

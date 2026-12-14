@@ -34,9 +34,9 @@ export type ShellMessages = {
 
 const zh: ShellMessages = {
   documentTitle: "JSE Playground — 可扩展 JSON Schema 编辑器",
-  appTitle: "@jse Monorepo Playground",
+  appTitle: "@jse-editor Monorepo Playground",
   appSubtitle:
-    "数据 Schema（@jse/core）· 自定义 renderer（@jse/ui-schema）· Vue 3 视图（@jse/vue）",
+    "数据 Schema（@jse-editor/core）· 自定义 renderer（@jse-editor/ui-schema）· Vue 3 视图（@jse-editor/vue）",
   themeAria: "主题预设",
   themeLight: "主题：默认浅色",
   themeDark: "主题：深色",
@@ -63,9 +63,9 @@ const zh: ShellMessages = {
 
 const en: ShellMessages = {
   documentTitle: "JSE Playground — Extensible JSON Schema Editor",
-  appTitle: "@jse Monorepo Playground",
+  appTitle: "@jse-editor Monorepo Playground",
   appSubtitle:
-    "Data Schema (@jse/core) · Custom renderers (@jse/ui-schema) · Vue 3 View (@jse/vue)",
+    "Data Schema (@jse-editor/core) · Custom renderers (@jse-editor/ui-schema) · Vue 3 View (@jse-editor/vue)",
   themeAria: "Theme preset",
   themeLight: "Theme: Default Light",
   themeDark: "Theme: Dark",

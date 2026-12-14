@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { ExpandSymbolContext } from "@jse/ui-schema";
+import type { ExpandSymbolContext } from "@jse-editor/ui-schema";
 import { ChevronDown, ChevronRight } from "lucide-vue-next";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 
 const props = defineProps<ExpandSymbolContext>();
 const t = useTranslation();

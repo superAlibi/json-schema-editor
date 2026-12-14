@@ -1,4 +1,4 @@
-import type { KeyInputContext } from "@jse/ui-schema";
+import type { KeyInputContext } from "@jse-editor/ui-schema";
 import type { FC, KeyboardEvent } from "react";
 import { JseInput } from "../primitives/JseInput.tsx";
 

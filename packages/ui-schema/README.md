@@ -1,4 +1,4 @@
-# `@jse/ui-schema`
+# `@jse-editor/ui-schema`
 
 Framework-agnostic **editor UI** layer: JSON Forms–style renderer registry (`tester` + `rank`), slot context types, and theme presets.
 

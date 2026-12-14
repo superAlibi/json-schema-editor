@@ -1,16 +1,16 @@
-import { type EditorFieldType, type NewField, validateFieldName } from "@jse/core";
-import type { KeyInputMetaPatch } from "@jse/ui-schema";
+import { type EditorFieldType, type NewField, validateFieldName } from "@jse-editor/core";
+import type { KeyInputMetaPatch } from "@jse-editor/ui-schema";
 import { HelpCircle, Plus } from "lucide-react";
 import { type FC, type FormEvent, useId, useRef, useState } from "react";
-import { shouldHidePropertyMeta, useEditorRenderers } from "@jse/react";
-import { useSchemaStore } from "@jse/react";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
-import { useTranslation } from "@jse/react";
+import { shouldHidePropertyMeta, useEditorRenderers } from "@jse-editor/react";
+import { useSchemaStore } from "@jse-editor/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
+import { useTranslation } from "@jse-editor/react";
 import {
   KeyInputField,
   SchemaTypeSelector,
   TitleInputField,
-} from "@jse/react";
+} from "@jse-editor/react";
 import { JseButton } from "../primitives/JseButton.tsx";
 import { JseDialog } from "../primitives/JseDialog.tsx";
 import { JseInput } from "../primitives/JseInput.tsx";

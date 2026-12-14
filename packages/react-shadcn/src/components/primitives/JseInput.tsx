@@ -6,7 +6,7 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
 
 export type JseInputProps = {
   id?: string;

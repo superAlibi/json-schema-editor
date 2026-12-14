@@ -1,4 +1,4 @@
-import { type EditorFieldType, listEditorFieldTypes } from "@jse/core";
+import { type EditorFieldType, listEditorFieldTypes } from "@jse-editor/core";
 import { type FC, useMemo } from "react";
 import { useEditorRenderers } from "../../hooks/useEditorRenderers.ts";
 import { useTranslation } from "../../hooks/useTranslation.ts";

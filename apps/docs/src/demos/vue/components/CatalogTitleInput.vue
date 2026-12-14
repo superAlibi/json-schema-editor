@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TitleInputContext } from "@jse/ui-schema";
+import type { TitleInputContext } from "@jse-editor/ui-schema";
 import { computed, inject, ref } from "vue";
 import { PLAYGROUND_LOCALE_KEY, type ShellLocale } from "../shellI18n.ts";
 

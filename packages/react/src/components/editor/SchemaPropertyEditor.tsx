@@ -10,8 +10,8 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   validateFieldName,
-} from "@jse/core";
-import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse/ui-schema";
+} from "@jse-editor/core";
+import type { KeyInputMetaPatch, PropertyLabelContext } from "@jse-editor/ui-schema";
 import {
   createElement,
   type FC,

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { normalizeOneOfOptions, type OneOfOption, optionLabel } from "@jse/core";
-import type { OneOfInputContext } from "@jse/ui-schema";
+import { normalizeOneOfOptions, type OneOfOption, optionLabel } from "@jse-editor/core";
+import type { OneOfInputContext } from "@jse-editor/ui-schema";
 import { ref } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseChip from "../primitives/JseChip.vue";
 import JseInput from "../primitives/JseInput.vue";

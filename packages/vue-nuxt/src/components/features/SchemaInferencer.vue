@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { createSchemaFromJson, type JSONSchema } from "@jse/core";
+import { createSchemaFromJson, type JSONSchema } from "@jse-editor/core";
 import { ref } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseDialog from "../primitives/JseDialog.vue";
 

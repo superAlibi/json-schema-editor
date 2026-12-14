@@ -1,4 +1,4 @@
-import type { JSONSchema } from "@jse/core";
+import type { JSONSchema } from "@jse-editor/core";
 import { Download } from "lucide-react";
 import { type FC, useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../hooks/useTranslation.ts";

@@ -3,7 +3,7 @@ import {
   getSchemaProperties,
   type JSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useMemo } from "react";
 import { useSchemaSnapshot, useSchemaStore } from "../../hooks/useSchemaStore.ts";
 import { useTranslation } from "../../hooks/useTranslation.ts";

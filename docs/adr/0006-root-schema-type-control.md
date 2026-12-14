@@ -1,4 +1,4 @@
-# ADR-0006: Controllable root schema type in `@jse/core`
+# ADR-0006: Controllable root schema type in `@jse-editor/core`
 
 ## Status
 
@@ -8,7 +8,7 @@ Accepted
 
 `JsonSchemaEditor` / `SchemaVisualEditor` historically assume a root **object** schema and edit its `properties`. Integrators also need to **define or switch the root JSON Schema type** (e.g. root `array`, `string`, combinator, `$ref`) from the host via props, without baking a type picker into the editor toolbar.
 
-Logic for reading / converting field types already lives in `@jse/core` (`deriveEditorFieldType`, `convertFieldType`). Putting root-type control only on `@jse/vue` would fork behavior for React / future Solid bindings.
+Logic for reading / converting field types already lives in `@jse-editor/core` (`deriveEditorFieldType`, `convertFieldType`). Putting root-type control only on `@jse-editor/vue` would fork behavior for React / future Solid bindings.
 
 ## Options considered
 
@@ -18,7 +18,7 @@ Logic for reading / converting field types already lives in `@jse/core` (`derive
 
 ## Decision
 
-1. **`@jse/core` owns root-type semantics**:
+1. **`@jse-editor/core` owns root-type semantics**:
    - `getRootType(schema, enableEnumType?)` — same classification as property rows (`deriveEditorFieldType`).
    - `applyRootType(schema, nextType)` — convert root via `convertFieldType`.
    - `resolveRootTypeControl(schema, rootType?, options?)` — reconcile a controlled `rootType` prop with `schema` (when `rootType` is set and differs from derived type, convert; otherwise derive).

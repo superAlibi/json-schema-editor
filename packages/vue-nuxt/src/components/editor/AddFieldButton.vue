@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { type EditorFieldType, type NewField, validateFieldName } from "@jse/core";
-import type { KeyInputMetaPatch } from "@jse/ui-schema";
+import { type EditorFieldType, type NewField, validateFieldName } from "@jse-editor/core";
+import type { KeyInputMetaPatch } from "@jse-editor/ui-schema";
 import { HelpCircle, Plus } from "lucide-vue-next";
 import { computed, ref, useId } from "vue";
 import {
   shouldHidePropertyMeta,
   useEditorRenderers,
-} from "@jse/vue";
-import { useSchemaStore } from "@jse/vue";
-import { mergeThemeClass, useThemeClasses } from "@jse/vue";
-import { useTranslation } from "@jse/vue";
+} from "@jse-editor/vue";
+import { useSchemaStore } from "@jse-editor/vue";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/vue";
+import { useTranslation } from "@jse-editor/vue";
 import {
   KeyInputField,
   SchemaTypeSelector,
   TitleInputField,
-} from "@jse/vue";
+} from "@jse-editor/vue";
 import JseButton from "../primitives/JseButton.vue";
 import JseDialog from "../primitives/JseDialog.vue";
 import JseInput from "../primitives/JseInput.vue";

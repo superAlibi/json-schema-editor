@@ -28,9 +28,9 @@ export default defineBuildConfig({
   failOnWarn: false,
   externals: [
     "vue",
-    "@jse/core",
-    "@jse/ui-schema",
-    "@jse/vue",
+    "@jse-editor/core",
+    "@jse-editor/ui-schema",
+    "@jse-editor/vue",
     "lucide-vue-next",
     /^@codemirror\//,
   ],

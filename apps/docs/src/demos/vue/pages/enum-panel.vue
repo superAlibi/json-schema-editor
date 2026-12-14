@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { JSONSchema } from "@jse/core";
+import type { JSONSchema } from "@jse-editor/core";
 import {
   defineRendererEntry,
   type EditorRendererEntry,
   fieldTypeIs,
   isSlot,
   rankWith,
-} from "@jse/ui-schema";
-import { JsonSchemaEditor } from "@jse/vue-nuxt";
+} from "@jse-editor/ui-schema";
+import { JsonSchemaEditor } from "@jse-editor/vue-nuxt";
 import { type Component, computed, inject, ref } from "vue";
 import DictEnumPanel from "../components/DictEnumPanel.vue";
 import { initialDataSchema } from "../lib/sampleData.ts";

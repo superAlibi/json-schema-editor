@@ -1,4 +1,4 @@
-import type { JSONSchema } from "@jse/core";
+import type { JSONSchema } from "@jse-editor/core";
 
 /** Sample: pure business data schema (no Form UI noise). */
 export const initialDataSchema: JSONSchema = {

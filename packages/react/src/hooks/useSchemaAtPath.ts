@@ -3,7 +3,7 @@ import {
   deriveEditorFieldType,
   type EditorFieldType,
   type JSONSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { useMemo } from "react";
 import { useEditorRenderers } from "./useEditorRenderers.ts";
 import { useSchemaSnapshot, useSchemaStore } from "./useSchemaStore.ts";

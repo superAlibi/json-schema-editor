@@ -4,12 +4,12 @@ import {
   getTypeBadgeClass,
   getTypeLabel,
   listEditorFieldTypes,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { ChevronDown } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useEditorRenderers } from "@jse/vue";
-import { mergeThemeClass, useThemeClasses } from "@jse/vue";
-import { useTranslation } from "@jse/vue";
+import { useEditorRenderers } from "@jse-editor/vue";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/vue";
+import { useTranslation } from "@jse-editor/vue";
 
 const props = withDefaults(
   defineProps<{

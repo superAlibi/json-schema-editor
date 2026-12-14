@@ -12,9 +12,9 @@ RFC 2119 keywords apply. Complements [ADR-0006](../adr/0006-root-schema-type-con
 
 ## 1. Core API
 
-1. `@jse/core` MUST export `getRootType(schema, enableEnumType?)` that returns the same `EditorFieldType` as `deriveEditorFieldType` for the root schema.
-2. `@jse/core` MUST export `applyRootType(schema, nextType)` that returns the schema produced by `convertFieldType(schema, nextType)`.
-3. `@jse/core` MUST export `resolveRootTypeControl(schema, rootType?, options?)`:
+1. `@jse-editor/core` MUST export `getRootType(schema, enableEnumType?)` that returns the same `EditorFieldType` as `deriveEditorFieldType` for the root schema.
+2. `@jse-editor/core` MUST export `applyRootType(schema, nextType)` that returns the schema produced by `convertFieldType(schema, nextType)`.
+3. `@jse-editor/core` MUST export `resolveRootTypeControl(schema, rootType?, options?)`:
    - When `rootType` is `undefined`, the result schema MUST be the input schema and `rootType` MUST be `getRootType(schema, …)`.
    - When `rootType` is set and equals the derived type, the result schema MUST be the input schema (no convert).
    - When `rootType` is set and differs from the derived type, the result schema MUST be `applyRootType(schema, rootType)` and `didConvert` MUST be `true`.
@@ -35,7 +35,7 @@ RFC 2119 keywords apply. Complements [ADR-0006](../adr/0006-root-schema-type-con
 ## Examples
 
 ```ts
-import { applyRootType, getRootType, resolveRootTypeControl } from "@jse/core";
+import { applyRootType, getRootType, resolveRootTypeControl } from "@jse-editor/core";
 
 getRootType({ type: "object", properties: {} }); // "object"
 applyRootType({ type: "object", properties: { a: { type: "string" } } }, "array");

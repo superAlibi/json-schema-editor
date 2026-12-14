@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, watch } from "vue";
-import { mergeThemeClass, useThemeClasses } from "@jse/vue";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/vue";
 
 const props = withDefaults(
   defineProps<{

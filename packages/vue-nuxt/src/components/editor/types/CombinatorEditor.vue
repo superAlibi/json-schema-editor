@@ -12,15 +12,15 @@ import {
   type ObjectJSONSchema,
   setCombinatorBranches,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { ChevronDown, ChevronRight, CirclePlus, X } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { useEditorRenderers } from "@jse/vue";
-import { useTranslation } from "@jse/vue";
+import { useEditorRenderers } from "@jse-editor/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseButton from "../../primitives/JseButton.vue";
 import JseInput from "../../primitives/JseInput.vue";
 import TypeDropdown from "../TypeDropdown.vue";
-import { TypeEditor } from "@jse/vue";
+import { TypeEditor } from "@jse-editor/vue";
 
 const props = withDefaults(
   defineProps<{

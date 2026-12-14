@@ -8,13 +8,13 @@ import {
   type ObjectJSONSchema,
   resolveRootTypeControl,
   type StringFormatsConfig,
-} from "@jse/core";
+} from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   mergeThemePresets,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import { type Component, computed, inject } from "vue";
 import { AddFieldButtonKey } from "../../chrome.ts";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";

@@ -1,11 +1,11 @@
-import type { JSONSchema } from "@jse/core";
+import type { JSONSchema } from "@jse-editor/core";
 import {
   defineRendererEntry,
   isSlot,
   JsonSchemaEditor,
   rankWith,
-} from "@jse/react-shadcn";
-import "@jse/react-shadcn/styles.css";
+} from "@jse-editor/react-shadcn";
+import "@jse-editor/react-shadcn/styles.css";
 import { PillStringFormat } from "@react-demos/PillStringFormat.tsx";
 import { useMemo, useState } from "react";
 

@@ -1,8 +1,9 @@
 {
-  "name": "@jse/ui-schema",
+  "name": "@jse-editor/ui-schema",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "license": "MIT",
+  "description": "Framework-agnostic renderer registry / slot contracts for JSON Schema Editor",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -14,13 +15,16 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@jse/core": "workspace:*"
+    "@jse-editor/core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.2",

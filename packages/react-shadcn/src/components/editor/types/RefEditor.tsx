@@ -3,9 +3,9 @@ import {
   type JSONSchema,
   type ObjectJSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useId } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseInput } from "../../primitives/JseInput.tsx";
 
 export type RefEditorProps = {

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@jse/vue/tailwind.css";
+@import "@jse-editor/vue/tailwind.css";
 
 /* Island demos only — Starlight owns the chrome / prose theme. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -95,7 +95,7 @@ main:has(.jse-demo-page) {
 }
 
 /* Keep demo / editor chrome free of Starlight link & list styling.
- * Kit dark colors live in @jse/vue-nuxt CSS (no docs !important overrides).
+ * Kit dark colors live in @jse-editor/vue-nuxt CSS (no docs !important overrides).
  */
 .demo-island-shell :where(a) {
   color: inherit;

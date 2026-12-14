@@ -6,16 +6,20 @@
   "license": "MIT",
   "packageManager": "pnpm@10.33.4",
   "scripts": {
-    "dev": "pnpm --filter @jse/docs dev",
-    "docs": "pnpm --filter @jse/docs dev",
-    "build": "pnpm --filter @jse/core build && pnpm --filter @jse/ui-schema build && pnpm --filter @jse/react build && pnpm --filter @jse/react-shadcn build && pnpm --filter @jse/vue build && pnpm --filter @jse/vue-nuxt build && pnpm --filter @jse/docs build",
+    "dev": "pnpm --filter @jse-editor/docs dev",
+    "docs": "pnpm --filter @jse-editor/docs dev",
+    "build": "pnpm --filter @jse-editor/core build && pnpm --filter @jse-editor/ui-schema build && pnpm --filter @jse-editor/react build && pnpm --filter @jse-editor/react-shadcn build && pnpm --filter @jse-editor/vue build && pnpm --filter @jse-editor/vue-nuxt build && pnpm --filter @jse-editor/docs build",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "biome check .",
-    "lint:fix": "biome check --write ."
+    "lint:fix": "biome check --write .",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm --filter \"./packages/**\" build && changeset publish"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.10",
+    "@changesets/cli": "^3.2.0",
     "@types/node": "^22.15.0",
     "typescript": "^5.9.2",
     "vitest": "^4.0.18"

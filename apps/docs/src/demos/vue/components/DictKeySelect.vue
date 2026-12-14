@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { KeyInputContext } from "@jse/ui-schema";
+import type { KeyInputContext } from "@jse-editor/ui-schema";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 
 interface CatalogEntry {

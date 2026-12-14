@@ -1,7 +1,7 @@
-import { normalizeOneOfOptions, type OneOfOption, optionLabel } from "@jse/core";
-import type { OneOfInputContext } from "@jse/ui-schema";
+import { normalizeOneOfOptions, type OneOfOption, optionLabel } from "@jse-editor/core";
+import type { OneOfInputContext } from "@jse-editor/ui-schema";
 import { type FC, type KeyboardEvent, useState } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseButton } from "../primitives/JseButton.tsx";
 import { JseChip } from "../primitives/JseChip.tsx";
 import { JseInput } from "../primitives/JseInput.tsx";

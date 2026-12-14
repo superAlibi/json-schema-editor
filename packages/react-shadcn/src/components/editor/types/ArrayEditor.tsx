@@ -8,14 +8,14 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useId, useMemo } from "react";
-import { useEditorRenderers } from "@jse/react";
-import { useTranslation } from "@jse/react";
-import { TypeSelectField } from "@jse/react";
+import { useEditorRenderers } from "@jse-editor/react";
+import { useTranslation } from "@jse-editor/react";
+import { TypeSelectField } from "@jse-editor/react";
 import { JseNumberInput } from "../../primitives/JseNumberInput.tsx";
 import { JseSwitch } from "../../primitives/JseSwitch.tsx";
-import { TypeEditor } from "@jse/react";
+import { TypeEditor } from "@jse-editor/react";
 
 export type ArrayEditorProps = {
   schema: JSONSchema;

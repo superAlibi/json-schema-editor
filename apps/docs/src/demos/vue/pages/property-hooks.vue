@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { JSONSchema } from "@jse/core";
-import type { EditorThemePreset } from "@jse/ui-schema";
+import type { JSONSchema } from "@jse-editor/core";
+import type { EditorThemePreset } from "@jse-editor/ui-schema";
 import {
   createDefaultEditorRenderers,
   createVueSchemaStore,
@@ -11,7 +11,7 @@ import {
   usePropertyExpanded,
   usePropertyNode,
   useSchemaAtPath,
-} from "@jse/vue-nuxt";
+} from "@jse-editor/vue-nuxt";
 import { type Component, computed, inject, ref, watch } from "vue";
 import { initialDataSchema } from "../lib/sampleData.ts";
 import { THEME_PRESETS, type ThemeKey } from "../lib/themes.ts";

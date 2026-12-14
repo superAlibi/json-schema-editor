@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PropertyLabelContext } from "@jse/ui-schema";
+import type { PropertyLabelContext } from "@jse-editor/ui-schema";
 import { ref } from "vue";
 
 /**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TYPE_SELECTOR_NAME, propertyPathKey } from "../src/index.ts";
 
-describe("@jse/react framework exports", () => {
+describe("@jse-editor/react framework exports", () => {
   it("exports registry wiring constants", () => {
     expect(DEFAULT_TYPE_SELECTOR_NAME).toBe("defaultTypeSelector");
   });

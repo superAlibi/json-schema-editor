@@ -1,5 +1,5 @@
 /**
- * Emit Starlight MDX pages that embed @jse/react demo islands (full-width splash).
+ * Emit Starlight MDX pages that embed @jse-editor/react demo islands (full-width splash).
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(here, "../src/content/docs/demos-react");
 
 const demos = [
-  ["schema", "React Schema Editor", "默认 @jse/react JsonSchemaEditor（无自定义插槽）。", 1],
+  ["schema", "React Schema Editor", "默认 @jse-editor/react JsonSchemaEditor（无自定义插槽）。", 1],
   [
     "string-format",
     "React stringFormat",
@@ -23,7 +23,7 @@ async function main() {
 
   const index = `---
 title: React 示例
-description: "@jse/react 以 React islands 嵌入文档站"
+description: "@jse-editor/react 以 React islands 嵌入文档站"
 sidebar:
   order: 0
 ---

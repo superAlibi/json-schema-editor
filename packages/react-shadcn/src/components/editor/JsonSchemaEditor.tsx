@@ -4,17 +4,17 @@ import type {
   LocaleCode,
   MessageOverrides,
   StringFormatsConfig,
-} from "@jse/core";
+} from "@jse-editor/core";
 import type {
   EditorRendererEntry,
   EditorThemeClasses,
   EditorThemePreset,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import {
   AddFieldButtonProvider,
   JsonSchemaEditor as JsonSchemaEditorShell,
   type JsonSchemaEditorProps as ShellProps,
-} from "@jse/react";
+} from "@jse-editor/react";
 import { type ComponentType, type FC, useMemo } from "react";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import { AddFieldButton } from "./AddFieldButton.tsx";

@@ -5,7 +5,7 @@ import {
   rankWith,
   schemaHasRef,
   type EditorRendererEntry,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import type { ComponentType } from "react";
 import { TypeDropdown } from "../components/editor/TypeDropdown.tsx";
 import { ArrayEditor } from "../components/editor/types/ArrayEditor.tsx";

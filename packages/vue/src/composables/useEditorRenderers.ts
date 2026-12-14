@@ -3,7 +3,7 @@ import {
   type JSONSchema,
   listEditorFieldTypes,
   type StringFormatsConfig,
-} from "@jse/core";
+} from "@jse-editor/core";
 import {
   dispatchRenderer,
   type EditorRenderContext,
@@ -12,7 +12,7 @@ import {
   type EditorThemePreset,
   mergeRendererEntries,
   mergeThemePresets,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import {
   type Component,
   type ComputedRef,

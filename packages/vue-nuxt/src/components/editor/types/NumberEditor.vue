@@ -5,9 +5,9 @@ import {
   type ObjectJSONSchema,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 
 type NumberProperty =

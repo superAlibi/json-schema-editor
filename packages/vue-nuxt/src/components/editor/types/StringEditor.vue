@@ -7,11 +7,11 @@ import {
   type Translation,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { computed, useId } from "vue";
-import { useEditorRenderers } from "@jse/vue";
-import { useTranslation } from "@jse/vue";
-import { StringFormatField } from "@jse/vue";
+import { useEditorRenderers } from "@jse-editor/vue";
+import { useTranslation } from "@jse-editor/vue";
+import { StringFormatField } from "@jse-editor/vue";
 import JseInput from "../../primitives/JseInput.vue";
 import JseNumberInput from "../../primitives/JseNumberInput.vue";
 

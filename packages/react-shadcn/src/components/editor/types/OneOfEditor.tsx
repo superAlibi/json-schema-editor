@@ -9,9 +9,9 @@ import {
   type OneOfValueType,
   readOneOfOptions,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useId, useMemo } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 import { DefaultOneOfInput } from "../../fallbacks/DefaultOneOfInput.tsx";
 import { JseSelect } from "../../primitives/JseSelect.tsx";
 

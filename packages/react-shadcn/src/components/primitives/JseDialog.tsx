@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { type FC, type ReactNode, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { mergeThemeClass, useThemeClasses } from "@jse/react";
+import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
 
 export type JseDialogProps = {
   visible: boolean;

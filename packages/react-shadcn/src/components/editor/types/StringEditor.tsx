@@ -6,11 +6,11 @@ import {
   type Translation,
   type ValidationTreeNode,
   withObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useId, useMemo } from "react";
-import { useEditorRenderers } from "@jse/react";
-import { useTranslation } from "@jse/react";
-import { StringFormatField } from "@jse/react";
+import { useEditorRenderers } from "@jse-editor/react";
+import { useTranslation } from "@jse-editor/react";
+import { StringFormatField } from "@jse-editor/react";
 import { JseInput } from "../../primitives/JseInput.tsx";
 import { JseNumberInput } from "../../primitives/JseNumberInput.tsx";
 

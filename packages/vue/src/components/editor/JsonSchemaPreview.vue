@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { JSONSchema } from "@jse/core";
+import type { JSONSchema } from "@jse-editor/core";
 import { Download } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTranslation } from "../../composables/useTranslation.ts";

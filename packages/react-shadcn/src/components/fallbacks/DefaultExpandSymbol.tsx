@@ -1,7 +1,7 @@
-import type { ExpandSymbolContext } from "@jse/ui-schema";
+import type { ExpandSymbolContext } from "@jse-editor/ui-schema";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@jse/react";
+import { useTranslation } from "@jse-editor/react";
 
 export const DefaultExpandSymbol: FC<ExpandSymbolContext> = ({
   canExpand,

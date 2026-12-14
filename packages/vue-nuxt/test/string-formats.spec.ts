@@ -1,4 +1,4 @@
-import { BUILTIN_STRING_FORMATS } from "@jse/core";
+import { BUILTIN_STRING_FORMATS } from "@jse-editor/core";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";

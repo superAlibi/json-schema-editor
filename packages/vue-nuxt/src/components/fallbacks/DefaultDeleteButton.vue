@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { DeleteButtonContext } from "@jse/ui-schema";
+import type { DeleteButtonContext } from "@jse-editor/ui-schema";
 import { Trash2 } from "lucide-vue-next";
-import { useTranslation } from "@jse/vue";
+import { useTranslation } from "@jse-editor/vue";
 import JseButton from "../primitives/JseButton.vue";
 
 const props = defineProps<DeleteButtonContext>();

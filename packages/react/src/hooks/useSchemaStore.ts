@@ -6,7 +6,7 @@ import {
   resolveRootTypeControl,
   type SchemaStore,
   type SchemaStoreListener,
-} from "@jse/core";
+} from "@jse-editor/core";
 import {
   createContext,
   createElement,

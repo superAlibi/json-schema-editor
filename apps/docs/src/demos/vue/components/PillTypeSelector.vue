@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TypeSelectorContext } from "@jse/ui-schema";
+import type { TypeSelectorContext } from "@jse-editor/ui-schema";
 
 const props = defineProps<TypeSelectorContext>();
 </script>

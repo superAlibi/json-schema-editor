@@ -1,9 +1,9 @@
 {
-  "name": "@jse/react-shadcn",
+  "name": "@jse-editor/react-shadcn",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "shadcn/ui–styled React renderer set and JsonSchemaEditor for @jse/react (framework + theme split)",
+  "description": "shadcn/ui–styled React renderer set and JsonSchemaEditor for @jse-editor/react (framework + theme split)",
   "sideEffects": [
     "*.css"
   ],
@@ -22,15 +22,18 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && cp -R src/styles dist/styles",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@jse/core": "workspace:*",
-    "@jse/react": "workspace:*",
-    "@jse/ui-schema": "workspace:*",
+    "@jse-editor/core": "workspace:*",
+    "@jse-editor/react": "workspace:*",
+    "@jse-editor/ui-schema": "workspace:*",
     "lucide-react": "^0.562.0"
   },
   "peerDependencies": {

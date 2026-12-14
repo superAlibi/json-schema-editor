@@ -3,7 +3,7 @@ import {
   type EditorFieldType,
   type JSONSchema,
   asObjectSchema,
-} from "@jse/core";
+} from "@jse-editor/core";
 import {
   type ComputedRef,
   computed,

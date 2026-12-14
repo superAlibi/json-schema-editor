@@ -1,4 +1,4 @@
-# `@jse/core`
+# `@jse-editor/core`
 
 Framework-agnostic JSON Schema domain for the JSE monorepo: types, immutable operations, observable store, inference, Ajv validation, and i18n (`en` / `zh`).
 
@@ -26,7 +26,7 @@ import {
   createFieldSchema,
   en,
   zh,
-} from "@jse/core";
+} from "@jse-editor/core";
 ```
 
 See root [`README.md`](../../README.md), [`docs/usage.md`](../../docs/usage.md), and [`docs/architecture.md`](../../docs/architecture.md).

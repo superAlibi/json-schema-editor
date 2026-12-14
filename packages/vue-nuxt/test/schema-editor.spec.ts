@@ -1,4 +1,4 @@
-import type { JSONSchema, ObjectJSONSchema } from "@jse/core";
+import type { JSONSchema, ObjectJSONSchema } from "@jse-editor/core";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";

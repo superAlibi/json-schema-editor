@@ -6,13 +6,13 @@ import {
   type JSONSchema,
   type ObjectJSONSchema,
   type StringFormatsConfig,
-} from "@jse/core";
+} from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   mergeThemePresets,
-} from "@jse/ui-schema";
+} from "@jse-editor/ui-schema";
 import { type ComponentType, type CSSProperties, type FC, useMemo } from "react";
 import { useAddFieldButton } from "../../chrome.tsx";
 import {

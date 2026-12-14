@@ -2,7 +2,7 @@ import {
   AddFieldButtonProvider,
   SchemaVisualEditor as SchemaVisualEditorShell,
   type SchemaVisualEditorProps as ShellProps,
-} from "@jse/react";
+} from "@jse-editor/react";
 import { type FC, useMemo } from "react";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
 import { AddFieldButton } from "./AddFieldButton.tsx";

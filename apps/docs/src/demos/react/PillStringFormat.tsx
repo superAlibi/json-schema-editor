@@ -1,4 +1,4 @@
-import type { StringFormatContext } from "@jse/react";
+import type { StringFormatContext } from "@jse-editor/react";
 import type { CSSProperties, FC } from "react";
 
 const baseBtn: CSSProperties = {

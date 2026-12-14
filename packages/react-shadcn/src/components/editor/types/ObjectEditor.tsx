@@ -3,13 +3,13 @@ import {
   isBooleanSchema,
   type JSONSchema,
   type ValidationTreeNode,
-} from "@jse/core";
+} from "@jse-editor/core";
 import { type FC, useMemo } from "react";
-import { useSchemaStore } from "@jse/react";
-import { useTranslation } from "@jse/react";
+import { useSchemaStore } from "@jse-editor/react";
+import { useTranslation } from "@jse-editor/react";
 import { JseButton } from "../../primitives/JseButton.tsx";
 import { AddFieldButton } from "../AddFieldButton.tsx";
-import { SchemaPropertyEditor } from "@jse/react";
+import { SchemaPropertyEditor } from "@jse-editor/react";
 
 export type ObjectEditorProps = {
   schema: JSONSchema;
