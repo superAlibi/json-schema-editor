@@ -171,7 +171,7 @@ export function optionLabel(option: OneOfOption): string {
 export function buildOneOfSchema(
   options: OneOfOption[],
   valueType: OneOfValueType,
-  extras?: { description?: string },
+  extras?: { title?: string; description?: string },
 ): ObjectJSONSchema {
   const next: ObjectJSONSchema = {
     oneOf: options.map((option) => {
@@ -185,6 +185,9 @@ export function buildOneOfSchema(
 
   if (valueType !== "mixed") {
     next.type = valueType;
+  }
+  if (extras?.title) {
+    next.title = extras.title;
   }
   if (extras?.description) {
     next.description = extras.description;
@@ -217,7 +220,12 @@ export function convertFieldType(
   nextType: EditorFieldType,
 ): ObjectJSONSchema {
   const prevObj = currentSchema && isObjectSchema(currentSchema) ? currentSchema : undefined;
+  const title = prevObj?.title;
   const description = prevObj?.description;
+  const identityMeta = {
+    ...(title ? { title } : {}),
+    ...(description ? { description } : {}),
+  };
 
   if (nextType === "enum") {
     const prevType = prevObj
@@ -236,16 +244,14 @@ export function convertFieldType(
           ? "mixed"
           : "string";
 
-    return buildOneOfSchema(previousOptions, baseType, {
-      ...(description ? { description } : {}),
-    });
+    return buildOneOfSchema(previousOptions, baseType, identityMeta);
   }
 
   if (isCombinatorKind(nextType)) {
     const base = DEFAULT_COMBINATOR_SCHEMAS[nextType];
     return {
       ...base,
-      ...(description ? { description } : {}),
+      ...identityMeta,
     };
   }
 
@@ -253,13 +259,13 @@ export function convertFieldType(
     const prevRef = prevObj && typeof prevObj.$ref === "string" ? prevObj.$ref : "";
     return {
       $ref: prevRef,
-      ...(description ? { description } : {}),
+      ...identityMeta,
     };
   }
 
   const next: ObjectJSONSchema = {
     type: nextType,
-    ...(description ? { description } : {}),
+    ...identityMeta,
   };
 
   if (nextType === "array") {

@@ -126,6 +126,12 @@
   padding: 0.85rem;
 }
 
+.jse-root-meta {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--jse-border);
+}
+
 /* JSON source panel: always black body (independent of shell light/dark). */
 .jse-json-panel {
   --jse-json-panel-bg: #050505;

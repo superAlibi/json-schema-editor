@@ -5,14 +5,13 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse-editor/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse-editor/core";
+import { resolveMessages, resolveRootTypeControl, retainRootIdentity } from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-react";
 import {
   type ComponentType,
   type CSSProperties,
@@ -38,6 +37,10 @@ import {
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
 import { TranslationProvider, useTranslation } from "../../hooks/useTranslation.ts";
+import type {
+  VisualToolbarActionHandlers,
+  VisualToolbarRenderProp,
+} from "../../visualToolbar.ts";
 import { JsonSchemaPreview } from "./JsonSchemaPreview.tsx";
 import { SchemaVisualEditor } from "./SchemaVisualEditor.tsx";
 
@@ -45,13 +48,32 @@ export type JsonSchemaEditorProps = {
   schema?: JSONSchema;
   /**
    * Controlled root schema editor type (`EditorFieldType`).
-   * When set, the store root is converted to match (see ADR-0006).
-   * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
+   * When set, the store root is converted to match (see ADR-0006 / ADR-0009).
+   * The visual toolbar includes a root type picker; hosts may still bind their own UI.
    */
   rootType?: EditorFieldType;
+  /**
+   * Initial root `schema.title` seed. Applied once when the store is created;
+   * the visual root meta panel remains editable afterward.
+   */
+  title?: string;
+  /**
+   * Initial root `schema.description` seed. Applied once when the store is created;
+   * the visual root meta panel remains editable afterward.
+   */
+  description?: string;
   readOnly?: boolean;
   showJsonEditor?: boolean;
   showFullscreen?: boolean;
+  /**
+   * Optional overrides for visual toolbar actions (添加字段 / 修改分组 / 全屏).
+   * See ADR-0010 / `docs/specs/visual-toolbar.md`.
+   */
+  toolbarActions?: VisualToolbarActionHandlers;
+  renderToolbar?: VisualToolbarRenderProp;
+  renderToolbarStart?: VisualToolbarRenderProp;
+  renderToolbarActions?: VisualToolbarRenderProp;
+  renderToolbarEnd?: VisualToolbarRenderProp;
   /**
    * Lowest-rank built-in entries. Theme packs (e.g. `@jse-editor/react-shadcn`) pass their
    * renderer set here; the framework shell does not ship defaults.
@@ -86,6 +108,11 @@ const JsonSchemaEditorBody: FC<{
   showFullscreen: boolean;
   tokenStyle: CSSProperties;
   rootClass?: string;
+  toolbarActions?: VisualToolbarActionHandlers;
+  renderToolbar?: VisualToolbarRenderProp;
+  renderToolbarStart?: VisualToolbarRenderProp;
+  renderToolbarActions?: VisualToolbarRenderProp;
+  renderToolbarEnd?: VisualToolbarRenderProp;
   onJsonPanelChange: (nextSchema: JSONSchema) => void;
 }> = ({
   readOnly,
@@ -93,6 +120,11 @@ const JsonSchemaEditorBody: FC<{
   showFullscreen,
   tokenStyle,
   rootClass,
+  toolbarActions,
+  renderToolbar,
+  renderToolbarStart,
+  renderToolbarActions,
+  renderToolbarEnd,
   onJsonPanelChange,
 }) => {
   const t = useTranslation();
@@ -148,34 +180,23 @@ const JsonSchemaEditorBody: FC<{
       style={tokenStyle}
       data-jse-root=""
     >
-      <div className={mergeThemeClass("jse-toolbar", theme.header)}>
-        <div className="jse-row-gap">
-          <span className="jse-title">{t.schemaEditorTitle}</span>
-          {readOnly ? <span className="jse-badge jse-badge-null">RO</span> : null}
-        </div>
-
-        {showFullscreen ? (
-          <button
-            type="button"
-            className="jse-btn jse-btn-ghost jse-btn-icon"
-            aria-label={t.schemaEditorToggleFullscreen}
-            onClick={() => setIsFullscreen(!isFullscreen)}
-          >
-            {isFullscreen ? (
-              <Minimize2 size={15} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={15} aria-hidden="true" />
-            )}
-          </button>
-        ) : null}
-      </div>
-
       <div
         ref={splitRef}
         className={`jse-split${showJsonEditor ? "" : " jse-split-single"}`}
         style={splitStyle}
       >
-        <SchemaVisualEditor readOnly={readOnly} />
+        <SchemaVisualEditor
+          readOnly={readOnly}
+          shellTitle={t.schemaEditorTitle}
+          showFullscreenToggle={showFullscreen}
+          fullscreen={isFullscreen}
+          onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+          toolbarActions={toolbarActions}
+          renderToolbar={renderToolbar}
+          renderToolbarStart={renderToolbarStart}
+          renderToolbarActions={renderToolbarActions}
+          renderToolbarEnd={renderToolbarEnd}
+        />
         {showJsonEditor ? (
           <button
             type="button"
@@ -201,9 +222,16 @@ const JsonSchemaEditorBody: FC<{
 export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   schema = { type: "object", properties: {} },
   rootType,
+  title,
+  description,
   readOnly = false,
   showJsonEditor = true,
   showFullscreen = true,
+  toolbarActions,
+  renderToolbar,
+  renderToolbarStart,
+  renderToolbarActions,
+  renderToolbarEnd,
   defaultRenderers = [],
   renderers,
   theme,
@@ -235,6 +263,8 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
 
   const store = useControlledSchemaStore(schema, {
     rootType,
+    title,
+    description,
     enableEnumType,
     onSchemaChange,
     onRootTypeChange,
@@ -243,7 +273,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
 
   const handleJsonPanelChange = (nextSchema: JSONSchema) => {
     const resolved = resolveRootTypeControl(nextSchema, rootType, { enableEnumType });
-    store.replaceSchema(resolved.schema);
+    store.replaceSchema(retainRootIdentity(resolved.schema, store.getSnapshot()));
   };
 
   return (
@@ -266,6 +296,11 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
                 showFullscreen={showFullscreen}
                 tokenStyle={tokenStyle}
                 rootClass={rootClass}
+                toolbarActions={toolbarActions}
+                renderToolbar={renderToolbar}
+                renderToolbarStart={renderToolbarStart}
+                renderToolbarActions={renderToolbarActions}
+                renderToolbarEnd={renderToolbarEnd}
                 onJsonPanelChange={handleJsonPanelChange}
               />
             </PropertyExpandProvider>

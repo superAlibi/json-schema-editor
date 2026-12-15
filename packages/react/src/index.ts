@@ -131,7 +131,15 @@ export {
   AddFieldButtonProvider,
   useAddFieldButton,
 } from "./chrome.tsx";
-export type { AddFieldButtonProps } from "./chrome.tsx";
+export type { AddFieldButtonHandle, AddFieldButtonProps } from "./chrome.tsx";
+export type {
+  VisualToolbarActionHandlers,
+  VisualToolbarActions,
+  VisualToolbarComponents,
+  VisualToolbarRenderProp,
+  VisualToolbarSlotProps,
+  VisualToolbarState,
+} from "./visualToolbar.ts";
 
 /** Layout shell + slot dispatchers (concrete widgets live in theme packs). */
 export { JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.tsx";

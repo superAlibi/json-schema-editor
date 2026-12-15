@@ -3,6 +3,7 @@ import {
   getRootType,
   type JSONSchema,
   resolveRootTypeControl,
+  retainRootIdentity,
 } from "@jse-editor/core";
 import { onBeforeUnmount, type Ref, type WatchStopHandle, watch } from "vue";
 import type { VueSchemaStore } from "./useSchemaStore.ts";
@@ -15,6 +16,9 @@ export type RootTypeControlEmit = {
 /**
  * Keep a Vue schema store aligned with controlled `schema` / `rootType` props
  * and mirror commits as `update:schema` + `update:rootType`.
+ *
+ * Root `title` / `description` props are intentionally NOT re-applied here —
+ * they seed the store once at creation so the visual root meta UI can edit them.
  */
 export function useRootTypeControl(options: {
   store: VueSchemaStore;
@@ -47,8 +51,9 @@ export function useRootTypeControl(options: {
     const resolved = resolveRootTypeControl(schemaProp, readRootType(), {
       enableEnumType: readEnableEnum(),
     });
-    if (JSON.stringify(resolved.schema) !== JSON.stringify(options.store.schema.value)) {
-      options.store.replaceSchema(resolved.schema);
+    const next = retainRootIdentity(resolved.schema, options.store.schema.value);
+    if (JSON.stringify(next) !== JSON.stringify(options.store.schema.value)) {
+      options.store.replaceSchema(next);
     }
   };
 

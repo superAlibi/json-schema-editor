@@ -4,6 +4,7 @@ import {
   getRootType,
   type JSONSchema,
   resolveRootTypeControl,
+  retainRootIdentity,
   type SchemaStore,
   type SchemaStoreListener,
 } from "@jse-editor/core";
@@ -78,6 +79,10 @@ export function useSchemaSnapshot(store?: ReactSchemaStore): JSONSchema {
 
 export type ControlledSchemaStoreOptions = {
   rootType?: EditorFieldType;
+  /** One-shot root title seed — applied only when creating the store. */
+  title?: string;
+  /** One-shot root description seed — applied only when creating the store. */
+  description?: string;
   enableEnumType?: boolean;
   onSchemaChange?: (next: JSONSchema) => void;
   onRootTypeChange?: (rootType: EditorFieldType) => void;
@@ -86,6 +91,7 @@ export type ControlledSchemaStoreOptions = {
 /**
  * Own a schema store for controlled `schema` / `rootType` components.
  * Keeps the store in sync with external props and mirrors store updates out.
+ * `title` / `description` seed the initial snapshot only (root meta UI edits afterward).
  */
 export function useControlledSchemaStore(
   schema: JSONSchema,
@@ -107,8 +113,14 @@ export function useControlledSchemaStore(
 
   const updatingFromStore = useRef(false);
 
-  // First-render resolution only; later prop sync happens in the effect below.
-  const initialResolvedRef = useRef(resolveRootTypeControl(schema, rootType, { enableEnumType }));
+  // First-render resolution only (includes optional title/description seeds).
+  const initialResolvedRef = useRef(
+    resolveRootTypeControl(schema, rootType, {
+      enableEnumType,
+      title: options.title,
+      description: options.description,
+    }),
+  );
 
   const store = useMemo(
     () =>
@@ -128,7 +140,9 @@ export function useControlledSchemaStore(
   useEffect(() => {
     if (bootstrapped.current) return;
     bootstrapped.current = true;
-    if (!initialResolvedRef.current.didConvert) return;
+    if (!initialResolvedRef.current.didConvert && !initialResolvedRef.current.didApplyIdentity) {
+      return;
+    }
     updatingFromStore.current = true;
     onChangeRef.current?.(store.getSnapshot());
     onRootTypeChangeRef.current?.(getRootType(store.getSnapshot(), enableEnumTypeRef.current));
@@ -139,9 +153,11 @@ export function useControlledSchemaStore(
 
   useEffect(() => {
     if (updatingFromStore.current) return;
+    // Do not re-seed title/description props; retain store identity if schema omits them.
     const resolved = resolveRootTypeControl(schema, rootType, { enableEnumType });
-    if (JSON.stringify(resolved.schema) !== JSON.stringify(store.getSnapshot())) {
-      store.replaceSchema(resolved.schema);
+    const next = retainRootIdentity(resolved.schema, store.getSnapshot());
+    if (JSON.stringify(next) !== JSON.stringify(store.getSnapshot())) {
+      store.replaceSchema(next);
     }
   }, [schema, rootType, enableEnumType, store]);
 

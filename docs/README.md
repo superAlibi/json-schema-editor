@@ -16,8 +16,8 @@
 | --- | --- |
 | [`usage.md`](./usage.md) | 按框架分章（Vue / React）安装与接入，以及共享编辑 / 自定义 renderer |
 | [`architecture.md`](./architecture.md) | 包拓扑与分层总览 |
-| [`adr/`](./adr/) | 架构决策记录（如 [0001](./adr/0001-jsonforms-style-renderer-registry.md) … [0007 无官方 theme / 保留 ui-schema](./adr/0007-no-official-themes-keep-ui-schema.md)、[0008 框架包无内置 UI](./adr/0008-framework-bindings-no-builtin-ui.md)） |
-| [`specs/`](./specs/) | 能力规格（如 [renderer-registry](./specs/renderer-registry.md)、[i18n](./specs/i18n.md)、[root-type](./specs/root-type.md)） |
+| [`adr/`](./adr/) | 架构决策记录（如 [0001](./adr/0001-jsonforms-style-renderer-registry.md) … [0009 工具栏根 type](./adr/0009-root-type-toolbar-selector.md)、[0010 可视化工具栏插槽](./adr/0010-visual-toolbar-customization.md)） |
+| [`specs/`](./specs/) | 能力规格（如 [renderer-registry](./specs/renderer-registry.md)、[i18n](./specs/i18n.md)、[root-type](./specs/root-type.md)、[visual-toolbar](./specs/visual-toolbar.md)） |
 | [`jsonjoy-builder-gap.md`](./jsonjoy-builder-gap.md) | 外部对标缺口 |
 | [`publishing.md`](./publishing.md) | npm / Changesets 发版约定 |
 

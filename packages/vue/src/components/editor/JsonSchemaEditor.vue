@@ -6,14 +6,13 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse-editor/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse-editor/core";
+import { resolveMessages, resolveRootTypeControl, retainRootIdentity } from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { type Component, computed, ref } from "vue";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
@@ -21,6 +20,10 @@ import { useRootTypeControl } from "../../composables/useRootTypeControl.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { provideTranslation, useTranslation } from "../../composables/useTranslation.ts";
+import type {
+  VisualToolbarActionHandlers,
+  VisualToolbarSlotProps,
+} from "../../visualToolbar.ts";
 import JsonSchemaPreview from "./JsonSchemaPreview.vue";
 import SchemaVisualEditor from "./SchemaVisualEditor.vue";
 
@@ -29,13 +32,28 @@ const props = withDefaults(
     schema?: JSONSchema;
     /**
      * Controlled root schema editor type (`EditorFieldType`).
-     * When set, the store root is converted to match (see ADR-0006).
-     * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
+     * When set, the store root is converted to match (see ADR-0006 / ADR-0009).
+     * The visual toolbar includes a root type picker; hosts may still bind their own UI.
      */
     rootType?: EditorFieldType;
+    /**
+     * Initial root `schema.title` seed. Applied once when the store is created;
+     * the visual root meta panel remains editable afterward.
+     */
+    title?: string;
+    /**
+     * Initial root `schema.description` seed. Applied once when the store is created;
+     * the visual root meta panel remains editable afterward.
+     */
+    description?: string;
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
+    /**
+     * Optional overrides for visual toolbar actions (添加字段 / 修改分组 / 全屏).
+     * See ADR-0010 / `docs/specs/visual-toolbar.md`.
+     */
+    toolbarActions?: VisualToolbarActionHandlers;
     /**
      * Lowest-rank built-in entries. Theme packs (e.g. `@jse-editor/vue-nuxt`) pass their
      * renderer set here; the framework shell does not ship defaults.
@@ -64,9 +82,12 @@ const props = withDefaults(
   {
     schema: () => ({ type: "object", properties: {} }),
     rootType: undefined,
+    title: undefined,
+    description: undefined,
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
+    toolbarActions: undefined,
     defaultRenderers: () => [],
     enableEnumType: true,
     disabledFieldTypes: () => [],
@@ -77,6 +98,13 @@ const props = withDefaults(
     rootClass: undefined,
   },
 );
+
+defineSlots<{
+  toolbar?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-start"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-actions"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-end"?: (props: VisualToolbarSlotProps) => unknown;
+}>();
 
 const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
@@ -152,6 +180,8 @@ const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
 
 const initialResolved = resolveRootTypeControl(props.schema, props.rootType, {
   enableEnumType: props.enableEnumType,
+  title: props.title,
+  description: props.description,
 });
 const store = createVueSchemaStore(initialResolved.schema);
 provideSchemaStore(store);
@@ -169,7 +199,7 @@ const handleJsonPanelChange = (nextSchema: JSONSchema) => {
   const resolved = resolveRootTypeControl(nextSchema, props.rootType, {
     enableEnumType: props.enableEnumType,
   });
-  store.replaceSchema(resolved.schema);
+  store.replaceSchema(retainRootIdentity(resolved.schema, store.schema.value));
 };
 
 const rootClasses = computed(() => {
@@ -183,31 +213,33 @@ const rootClasses = computed(() => {
 
 <template>
   <div :class="rootClasses" :style="tokenStyle" data-jse-root>
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
-      <div class="jse-row-gap">
-        <span class="jse-title">{{ t.schemaEditorTitle }}</span>
-        <span v-if="readOnly" class="jse-badge jse-badge-null">RO</span>
-      </div>
-
-      <button
-        v-if="showFullscreen"
-        type="button"
-        class="jse-btn jse-btn-ghost jse-btn-icon"
-        :aria-label="t.schemaEditorToggleFullscreen"
-        @click="isFullscreen = !isFullscreen"
-      >
-        <Minimize2 v-if="isFullscreen" :size="15" aria-hidden="true" />
-        <Maximize2 v-else :size="15" aria-hidden="true" />
-      </button>
-    </div>
-
     <div
       ref="splitRef"
       class="jse-split"
       :class="{ 'jse-split-single': !showJsonEditor }"
       :style="splitStyle"
     >
-      <SchemaVisualEditor :read-only="readOnly" />
+      <SchemaVisualEditor
+        :read-only="readOnly"
+        :shell-title="t.schemaEditorTitle"
+        :show-fullscreen-toggle="showFullscreen"
+        :fullscreen="isFullscreen"
+        :toolbar-actions="toolbarActions"
+        @toggle-fullscreen="isFullscreen = !isFullscreen"
+      >
+        <template v-if="$slots.toolbar" #toolbar="slotData">
+          <slot name="toolbar" v-bind="slotData" />
+        </template>
+        <template v-if="$slots['toolbar-start']" #toolbar-start="slotData">
+          <slot name="toolbar-start" v-bind="slotData" />
+        </template>
+        <template v-if="$slots['toolbar-actions']" #toolbar-actions="slotData">
+          <slot name="toolbar-actions" v-bind="slotData" />
+        </template>
+        <template v-if="$slots['toolbar-end']" #toolbar-end="slotData">
+          <slot name="toolbar-end" v-bind="slotData" />
+        </template>
+      </SchemaVisualEditor>
       <button
         v-if="showJsonEditor"
         type="button"

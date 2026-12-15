@@ -59,6 +59,10 @@ const openDialog = () => {
   dialogVisible.value = true;
 };
 
+defineExpose({
+  open: openDialog,
+});
+
 const closeDialog = () => {
   dialogVisible.value = false;
   errorMessage.value = "";
