@@ -31,6 +31,9 @@ RFC 2119 keywords apply. Complements [ADR-0006](../adr/0006-root-schema-type-con
 
 9. When the effective root `EditorFieldType` is `"object"`, the visual editor MUST keep the object property-list / add-field UX.
 10. When the effective root type is any other `EditorFieldType`, the visual editor MUST render the root type panel (`TypeEditor` / registry `typePanel`) for path `[]`, and updates MUST replace the root schema (e.g. `replaceSchema`).
+11. Unless `hidePropertyMeta` suppresses property identity chrome, Vue and React `SchemaVisualEditor` MUST expose root-level `schema.title` and `schema.description` editors (same trim / clear semantics as property rows) above the property list or root type panel.
+12. Root type-panel updates (path `[]`) MUST preserve existing root `title` / `description` owned by that meta UI.
+13. `applyRootType` / `convertFieldType` MUST preserve existing `title` and `description` when converting the root (or a property) to another editor field type.
 
 ## Examples
 

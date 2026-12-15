@@ -99,17 +99,29 @@ describe("enum choice vs combinator helpers", () => {
   });
 
   it("converts to enum (labeled oneOf) and combinator defaults cleanly", () => {
-    const toEnum = convertFieldType({ type: "integer", description: "Code" }, "enum");
-    expect(toEnum).toEqual({ type: "integer", description: "Code", oneOf: [] });
+    const toEnum = convertFieldType(
+      { type: "integer", title: "Status", description: "Code" },
+      "enum",
+    );
+    expect(toEnum).toEqual({
+      type: "integer",
+      title: "Status",
+      description: "Code",
+      oneOf: [],
+    });
 
-    const toCombinator = convertFieldType({ type: "string", description: "Pay" }, "oneOf");
+    const toCombinator = convertFieldType(
+      { type: "string", title: "Pay", description: "Pay" },
+      "oneOf",
+    );
     expect(toCombinator).toEqual({
+      title: "Pay",
       description: "Pay",
       oneOf: [{ type: "string" }, { type: "number" }],
     });
 
     const backToString = convertFieldType(toEnum, "string");
-    expect(backToString).toEqual({ type: "string", description: "Code" });
+    expect(backToString).toEqual({ type: "string", title: "Status", description: "Code" });
     expect(backToString.oneOf).toBeUndefined();
 
     const toRef = convertFieldType({ type: "string", description: "Addr" }, "ref");

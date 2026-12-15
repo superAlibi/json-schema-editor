@@ -3,6 +3,8 @@ import {
   buildValidationTree,
   type EditorFieldType,
   getRootType,
+  getSchemaDescription,
+  getSchemaTitle,
   isObjectSchema,
   type JSONSchema,
   type ObjectJSONSchema,
@@ -31,6 +33,7 @@ import {
   useThemeClasses,
 } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import RootSchemaMeta from "./RootSchemaMeta.vue";
 import SchemaFieldList from "./SchemaFieldList.vue";
 import TypeEditor from "./TypeEditor.vue";
 
@@ -145,7 +148,21 @@ const hasFields = computed(() => {
 const validationTree = computed(() => buildValidationTree(store.schema.value, t.value));
 
 const handleRootSchemaChange = (next: ObjectJSONSchema) => {
-  store.replaceSchema(next);
+  // Preserve root identity meta owned by RootSchemaMeta while type panels mutate constraints.
+  const currentTitle = getSchemaTitle(store.schema.value);
+  const currentDescription = getSchemaDescription(store.schema.value);
+  const merged: ObjectJSONSchema = { ...next };
+  if (currentTitle) {
+    merged.title = currentTitle;
+  } else {
+    delete merged.title;
+  }
+  if (currentDescription) {
+    merged.description = currentDescription;
+  } else {
+    delete merged.description;
+  }
+  store.replaceSchema(merged);
 };
 </script>
 
@@ -166,6 +183,7 @@ const handleRootSchemaChange = (next: ObjectJSONSchema) => {
     </div>
 
     <div class="jse-visual-body">
+      <RootSchemaMeta :schema="store.schema.value" :read-only="readOnly" />
       <template v-if="isObjectRoot">
         <div v-if="!hasFields" class="jse-empty">
           <p class="jse-empty-title">{{ t.visualEditorNoFieldsHint1 }}</p>

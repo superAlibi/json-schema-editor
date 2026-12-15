@@ -257,6 +257,77 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     unmount();
   });
 
+  it("edits root title and description on the visual root panel", async () => {
+    let latest: ObjectJSONSchema | undefined;
+    const Harness = () => {
+      const [schema, setSchema] = useState<JSONSchema>({
+        type: "object",
+        title: "User",
+        description: "Profile payload",
+        properties: {
+          id: { type: "string" },
+        },
+      });
+      return (
+        <SchemaVisualEditor
+          schema={schema}
+          onSchemaChange={(next) => {
+            latest = next as ObjectJSONSchema;
+            setSchema(next);
+          }}
+        />
+      );
+    };
+
+    const { container, unmount } = render(<Harness />);
+
+    expect(container.querySelector("[data-jse-root-meta]")).toBeTruthy();
+    expect(container.querySelector("[data-jse-root-title]")?.textContent).toBe("User");
+    expect(
+      (container.querySelector("[data-jse-root-description-input]") as HTMLInputElement).value,
+    ).toBe("Profile payload");
+
+    fireEvent.click(container.querySelector("[data-jse-root-title]")!);
+    const titleInput = await waitFor(
+      () => container.querySelector('[data-jse-role="default-title-input"]') as HTMLInputElement,
+    );
+    fireEvent.change(titleInput, { target: { value: "Account" } });
+    fireEvent.keyDown(titleInput, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(latest?.title).toBe("Account");
+      expect(latest?.description).toBe("Profile payload");
+    });
+
+    const desc = container.querySelector(
+      "[data-jse-root-description-input]",
+    ) as HTMLInputElement;
+    fireEvent.change(desc, { target: { value: "Account document" } });
+    fireEvent.blur(desc);
+
+    await waitFor(() => {
+      expect(latest?.title).toBe("Account");
+      expect(latest?.description).toBe("Account document");
+    });
+    unmount();
+  });
+
+  it("hides root title/description when hidePropertyMeta is true", async () => {
+    const { container, unmount } = render(
+      <SchemaVisualEditor
+        schema={{
+          type: "object",
+          title: "Hidden",
+          description: "Nope",
+          properties: {},
+        }}
+        hidePropertyMeta
+      />,
+    );
+    expect(container.querySelector("[data-jse-root-meta]")).toBeFalsy();
+    unmount();
+  });
+
   it("shows the empty-fields toolbar hint only when the schema has no properties", async () => {
     const empty = render(
       <ControlledVisual initial={{ type: "object", properties: {} }} />,

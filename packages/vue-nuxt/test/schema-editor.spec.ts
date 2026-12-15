@@ -185,6 +185,67 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     wrapper.unmount();
   });
 
+  it("edits root title and description on the visual root panel", async () => {
+    const wrapper = mount(SchemaVisualEditor, {
+      props: {
+        schema: {
+          type: "object",
+          title: "User",
+          description: "Profile payload",
+          properties: {
+            id: { type: "string" },
+          },
+        },
+      },
+    });
+    await nextTick();
+
+    expect(wrapper.find("[data-jse-root-meta]").exists()).toBe(true);
+    expect(wrapper.find("[data-jse-root-title]").text()).toBe("User");
+    expect(
+      (wrapper.find("[data-jse-root-description-input]").element as HTMLInputElement).value,
+    ).toBe("Profile payload");
+
+    await wrapper.find("[data-jse-root-title]").trigger("click");
+    await nextTick();
+    const titleInput = wrapper.find('[data-jse-role="default-title-input"]');
+    expect(titleInput.exists()).toBe(true);
+    await titleInput.setValue("Account");
+    await titleInput.trigger("keydown", { key: "Enter" });
+    await nextTick();
+
+    const afterTitle = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(afterTitle.title).toBe("Account");
+    expect(afterTitle.description).toBe("Profile payload");
+
+    const desc = wrapper.find("[data-jse-root-description-input]");
+    await desc.setValue("Account document");
+    await desc.trigger("blur");
+    await nextTick();
+
+    const afterDesc = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(afterDesc.title).toBe("Account");
+    expect(afterDesc.description).toBe("Account document");
+    wrapper.unmount();
+  });
+
+  it("hides root title/description when hidePropertyMeta is true", async () => {
+    const wrapper = mount(SchemaVisualEditor, {
+      props: {
+        schema: {
+          type: "object",
+          title: "Hidden",
+          description: "Nope",
+          properties: {},
+        },
+        hidePropertyMeta: true,
+      },
+    });
+    await nextTick();
+    expect(wrapper.find("[data-jse-root-meta]").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it("shows the empty-fields toolbar hint only when the schema has no properties", async () => {
     const empty = mount(SchemaVisualEditor, {
       props: { schema: { type: "object", properties: {} } },

@@ -15,14 +15,20 @@ describe("root type helpers", () => {
     expect(getRootType({ $ref: "#/$defs/X" })).toBe("ref");
   });
 
-  it("applyRootType converts object root to array (and preserves description)", () => {
+  it("applyRootType converts object root to array (and preserves title + description)", () => {
     const next = applyRootType(
-      { type: "object", properties: { a: { type: "string" } }, description: "Root" },
+      {
+        type: "object",
+        title: "Order",
+        properties: { a: { type: "string" } },
+        description: "Root",
+      },
       "array",
     );
     expect(next).toEqual({
       type: "array",
       items: { type: "string" },
+      title: "Order",
       description: "Root",
     });
   });

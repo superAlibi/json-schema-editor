@@ -2,6 +2,8 @@ import {
   buildValidationTree,
   type EditorFieldType,
   getRootType,
+  getSchemaDescription,
+  getSchemaTitle,
   isObjectSchema,
   type JSONSchema,
   type ObjectJSONSchema,
@@ -35,6 +37,7 @@ import {
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
 import { useTranslation } from "../../hooks/useTranslation.ts";
+import { RootSchemaMeta } from "./RootSchemaMeta.tsx";
 import { SchemaFieldList } from "./SchemaFieldList.tsx";
 import { TypeEditor } from "./TypeEditor.tsx";
 
@@ -82,7 +85,21 @@ const SchemaVisualEditorInner: FC<{
   const validationTree = useMemo(() => buildValidationTree(snapshot, t), [snapshot, t]);
 
   const handleRootSchemaChange = (next: ObjectJSONSchema) => {
-    store.replaceSchema(next);
+    // Preserve root identity meta owned by RootSchemaMeta while type panels mutate constraints.
+    const currentTitle = getSchemaTitle(snapshot);
+    const currentDescription = getSchemaDescription(snapshot);
+    const merged: ObjectJSONSchema = { ...next };
+    if (currentTitle) {
+      merged.title = currentTitle;
+    } else {
+      delete merged.title;
+    }
+    if (currentDescription) {
+      merged.description = currentDescription;
+    } else {
+      delete merged.description;
+    }
+    store.replaceSchema(merged);
   };
 
   return (
@@ -98,6 +115,7 @@ const SchemaVisualEditorInner: FC<{
       </div>
 
       <div className="jse-visual-body">
+        <RootSchemaMeta schema={snapshot} readOnly={readOnly} />
         {isObjectRoot ? (
           !hasFields ? (
             <div className="jse-empty">
