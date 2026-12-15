@@ -1,6 +1,6 @@
 {
   "name": "@jse-editor/react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "description": "React framework bindings and editor layout shell for JSON Schema Editor. Concrete controls live in @jse-editor/react-shadcn.",
