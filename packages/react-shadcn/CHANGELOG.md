@@ -1,5 +1,18 @@
 # @jse-editor/react-shadcn
 
+## 0.3.0
+
+### Minor Changes
+
+- 23c29c8: Add an editable root title/description panel (optional `title`/`description` props as one-shot seeds), preserve title on type convert, replace the visual toolbar label with a root-type selector, merge shell title/fullscreen into that left visual toolbar (JSON panel header unchanged), and make the visual toolbar customizable via slots/render props plus `toolbarActions` for addField / changeGroup / toggleFullscreen.
+
+### Patch Changes
+
+- Updated dependencies [23c29c8]
+  - @jse-editor/core@0.3.0
+  - @jse-editor/ui-schema@0.3.0
+  - @jse-editor/react@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
