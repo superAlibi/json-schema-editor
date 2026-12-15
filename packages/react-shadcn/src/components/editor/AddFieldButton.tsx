@@ -1,7 +1,15 @@
 import { type EditorFieldType, type NewField, validateFieldName } from "@jse-editor/core";
 import type { KeyInputMetaPatch } from "@jse-editor/ui-schema";
+import type { AddFieldButtonHandle } from "@jse-editor/react";
 import { HelpCircle, Plus } from "lucide-react";
-import { type FC, type FormEvent, useId, useRef, useState } from "react";
+import {
+  type FormEvent,
+  forwardRef,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { shouldHidePropertyMeta, useEditorRenderers } from "@jse-editor/react";
 import { useSchemaStore } from "@jse-editor/react";
 import { mergeThemeClass, useThemeClasses } from "@jse-editor/react";
@@ -21,7 +29,8 @@ export type AddFieldButtonProps = {
   variant?: "primary" | "secondary";
 };
 
-export const AddFieldButton: FC<AddFieldButtonProps> = ({ path, variant = "primary" }) => {
+export const AddFieldButton = forwardRef<AddFieldButtonHandle, AddFieldButtonProps>(
+  function AddFieldButton({ path, variant = "primary" }, ref) {
   const store = useSchemaStore();
   const t = useTranslation();
   const theme = useThemeClasses();
@@ -54,6 +63,8 @@ export const AddFieldButton: FC<AddFieldButtonProps> = ({ path, variant = "prima
     setErrorMessage("");
     setDialogVisible(true);
   };
+
+  useImperativeHandle(ref, () => ({ open: openDialog }), []);
 
   const closeDialog = () => {
     setDialogVisible(false);
@@ -231,6 +242,7 @@ export const AddFieldButton: FC<AddFieldButtonProps> = ({ path, variant = "prima
       </JseDialog>
     </>
   );
-};
+  },
+);
 
 export default AddFieldButton;

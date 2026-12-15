@@ -258,6 +258,9 @@ import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse-edi
 | `readOnly` | `false` | 只读 |
 | `showJsonEditor` | `true` | 右侧 JSON 源码面板 |
 | `showFullscreen` | `true` | 全屏切换 |
+| `toolbarActions` | — | 可视化工具栏 action 覆盖：`addField`（添加字段）/ `changeGroup`（修改分组=根 type）/ `toggleFullscreen`（全屏）；省略则保留默认。见 ADR-0010 / `docs/specs/visual-toolbar.md` |
+| Vue `#toolbar` / `#toolbar-start` / `#toolbar-actions` / `#toolbar-end` | — | 自定义左侧可视化 `jse-toolbar`；scoped 参数为 `{ actions, state, components }` |
+| React `renderToolbar` / `renderToolbarStart` / `renderToolbarActions` / `renderToolbarEnd` | — | 同上（render props） |
 | `renderers` | — | 追加的 renderer entries（排在 defaults 之后） |
 | `theme` / `themePreset` | — | 可选：壳 class 覆盖 / 宿主自组 tokens+classes+renderers（**非**官方主题包） |
 | `enableEnumType` | `true` | 是否暴露产品 Choice（UI `enum`） |

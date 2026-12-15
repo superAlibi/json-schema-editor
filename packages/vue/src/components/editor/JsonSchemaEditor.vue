@@ -20,6 +20,10 @@ import { useRootTypeControl } from "../../composables/useRootTypeControl.ts";
 import { createVueSchemaStore, provideSchemaStore } from "../../composables/useSchemaStore.ts";
 import { mergeThemeClass, provideThemeClasses } from "../../composables/useThemeClasses.ts";
 import { provideTranslation, useTranslation } from "../../composables/useTranslation.ts";
+import type {
+  VisualToolbarActionHandlers,
+  VisualToolbarSlotProps,
+} from "../../visualToolbar.ts";
 import JsonSchemaPreview from "./JsonSchemaPreview.vue";
 import SchemaVisualEditor from "./SchemaVisualEditor.vue";
 
@@ -45,6 +49,11 @@ const props = withDefaults(
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
+    /**
+     * Optional overrides for visual toolbar actions (添加字段 / 修改分组 / 全屏).
+     * See ADR-0010 / `docs/specs/visual-toolbar.md`.
+     */
+    toolbarActions?: VisualToolbarActionHandlers;
     /**
      * Lowest-rank built-in entries. Theme packs (e.g. `@jse-editor/vue-nuxt`) pass their
      * renderer set here; the framework shell does not ship defaults.
@@ -78,6 +87,7 @@ const props = withDefaults(
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
+    toolbarActions: undefined,
     defaultRenderers: () => [],
     enableEnumType: true,
     disabledFieldTypes: () => [],
@@ -88,6 +98,13 @@ const props = withDefaults(
     rootClass: undefined,
   },
 );
+
+defineSlots<{
+  toolbar?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-start"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-actions"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-end"?: (props: VisualToolbarSlotProps) => unknown;
+}>();
 
 const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
@@ -207,8 +224,22 @@ const rootClasses = computed(() => {
         :shell-title="t.schemaEditorTitle"
         :show-fullscreen-toggle="showFullscreen"
         :fullscreen="isFullscreen"
+        :toolbar-actions="toolbarActions"
         @toggle-fullscreen="isFullscreen = !isFullscreen"
-      />
+      >
+        <template v-if="$slots.toolbar" #toolbar="slotData">
+          <slot name="toolbar" v-bind="slotData" />
+        </template>
+        <template v-if="$slots['toolbar-start']" #toolbar-start="slotData">
+          <slot name="toolbar-start" v-bind="slotData" />
+        </template>
+        <template v-if="$slots['toolbar-actions']" #toolbar-actions="slotData">
+          <slot name="toolbar-actions" v-bind="slotData" />
+        </template>
+        <template v-if="$slots['toolbar-end']" #toolbar-end="slotData">
+          <slot name="toolbar-end" v-bind="slotData" />
+        </template>
+      </SchemaVisualEditor>
       <button
         v-if="showJsonEditor"
         type="button"

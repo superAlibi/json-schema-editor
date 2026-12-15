@@ -14,6 +14,8 @@ import type {
 import {
   AddFieldButtonKey,
   JsonSchemaEditor as JsonSchemaEditorShell,
+  type VisualToolbarActionHandlers,
+  type VisualToolbarSlotProps,
 } from "@jse-editor/vue";
 import { type Component, computed, provide } from "vue";
 import { createDefaultEditorRenderers } from "../../renderers/defaultRenderers.ts";
@@ -28,6 +30,7 @@ const props = withDefaults(
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
+    toolbarActions?: VisualToolbarActionHandlers;
     /** Extra renderer entries (appended after Nuxt defaults + theme). */
     renderers?: EditorRendererEntry<Component>[];
     theme?: EditorThemeClasses;
@@ -47,6 +50,7 @@ const props = withDefaults(
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
+    toolbarActions: undefined,
     enableEnumType: true,
     disabledFieldTypes: () => [],
     hidePropertyMeta: undefined,
@@ -55,6 +59,13 @@ const props = withDefaults(
     messages: undefined,
   },
 );
+
+defineSlots<{
+  toolbar?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-start"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-actions"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-end"?: (props: VisualToolbarSlotProps) => unknown;
+}>();
 
 const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
@@ -73,6 +84,7 @@ const shellProps = computed(() => ({
   readOnly: props.readOnly,
   showJsonEditor: props.showJsonEditor,
   showFullscreen: props.showFullscreen,
+  toolbarActions: props.toolbarActions,
   renderers: props.renderers,
   theme: props.theme,
   themePreset: props.themePreset,
@@ -92,5 +104,18 @@ const shellProps = computed(() => ({
     v-bind="shellProps"
     @update:schema="emit('update:schema', $event)"
     @update:root-type="emit('update:rootType', $event)"
-  />
+  >
+    <template v-if="$slots.toolbar" #toolbar="slotData">
+      <slot name="toolbar" v-bind="slotData" />
+    </template>
+    <template v-if="$slots['toolbar-start']" #toolbar-start="slotData">
+      <slot name="toolbar-start" v-bind="slotData" />
+    </template>
+    <template v-if="$slots['toolbar-actions']" #toolbar-actions="slotData">
+      <slot name="toolbar-actions" v-bind="slotData" />
+    </template>
+    <template v-if="$slots['toolbar-end']" #toolbar-end="slotData">
+      <slot name="toolbar-end" v-bind="slotData" />
+    </template>
+  </JsonSchemaEditorShell>
 </template>

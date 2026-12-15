@@ -175,6 +175,53 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     wrapper.unmount();
   });
 
+  it("allows customizing the visual toolbar via slots and toolbarActions", async () => {
+    let addFieldCalls = 0;
+    let changeGroupType: string | undefined;
+    let fullscreenCalls = 0;
+
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: { type: "object", properties: { a: { type: "string" } } },
+        showJsonEditor: false,
+        showFullscreen: true,
+        toolbarActions: {
+          addField: () => {
+            addFieldCalls += 1;
+          },
+          changeGroup: (type) => {
+            changeGroupType = type;
+          },
+          toggleFullscreen: () => {
+            fullscreenCalls += 1;
+          },
+        },
+      },
+      slots: {
+        "toolbar-end": `<button type="button" data-jse-toolbar-extra>extra</button>`,
+      },
+    });
+    await nextTick();
+
+    expect(wrapper.find("[data-jse-toolbar-extra]").exists()).toBe(true);
+    expect(wrapper.find("[data-jse-add-field-trigger]").exists()).toBe(true);
+
+    await wrapper.find("[data-jse-add-field-trigger]").trigger("click");
+    expect(addFieldCalls).toBe(1);
+
+    await wrapper.find("[data-jse-fullscreen-toggle]").trigger("click");
+    expect(fullscreenCalls).toBe(1);
+
+    await wrapper.find("[data-jse-root-type-select] [data-jse-type-trigger]").trigger("click");
+    await nextTick();
+    await wrapper.find('[data-jse-type-option="array"]').trigger("click");
+    await nextTick();
+    expect(changeGroupType).toBe("array");
+    // Override replaces built-in setRootType — property list stays.
+    expect(wrapper.find('[data-jse-property="a"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it("switches root type from the visual toolbar type selector", async () => {
     const wrapper = mount(SchemaVisualEditor, {
       props: {

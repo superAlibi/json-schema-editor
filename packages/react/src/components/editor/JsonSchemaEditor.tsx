@@ -37,6 +37,10 @@ import {
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
 import { TranslationProvider, useTranslation } from "../../hooks/useTranslation.ts";
+import type {
+  VisualToolbarActionHandlers,
+  VisualToolbarRenderProp,
+} from "../../visualToolbar.ts";
 import { JsonSchemaPreview } from "./JsonSchemaPreview.tsx";
 import { SchemaVisualEditor } from "./SchemaVisualEditor.tsx";
 
@@ -61,6 +65,15 @@ export type JsonSchemaEditorProps = {
   readOnly?: boolean;
   showJsonEditor?: boolean;
   showFullscreen?: boolean;
+  /**
+   * Optional overrides for visual toolbar actions (添加字段 / 修改分组 / 全屏).
+   * See ADR-0010 / `docs/specs/visual-toolbar.md`.
+   */
+  toolbarActions?: VisualToolbarActionHandlers;
+  renderToolbar?: VisualToolbarRenderProp;
+  renderToolbarStart?: VisualToolbarRenderProp;
+  renderToolbarActions?: VisualToolbarRenderProp;
+  renderToolbarEnd?: VisualToolbarRenderProp;
   /**
    * Lowest-rank built-in entries. Theme packs (e.g. `@jse-editor/react-shadcn`) pass their
    * renderer set here; the framework shell does not ship defaults.
@@ -95,6 +108,11 @@ const JsonSchemaEditorBody: FC<{
   showFullscreen: boolean;
   tokenStyle: CSSProperties;
   rootClass?: string;
+  toolbarActions?: VisualToolbarActionHandlers;
+  renderToolbar?: VisualToolbarRenderProp;
+  renderToolbarStart?: VisualToolbarRenderProp;
+  renderToolbarActions?: VisualToolbarRenderProp;
+  renderToolbarEnd?: VisualToolbarRenderProp;
   onJsonPanelChange: (nextSchema: JSONSchema) => void;
 }> = ({
   readOnly,
@@ -102,6 +120,11 @@ const JsonSchemaEditorBody: FC<{
   showFullscreen,
   tokenStyle,
   rootClass,
+  toolbarActions,
+  renderToolbar,
+  renderToolbarStart,
+  renderToolbarActions,
+  renderToolbarEnd,
   onJsonPanelChange,
 }) => {
   const t = useTranslation();
@@ -168,6 +191,11 @@ const JsonSchemaEditorBody: FC<{
           showFullscreenToggle={showFullscreen}
           fullscreen={isFullscreen}
           onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+          toolbarActions={toolbarActions}
+          renderToolbar={renderToolbar}
+          renderToolbarStart={renderToolbarStart}
+          renderToolbarActions={renderToolbarActions}
+          renderToolbarEnd={renderToolbarEnd}
         />
         {showJsonEditor ? (
           <button
@@ -199,6 +227,11 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   readOnly = false,
   showJsonEditor = true,
   showFullscreen = true,
+  toolbarActions,
+  renderToolbar,
+  renderToolbarStart,
+  renderToolbarActions,
+  renderToolbarEnd,
   defaultRenderers = [],
   renderers,
   theme,
@@ -263,6 +296,11 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
                 showFullscreen={showFullscreen}
                 tokenStyle={tokenStyle}
                 rootClass={rootClass}
+                toolbarActions={toolbarActions}
+                renderToolbar={renderToolbar}
+                renderToolbarStart={renderToolbarStart}
+                renderToolbarActions={renderToolbarActions}
+                renderToolbarEnd={renderToolbarEnd}
                 onJsonPanelChange={handleJsonPanelChange}
               />
             </PropertyExpandProvider>

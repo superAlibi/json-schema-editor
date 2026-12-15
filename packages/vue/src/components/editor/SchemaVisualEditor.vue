@@ -17,8 +17,8 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-vue-next";
-import { type Component, computed, inject } from "vue";
+import { Maximize2, Minimize2, Plus } from "lucide-vue-next";
+import { type Component, computed, inject, ref } from "vue";
 import { AddFieldButtonKey } from "../../chrome.ts";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
@@ -34,6 +34,10 @@ import {
   useThemeClasses,
 } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import type {
+  VisualToolbarActionHandlers,
+  VisualToolbarSlotProps,
+} from "../../visualToolbar.ts";
 import TypeSelectField from "../fallbacks/TypeSelectField.vue";
 import RootSchemaMeta from "./RootSchemaMeta.vue";
 import SchemaFieldList from "./SchemaFieldList.vue";
@@ -63,6 +67,11 @@ const props = withDefaults(
     showFullscreenToggle?: boolean;
     /** Current fullscreen state for the shell toggle icon. */
     fullscreen?: boolean;
+    /**
+     * Optional overrides for toolbar actions (添加字段 / 修改分组 / 全屏).
+     * Omitted handlers keep built-in behavior. See ADR-0010.
+     */
+    toolbarActions?: VisualToolbarActionHandlers;
     readOnly?: boolean;
     /**
      * Lowest-rank built-in entries. Theme packs pass their set; nested under
@@ -86,6 +95,7 @@ const props = withDefaults(
     shellTitle: undefined,
     showFullscreenToggle: false,
     fullscreen: false,
+    toolbarActions: undefined,
     readOnly: false,
     defaultRenderers: () => [],
     enableEnumType: undefined,
@@ -101,8 +111,16 @@ const emit = defineEmits<{
   toggleFullscreen: [];
 }>();
 
+defineSlots<{
+  toolbar?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-start"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-actions"?: (props: VisualToolbarSlotProps) => unknown;
+  "toolbar-end"?: (props: VisualToolbarSlotProps) => unknown;
+}>();
+
 const t = useTranslation();
 const AddFieldButton = inject(AddFieldButtonKey, null);
+const addFieldButtonRef = ref<{ open?: () => void } | null>(null);
 
 const mergedPreset = computed(() =>
   mergeThemePresets<Component>(
@@ -194,47 +212,101 @@ const handleRootSchemaChange = (next: ObjectJSONSchema) => {
   store.replaceSchema(merged);
 };
 
-const handleRootTypeChange = (nextType: EditorFieldType) => {
-  store.setRootType(nextType, { enableEnumType: enableEnumType.value });
-};
+const canAddField = computed(() => !props.readOnly && isObjectRoot.value);
+
+const resolvedActions = computed(() => ({
+  addField: () => {
+    if (props.toolbarActions?.addField) {
+      props.toolbarActions.addField();
+      return;
+    }
+    addFieldButtonRef.value?.open?.();
+  },
+  changeGroup: (nextType: EditorFieldType) => {
+    if (props.toolbarActions?.changeGroup) {
+      props.toolbarActions.changeGroup(nextType);
+      return;
+    }
+    store.setRootType(nextType, { enableEnumType: enableEnumType.value });
+  },
+  toggleFullscreen: () => {
+    if (props.toolbarActions?.toggleFullscreen) {
+      props.toolbarActions.toggleFullscreen();
+      return;
+    }
+    emit("toggleFullscreen");
+  },
+}));
+
+const toolbarSlotProps = computed<VisualToolbarSlotProps>(() => ({
+  actions: resolvedActions.value,
+  state: {
+    rootType: rootFieldType.value,
+    readOnly: props.readOnly,
+    fullscreen: props.fullscreen,
+    showFullscreenToggle: props.showFullscreenToggle,
+    canAddField: canAddField.value,
+    shellTitle: props.shellTitle,
+  },
+  components: {
+    AddFieldButton: AddFieldButton ?? null,
+  },
+}));
 </script>
 
 <template>
   <div :class="mergeThemeClass('jse-visual-panel', theme.panel)" :style="tokenStyle">
     <div :class="mergeThemeClass('jse-toolbar', theme.header)" data-jse-visual-toolbar>
-      <div class="jse-row-gap">
-        <span v-if="shellTitle" class="jse-title" data-jse-shell-title>{{ shellTitle }}</span>
-        <span v-if="shellTitle && readOnly" class="jse-badge jse-badge-null">RO</span>
-        <TypeSelectField
-          :read-only="readOnly"
-          :path="[]"
-          :model-value="rootFieldType"
-          :schema="store.schema.value"
-          data-jse-root-type-select
-          @update:model-value="handleRootTypeChange"
-        />
-        <span v-if="!readOnly && isObjectRoot && !hasFields" class="jse-muted">{{
-          t.visualEditorNoFieldsHint2
-        }}</span>
-      </div>
-      <div class="jse-row-gap">
-        <component
-          :is="AddFieldButton"
-          v-if="AddFieldButton && !readOnly && isObjectRoot"
-          :path="[]"
-        />
-        <button
-          v-if="showFullscreenToggle"
-          type="button"
-          class="jse-btn jse-btn-ghost jse-btn-icon"
-          :aria-label="t.schemaEditorToggleFullscreen"
-          data-jse-fullscreen-toggle
-          @click="emit('toggleFullscreen')"
-        >
-          <Minimize2 v-if="fullscreen" :size="15" aria-hidden="true" />
-          <Maximize2 v-else :size="15" aria-hidden="true" />
-        </button>
-      </div>
+      <slot name="toolbar" v-bind="toolbarSlotProps">
+        <div class="jse-row-gap">
+          <span v-if="shellTitle" class="jse-title" data-jse-shell-title>{{ shellTitle }}</span>
+          <span v-if="shellTitle && readOnly" class="jse-badge jse-badge-null">RO</span>
+          <TypeSelectField
+            :read-only="readOnly"
+            :path="[]"
+            :model-value="rootFieldType"
+            :schema="store.schema.value"
+            data-jse-root-type-select
+            @update:model-value="resolvedActions.changeGroup"
+          />
+          <span v-if="!readOnly && isObjectRoot && !hasFields" class="jse-muted">{{
+            t.visualEditorNoFieldsHint2
+          }}</span>
+          <slot name="toolbar-start" v-bind="toolbarSlotProps" />
+        </div>
+        <div class="jse-row-gap">
+          <slot name="toolbar-actions" v-bind="toolbarSlotProps">
+            <button
+              v-if="toolbarActions?.addField && canAddField"
+              type="button"
+              class="jse-btn jse-btn-primary jse-btn-sm"
+              data-jse-add-field-trigger
+              @click="resolvedActions.addField"
+            >
+              <Plus :size="14" aria-hidden="true" />
+              <span>{{ t.fieldAddNewButton }}</span>
+            </button>
+            <component
+              :is="AddFieldButton"
+              v-else-if="AddFieldButton && canAddField"
+              ref="addFieldButtonRef"
+              :path="[]"
+            />
+            <button
+              v-if="showFullscreenToggle"
+              type="button"
+              class="jse-btn jse-btn-ghost jse-btn-icon"
+              :aria-label="t.schemaEditorToggleFullscreen"
+              data-jse-fullscreen-toggle
+              @click="resolvedActions.toggleFullscreen"
+            >
+              <Minimize2 v-if="fullscreen" :size="15" aria-hidden="true" />
+              <Maximize2 v-else :size="15" aria-hidden="true" />
+            </button>
+          </slot>
+          <slot name="toolbar-end" v-bind="toolbarSlotProps" />
+        </div>
+      </slot>
     </div>
 
     <div class="jse-visual-body">

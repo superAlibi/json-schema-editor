@@ -3,12 +3,19 @@ import {
   type ComponentType,
   type FC,
   type ReactNode,
+  type Ref,
   useContext,
 } from "react";
+
+export type AddFieldButtonHandle = {
+  open: () => void;
+};
 
 export type AddFieldButtonProps = {
   path: string[];
   variant?: "primary" | "secondary";
+  /** Optional imperative handle (theme packs that support `actions.addField`). */
+  ref?: Ref<AddFieldButtonHandle>;
 };
 
 /**

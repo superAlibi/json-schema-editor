@@ -125,6 +125,13 @@ export {
 } from "./composables/useTranslation.ts";
 
 export { AddFieldButtonKey } from "./chrome.ts";
+export type {
+  VisualToolbarActionHandlers,
+  VisualToolbarActions,
+  VisualToolbarComponents,
+  VisualToolbarSlotProps,
+  VisualToolbarState,
+} from "./visualToolbar.ts";
 
 /** Layout shell + slot dispatchers (concrete widgets live in theme packs). */
 export { default as JsonSchemaEditor } from "./components/editor/JsonSchemaEditor.vue";

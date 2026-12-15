@@ -229,6 +229,51 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     unmount();
   });
 
+  it("allows customizing the visual toolbar via render props and toolbarActions", async () => {
+    let addFieldCalls = 0;
+    let changeGroupType: EditorFieldType | undefined;
+    let fullscreenCalls = 0;
+
+    const { container, unmount } = render(
+      <JsonSchemaEditor
+        schema={{ type: "object", properties: { a: { type: "string" } } }}
+        showJsonEditor={false}
+        showFullscreen
+        toolbarActions={{
+          addField: () => {
+            addFieldCalls += 1;
+          },
+          changeGroup: (type) => {
+            changeGroupType = type;
+          },
+          toggleFullscreen: () => {
+            fullscreenCalls += 1;
+          },
+        }}
+        renderToolbarEnd={() => (
+          <button type="button" data-jse-toolbar-extra="">
+            extra
+          </button>
+        )}
+      />,
+    );
+
+    expect(container.querySelector("[data-jse-toolbar-extra]")).toBeTruthy();
+    fireEvent.click(container.querySelector("[data-jse-add-field-trigger]")!);
+    expect(addFieldCalls).toBe(1);
+
+    fireEvent.click(container.querySelector("[data-jse-fullscreen-toggle]")!);
+    expect(fullscreenCalls).toBe(1);
+
+    fireEvent.click(
+      container.querySelector("[data-jse-root-type-select] [data-jse-type-trigger]")!,
+    );
+    fireEvent.click(container.querySelector('[data-jse-type-option="array"]')!);
+    expect(changeGroupType).toBe("array");
+    expect(container.querySelector('[data-jse-property="a"]')).toBeTruthy();
+    unmount();
+  });
+
   it("switches root type from the visual toolbar type selector", async () => {
     let latestSchema: JSONSchema | undefined;
     let latestRootType: EditorFieldType | undefined;
