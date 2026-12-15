@@ -156,6 +156,30 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     expect((emitted?.[0]?.[0] as ObjectJSONSchema).required).toEqual(["active"]);
   });
 
+  it("switches root type from the visual toolbar type selector", async () => {
+    const wrapper = mount(SchemaVisualEditor, {
+      props: {
+        schema: { type: "object", properties: { a: { type: "string" } } },
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    expect(wrapper.find("[data-jse-root-type-select]").exists()).toBe(true);
+    expect(wrapper.find('[data-jse-property="a"]').exists()).toBe(true);
+
+    await wrapper.find("[data-jse-root-type-select] [data-jse-type-trigger]").trigger("click");
+    await nextTick();
+    await wrapper.find('[data-jse-type-option="array"]').trigger("click");
+    await nextTick();
+
+    const latest = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(latest?.type).toBe("array");
+    expect(wrapper.emitted("update:rootType")?.at(-1)?.[0]).toBe("array");
+    expect(wrapper.find("[data-jse-root-type-editor]").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it("applies controlled rootType and emits update:rootType / non-object root panel", async () => {
     const wrapper = mount(JsonSchemaEditor, {
       props: {
@@ -185,17 +209,17 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     wrapper.unmount();
   });
 
-  it("edits root title and description on the visual root panel", async () => {
+  it("seeds root title/description from props and keeps the editable root meta panel", async () => {
     const wrapper = mount(SchemaVisualEditor, {
       props: {
         schema: {
           type: "object",
-          title: "User",
-          description: "Profile payload",
           properties: {
             id: { type: "string" },
           },
         },
+        title: "User",
+        description: "Profile payload",
       },
     });
     await nextTick();
@@ -205,6 +229,13 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     expect(
       (wrapper.find("[data-jse-root-description-input]").element as HTMLInputElement).value,
     ).toBe("Profile payload");
+
+    const seeded = wrapper.emitted("update:schema")?.at(-1)?.[0] as ObjectJSONSchema;
+    expect(seeded).toMatchObject({
+      type: "object",
+      title: "User",
+      description: "Profile payload",
+    });
 
     await wrapper.find("[data-jse-root-title]").trigger("click");
     await nextTick();

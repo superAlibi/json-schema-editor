@@ -7,4 +7,4 @@
 "@jse-editor/react-shadcn": minor
 ---
 
-Expose root-level `schema.title` and `schema.description` editors in Vue and React `SchemaVisualEditor`, and preserve title when converting field/root types.
+Add an editable root title/description panel (optional `title`/`description` props as one-shot seeds), preserve title on type convert, and replace the visual toolbar label with a root-type selector.

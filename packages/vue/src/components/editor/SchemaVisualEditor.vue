@@ -33,6 +33,7 @@ import {
   useThemeClasses,
 } from "../../composables/useThemeClasses.ts";
 import { useTranslation } from "../../composables/useTranslation.ts";
+import TypeSelectField from "../fallbacks/TypeSelectField.vue";
 import RootSchemaMeta from "./RootSchemaMeta.vue";
 import SchemaFieldList from "./SchemaFieldList.vue";
 import TypeEditor from "./TypeEditor.vue";
@@ -42,6 +43,16 @@ const props = withDefaults(
     schema?: JSONSchema;
     /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
     rootType?: EditorFieldType;
+    /**
+     * Initial root `schema.title` seed. Applied once when the store is created;
+     * the visual root meta panel remains editable afterward.
+     */
+    title?: string;
+    /**
+     * Initial root `schema.description` seed. Applied once when the store is created;
+     * the visual root meta panel remains editable afterward.
+     */
+    description?: string;
     readOnly?: boolean;
     /**
      * Lowest-rank built-in entries. Theme packs pass their set; nested under
@@ -60,6 +71,8 @@ const props = withDefaults(
   {
     schema: undefined,
     rootType: undefined,
+    title: undefined,
+    description: undefined,
     readOnly: false,
     defaultRenderers: () => [],
     enableEnumType: undefined,
@@ -116,6 +129,8 @@ const initialSchema = (() => {
   const base = props.schema ?? { type: "object", properties: {} };
   return resolveRootTypeControl(base, props.rootType, {
     enableEnumType: props.enableEnumType ?? true,
+    title: props.title,
+    description: props.description,
   }).schema;
 })();
 const store = useStandalone ? createVueSchemaStore(initialSchema) : injectedStore;
@@ -148,7 +163,7 @@ const hasFields = computed(() => {
 const validationTree = computed(() => buildValidationTree(store.schema.value, t.value));
 
 const handleRootSchemaChange = (next: ObjectJSONSchema) => {
-  // Preserve root identity meta owned by RootSchemaMeta while type panels mutate constraints.
+  // Preserve root identity owned by RootSchemaMeta while type panels mutate constraints.
   const currentTitle = getSchemaTitle(store.schema.value);
   const currentDescription = getSchemaDescription(store.schema.value);
   const merged: ObjectJSONSchema = { ...next };
@@ -164,13 +179,24 @@ const handleRootSchemaChange = (next: ObjectJSONSchema) => {
   }
   store.replaceSchema(merged);
 };
+
+const handleRootTypeChange = (nextType: EditorFieldType) => {
+  store.setRootType(nextType, { enableEnumType: enableEnumType.value });
+};
 </script>
 
 <template>
   <div :class="mergeThemeClass('jse-visual-panel', theme.panel)" :style="tokenStyle">
     <div :class="mergeThemeClass('jse-toolbar', theme.header)">
       <div class="jse-row-gap">
-        <span class="jse-title">{{ t.schemaEditorEditModeVisual }}</span>
+        <TypeSelectField
+          :read-only="readOnly"
+          :path="[]"
+          :model-value="rootFieldType"
+          :schema="store.schema.value"
+          data-jse-root-type-select
+          @update:model-value="handleRootTypeChange"
+        />
         <span v-if="!readOnly && isObjectRoot && !hasFields" class="jse-muted">{{
           t.visualEditorNoFieldsHint2
         }}</span>

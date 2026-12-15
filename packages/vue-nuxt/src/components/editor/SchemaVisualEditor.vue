@@ -21,6 +21,8 @@ const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
     rootType?: EditorFieldType;
+    title?: string;
+    description?: string;
     readOnly?: boolean;
     renderers?: EditorRendererEntry<Component>[];
     theme?: EditorThemeClasses;
@@ -33,6 +35,8 @@ const props = withDefaults(
   {
     schema: undefined,
     rootType: undefined,
+    title: undefined,
+    description: undefined,
     readOnly: false,
     enableEnumType: undefined,
     disabledFieldTypes: undefined,
@@ -53,6 +57,8 @@ const defaultRenderers = createDefaultEditorRenderers();
 const shellProps = computed(() => ({
   schema: props.schema,
   rootType: props.rootType,
+  title: props.title,
+  description: props.description,
   readOnly: props.readOnly,
   renderers: props.renderers,
   theme: props.theme,

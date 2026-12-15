@@ -23,6 +23,8 @@ const props = withDefaults(
   defineProps<{
     schema?: JSONSchema;
     rootType?: EditorFieldType;
+    title?: string;
+    description?: string;
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
@@ -40,6 +42,8 @@ const props = withDefaults(
   {
     schema: () => ({ type: "object", properties: {} }),
     rootType: undefined,
+    title: undefined,
+    description: undefined,
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
@@ -64,6 +68,8 @@ const defaultRenderers = createDefaultEditorRenderers();
 const shellProps = computed(() => ({
   schema: props.schema,
   rootType: props.rootType,
+  title: props.title,
+  description: props.description,
   readOnly: props.readOnly,
   showJsonEditor: props.showJsonEditor,
   showFullscreen: props.showFullscreen,

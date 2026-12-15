@@ -37,6 +37,7 @@ import {
   useThemeClasses,
 } from "../../hooks/useThemeClasses.ts";
 import { useTranslation } from "../../hooks/useTranslation.ts";
+import { TypeSelectField } from "../fallbacks/TypeSelectField.tsx";
 import { RootSchemaMeta } from "./RootSchemaMeta.tsx";
 import { SchemaFieldList } from "./SchemaFieldList.tsx";
 import { TypeEditor } from "./TypeEditor.tsx";
@@ -45,6 +46,16 @@ export type SchemaVisualEditorProps = {
   schema?: JSONSchema;
   /** Controlled root schema type — see `JsonSchemaEditor` / ADR-0006. */
   rootType?: EditorFieldType;
+  /**
+   * Initial root `schema.title` seed. Applied once when the store is created;
+   * the visual root meta panel remains editable afterward.
+   */
+  title?: string;
+  /**
+   * Initial root `schema.description` seed. Applied once when the store is created;
+   * the visual root meta panel remains editable afterward.
+   */
+  description?: string;
   readOnly?: boolean;
   /**
    * Lowest-rank built-in entries. Theme packs pass their set; nested under
@@ -85,7 +96,7 @@ const SchemaVisualEditorInner: FC<{
   const validationTree = useMemo(() => buildValidationTree(snapshot, t), [snapshot, t]);
 
   const handleRootSchemaChange = (next: ObjectJSONSchema) => {
-    // Preserve root identity meta owned by RootSchemaMeta while type panels mutate constraints.
+    // Preserve root identity owned by RootSchemaMeta while type panels mutate constraints.
     const currentTitle = getSchemaTitle(snapshot);
     const currentDescription = getSchemaDescription(snapshot);
     const merged: ObjectJSONSchema = { ...next };
@@ -102,11 +113,23 @@ const SchemaVisualEditorInner: FC<{
     store.replaceSchema(merged);
   };
 
+  const handleRootTypeChange = (nextType: EditorFieldType) => {
+    store.setRootType(nextType, { enableEnumType: registry.enableEnumType });
+  };
+
   return (
     <div className={mergeThemeClass("jse-visual-panel", theme.panel)} style={tokenStyle}>
       <div className={mergeThemeClass("jse-toolbar", theme.header)}>
         <div className="jse-row-gap">
-          <span className="jse-title">{t.schemaEditorEditModeVisual}</span>
+          <div data-jse-root-type-select="">
+            <TypeSelectField
+              readOnly={readOnly}
+              path={[]}
+              modelValue={rootFieldType}
+              schema={snapshot}
+              onUpdateModelValue={handleRootTypeChange}
+            />
+          </div>
           {!readOnly && isObjectRoot && !hasFields ? (
             <span className="jse-muted">{t.visualEditorNoFieldsHint2}</span>
           ) : null}
@@ -220,6 +243,8 @@ const SchemaVisualEditorTree: FC<
 const SchemaVisualEditorStandalone: FC<SchemaVisualEditorProps> = (props) => {
   const store = useControlledSchemaStore(props.schema ?? { type: "object", properties: {} }, {
     rootType: props.rootType,
+    title: props.title,
+    description: props.description,
     enableEnumType: props.enableEnumType,
     onSchemaChange: props.onSchemaChange,
     onRootTypeChange: props.onRootTypeChange,

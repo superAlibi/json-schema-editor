@@ -210,6 +210,47 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     unmount();
   });
 
+  it("switches root type from the visual toolbar type selector", async () => {
+    let latestSchema: JSONSchema | undefined;
+    let latestRootType: EditorFieldType | undefined;
+
+    const Harness = () => {
+      const [schema, setSchema] = useState<JSONSchema>({
+        type: "object",
+        properties: { a: { type: "string" } },
+      });
+      return (
+        <SchemaVisualEditor
+          schema={schema}
+          onSchemaChange={(next) => {
+            latestSchema = next;
+            setSchema(next);
+          }}
+          onRootTypeChange={(next) => {
+            latestRootType = next;
+          }}
+        />
+      );
+    };
+
+    const { container, unmount } = render(<Harness />);
+
+    expect(container.querySelector("[data-jse-root-type-select]")).toBeTruthy();
+    expect(container.querySelector('[data-jse-property="a"]')).toBeTruthy();
+
+    fireEvent.click(
+      container.querySelector("[data-jse-root-type-select] [data-jse-type-trigger]")!,
+    );
+    fireEvent.click(container.querySelector('[data-jse-type-option="array"]')!);
+
+    await waitFor(() => {
+      expect(latestRootType).toBe("array");
+      expect(latestSchema).toMatchObject({ type: "array" });
+      expect(container.querySelector("[data-jse-root-type-editor]")).toBeTruthy();
+    });
+    unmount();
+  });
+
   it("applies controlled rootType and notifies onRootTypeChange / non-object root panel", async () => {
     let latestSchema: JSONSchema | undefined;
     let latestRootType: EditorFieldType | undefined;
@@ -257,13 +298,11 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     unmount();
   });
 
-  it("edits root title and description on the visual root panel", async () => {
+  it("seeds root title/description from props and keeps the editable root meta panel", async () => {
     let latest: ObjectJSONSchema | undefined;
     const Harness = () => {
       const [schema, setSchema] = useState<JSONSchema>({
         type: "object",
-        title: "User",
-        description: "Profile payload",
         properties: {
           id: { type: "string" },
         },
@@ -271,6 +310,8 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
       return (
         <SchemaVisualEditor
           schema={schema}
+          title="User"
+          description="Profile payload"
           onSchemaChange={(next) => {
             latest = next as ObjectJSONSchema;
             setSchema(next);
@@ -286,6 +327,14 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     expect(
       (container.querySelector("[data-jse-root-description-input]") as HTMLInputElement).value,
     ).toBe("Profile payload");
+
+    await waitFor(() => {
+      expect(latest).toMatchObject({
+        type: "object",
+        title: "User",
+        description: "Profile payload",
+      });
+    });
 
     fireEvent.click(container.querySelector("[data-jse-root-title]")!);
     const titleInput = await waitFor(

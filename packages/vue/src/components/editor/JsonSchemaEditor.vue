@@ -6,7 +6,7 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse-editor/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse-editor/core";
+import { resolveMessages, resolveRootTypeControl, retainRootIdentity } from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -33,6 +33,16 @@ const props = withDefaults(
      * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
      */
     rootType?: EditorFieldType;
+    /**
+     * Initial root `schema.title` seed. Applied once when the store is created;
+     * the visual root meta panel remains editable afterward.
+     */
+    title?: string;
+    /**
+     * Initial root `schema.description` seed. Applied once when the store is created;
+     * the visual root meta panel remains editable afterward.
+     */
+    description?: string;
     readOnly?: boolean;
     showJsonEditor?: boolean;
     showFullscreen?: boolean;
@@ -64,6 +74,8 @@ const props = withDefaults(
   {
     schema: () => ({ type: "object", properties: {} }),
     rootType: undefined,
+    title: undefined,
+    description: undefined,
     readOnly: false,
     showJsonEditor: true,
     showFullscreen: true,
@@ -152,6 +164,8 @@ const tokenStyle = computed(() => mergedPreset.value.tokens ?? {});
 
 const initialResolved = resolveRootTypeControl(props.schema, props.rootType, {
   enableEnumType: props.enableEnumType,
+  title: props.title,
+  description: props.description,
 });
 const store = createVueSchemaStore(initialResolved.schema);
 provideSchemaStore(store);
@@ -169,7 +183,7 @@ const handleJsonPanelChange = (nextSchema: JSONSchema) => {
   const resolved = resolveRootTypeControl(nextSchema, props.rootType, {
     enableEnumType: props.enableEnumType,
   });
-  store.replaceSchema(resolved.schema);
+  store.replaceSchema(retainRootIdentity(resolved.schema, store.schema.value));
 };
 
 const rootClasses = computed(() => {

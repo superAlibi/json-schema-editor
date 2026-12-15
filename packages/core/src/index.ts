@@ -50,8 +50,10 @@ export {
   validateFieldName,
 } from "./schema/operations.ts";
 export {
+  applyRootIdentity,
   applyRootType,
   getRootType,
+  retainRootIdentity,
   type ResolveRootTypeControlOptions,
   type ResolveRootTypeControlResult,
   resolveRootTypeControl,

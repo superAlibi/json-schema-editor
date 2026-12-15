@@ -5,7 +5,7 @@ import type {
   MessageOverrides,
   StringFormatsConfig,
 } from "@jse-editor/core";
-import { resolveMessages, resolveRootTypeControl } from "@jse-editor/core";
+import { resolveMessages, resolveRootTypeControl, retainRootIdentity } from "@jse-editor/core";
 import {
   type EditorRendererEntry,
   type EditorThemeClasses,
@@ -49,6 +49,16 @@ export type JsonSchemaEditorProps = {
    * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
    */
   rootType?: EditorFieldType;
+  /**
+   * Initial root `schema.title` seed. Applied once when the store is created;
+   * the visual root meta panel remains editable afterward.
+   */
+  title?: string;
+  /**
+   * Initial root `schema.description` seed. Applied once when the store is created;
+   * the visual root meta panel remains editable afterward.
+   */
+  description?: string;
   readOnly?: boolean;
   showJsonEditor?: boolean;
   showFullscreen?: boolean;
@@ -201,6 +211,8 @@ const JsonSchemaEditorBody: FC<{
 export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   schema = { type: "object", properties: {} },
   rootType,
+  title,
+  description,
   readOnly = false,
   showJsonEditor = true,
   showFullscreen = true,
@@ -235,6 +247,8 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
 
   const store = useControlledSchemaStore(schema, {
     rootType,
+    title,
+    description,
     enableEnumType,
     onSchemaChange,
     onRootTypeChange,
@@ -243,7 +257,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
 
   const handleJsonPanelChange = (nextSchema: JSONSchema) => {
     const resolved = resolveRootTypeControl(nextSchema, rootType, { enableEnumType });
-    store.replaceSchema(resolved.schema);
+    store.replaceSchema(retainRootIdentity(resolved.schema, store.getSnapshot()));
   };
 
   return (
