@@ -210,6 +210,25 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     unmount();
   });
 
+  it("merges shell title into the left visual toolbar and leaves JSON toolbar alone", async () => {
+    const { container, unmount } = render(
+      <ControlledEditor
+        initial={{ type: "object", properties: { a: { type: "string" } } }}
+        showJsonEditor
+      />,
+    );
+
+    expect(
+      container.querySelector("[data-jse-visual-toolbar] [data-jse-shell-title]"),
+    ).toBeTruthy();
+    expect(
+      container.querySelector("[data-jse-visual-toolbar] [data-jse-root-type-select]"),
+    ).toBeTruthy();
+    expect(container.querySelectorAll("[data-jse-root] > .jse-toolbar").length).toBe(0);
+    expect(container.querySelector(".jse-json-panel .jse-toolbar")).toBeTruthy();
+    unmount();
+  });
+
   it("switches root type from the visual toolbar type selector", async () => {
     let latestSchema: JSONSchema | undefined;
     let latestRootType: EditorFieldType | undefined;

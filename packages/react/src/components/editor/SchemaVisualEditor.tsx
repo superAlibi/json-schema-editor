@@ -15,6 +15,7 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { type ComponentType, type CSSProperties, type FC, useMemo } from "react";
 import { useAddFieldButton } from "../../chrome.tsx";
 import {
@@ -56,6 +57,15 @@ export type SchemaVisualEditorProps = {
    * the visual root meta panel remains editable afterward.
    */
   description?: string;
+  /**
+   * Optional shell title shown in the visual toolbar (e.g. from `JsonSchemaEditor`).
+   * Merges the former outer editor header into the left visual toolbar only.
+   */
+  shellTitle?: string;
+  /** Show fullscreen toggle in the visual toolbar (driven by parent shell). */
+  showFullscreenToggle?: boolean;
+  /** Current fullscreen state for the shell toggle icon. */
+  fullscreen?: boolean;
   readOnly?: boolean;
   /**
    * Lowest-rank built-in entries. Theme packs pass their set; nested under
@@ -72,13 +82,26 @@ export type SchemaVisualEditorProps = {
   stringFormats?: StringFormatsConfig;
   onSchemaChange?: (schema: JSONSchema) => void;
   onRootTypeChange?: (rootType: EditorFieldType) => void;
+  onToggleFullscreen?: () => void;
 };
 
 const SchemaVisualEditorInner: FC<{
   readOnly: boolean;
   tokenStyle: CSSProperties;
   theme: EditorThemeClasses;
-}> = ({ readOnly, tokenStyle, theme }) => {
+  shellTitle?: string;
+  showFullscreenToggle?: boolean;
+  fullscreen?: boolean;
+  onToggleFullscreen?: () => void;
+}> = ({
+  readOnly,
+  tokenStyle,
+  theme,
+  shellTitle,
+  showFullscreenToggle = false,
+  fullscreen = false,
+  onToggleFullscreen,
+}) => {
   const t = useTranslation();
   const store = useSchemaStore();
   const snapshot = useSchemaSnapshot();
@@ -119,8 +142,14 @@ const SchemaVisualEditorInner: FC<{
 
   return (
     <div className={mergeThemeClass("jse-visual-panel", theme.panel)} style={tokenStyle}>
-      <div className={mergeThemeClass("jse-toolbar", theme.header)}>
+      <div className={mergeThemeClass("jse-toolbar", theme.header)} data-jse-visual-toolbar="">
         <div className="jse-row-gap">
+          {shellTitle ? (
+            <span className="jse-title" data-jse-shell-title="">
+              {shellTitle}
+            </span>
+          ) : null}
+          {shellTitle && readOnly ? <span className="jse-badge jse-badge-null">RO</span> : null}
           <div data-jse-root-type-select="">
             <TypeSelectField
               readOnly={readOnly}
@@ -134,7 +163,24 @@ const SchemaVisualEditorInner: FC<{
             <span className="jse-muted">{t.visualEditorNoFieldsHint2}</span>
           ) : null}
         </div>
-        {!readOnly && isObjectRoot && AddFieldButton ? <AddFieldButton path={[]} /> : null}
+        <div className="jse-row-gap">
+          {!readOnly && isObjectRoot && AddFieldButton ? <AddFieldButton path={[]} /> : null}
+          {showFullscreenToggle ? (
+            <button
+              type="button"
+              className="jse-btn jse-btn-ghost jse-btn-icon"
+              aria-label={t.schemaEditorToggleFullscreen}
+              data-jse-fullscreen-toggle=""
+              onClick={onToggleFullscreen}
+            >
+              {fullscreen ? (
+                <Minimize2 size={15} aria-hidden="true" />
+              ) : (
+                <Maximize2 size={15} aria-hidden="true" />
+              )}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className="jse-visual-body">
@@ -172,6 +218,10 @@ const SchemaVisualEditorTree: FC<
   SchemaVisualEditorProps & { store?: ReactSchemaStore }
 > = ({
   readOnly = false,
+  shellTitle,
+  showFullscreenToggle,
+  fullscreen,
+  onToggleFullscreen,
   defaultRenderers = [],
   renderers,
   theme,
@@ -203,6 +253,18 @@ const SchemaVisualEditorTree: FC<
   const shouldProvideTheme = theme !== undefined || themePreset?.classes !== undefined;
   const tokenStyle = (mergedPreset.tokens ?? {}) as CSSProperties;
 
+  const inner = (
+    <SchemaVisualEditorInner
+      readOnly={readOnly}
+      tokenStyle={tokenStyle}
+      theme={resolvedTheme}
+      shellTitle={shellTitle}
+      showFullscreenToggle={showFullscreenToggle}
+      fullscreen={fullscreen}
+      onToggleFullscreen={onToggleFullscreen}
+    />
+  );
+
   const content = (
     <EditorRenderersProvider
       defaultRenderers={defaultRenderers as EditorRendererEntry<ReactRenderer>[]}
@@ -215,19 +277,9 @@ const SchemaVisualEditorTree: FC<
     >
       <PropertyExpandProvider>
         {shouldProvideTheme ? (
-          <ThemeClassesProvider theme={resolvedTheme}>
-            <SchemaVisualEditorInner
-              readOnly={readOnly}
-              tokenStyle={tokenStyle}
-              theme={resolvedTheme}
-            />
-          </ThemeClassesProvider>
+          <ThemeClassesProvider theme={resolvedTheme}>{inner}</ThemeClassesProvider>
         ) : (
-          <SchemaVisualEditorInner
-            readOnly={readOnly}
-            tokenStyle={tokenStyle}
-            theme={resolvedTheme}
-          />
+          inner
         )}
       </PropertyExpandProvider>
     </EditorRenderersProvider>

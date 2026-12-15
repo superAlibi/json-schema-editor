@@ -254,7 +254,7 @@ import { TranslationProvider, resolveMessages, JsonSchemaEditor } from "@jse-edi
 | Prop | 默认 | 作用 |
 | --- | --- | --- |
 | `schema` | `{ type: "object", properties: {} }` | 受控数据 schema |
-| `rootType` | — | 受控根 schema 的 `EditorFieldType`（与 `schema` 协调；见 ADR-0006 / `docs/specs/root-type.md`）。宿主可用自有 UI 绑定；编辑器 toolbar **不**内置根 type 选择器 |
+| `rootType` | — | 受控根 schema 的 `EditorFieldType`（与 `schema` 协调；见 ADR-0006 / ADR-0009 / `docs/specs/root-type.md`）。可视化工具栏内置根 type 选择器；宿主仍可用自有 UI 绑定 |
 | `readOnly` | `false` | 只读 |
 | `showJsonEditor` | `true` | 右侧 JSON 源码面板 |
 | `showFullscreen` | `true` | 全屏切换 |

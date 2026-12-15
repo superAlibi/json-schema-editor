@@ -12,7 +12,6 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-react";
 import {
   type ComponentType,
   type CSSProperties,
@@ -45,8 +44,8 @@ export type JsonSchemaEditorProps = {
   schema?: JSONSchema;
   /**
    * Controlled root schema editor type (`EditorFieldType`).
-   * When set, the store root is converted to match (see ADR-0006).
-   * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
+   * When set, the store root is converted to match (see ADR-0006 / ADR-0009).
+   * The visual toolbar includes a root type picker; hosts may still bind their own UI.
    */
   rootType?: EditorFieldType;
   /**
@@ -158,34 +157,18 @@ const JsonSchemaEditorBody: FC<{
       style={tokenStyle}
       data-jse-root=""
     >
-      <div className={mergeThemeClass("jse-toolbar", theme.header)}>
-        <div className="jse-row-gap">
-          <span className="jse-title">{t.schemaEditorTitle}</span>
-          {readOnly ? <span className="jse-badge jse-badge-null">RO</span> : null}
-        </div>
-
-        {showFullscreen ? (
-          <button
-            type="button"
-            className="jse-btn jse-btn-ghost jse-btn-icon"
-            aria-label={t.schemaEditorToggleFullscreen}
-            onClick={() => setIsFullscreen(!isFullscreen)}
-          >
-            {isFullscreen ? (
-              <Minimize2 size={15} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={15} aria-hidden="true" />
-            )}
-          </button>
-        ) : null}
-      </div>
-
       <div
         ref={splitRef}
         className={`jse-split${showJsonEditor ? "" : " jse-split-single"}`}
         style={splitStyle}
       >
-        <SchemaVisualEditor readOnly={readOnly} />
+        <SchemaVisualEditor
+          readOnly={readOnly}
+          shellTitle={t.schemaEditorTitle}
+          showFullscreenToggle={showFullscreen}
+          fullscreen={isFullscreen}
+          onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+        />
         {showJsonEditor ? (
           <button
             type="button"

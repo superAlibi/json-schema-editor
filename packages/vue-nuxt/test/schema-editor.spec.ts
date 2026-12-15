@@ -156,6 +156,25 @@ describe("JsonSchemaEditor & SchemaVisualEditor", () => {
     expect((emitted?.[0]?.[0] as ObjectJSONSchema).required).toEqual(["active"]);
   });
 
+  it("merges shell title into the left visual toolbar and leaves JSON toolbar alone", async () => {
+    const wrapper = mount(JsonSchemaEditor, {
+      props: {
+        schema: { type: "object", properties: { a: { type: "string" } } },
+        showJsonEditor: true,
+      },
+    });
+    await nextTick();
+
+    expect(wrapper.find("[data-jse-visual-toolbar] [data-jse-shell-title]").exists()).toBe(true);
+    expect(wrapper.find("[data-jse-visual-toolbar] [data-jse-root-type-select]").exists()).toBe(
+      true,
+    );
+    // No second full-width shell toolbar above the split.
+    expect(wrapper.findAll("[data-jse-root] > .jse-toolbar").length).toBe(0);
+    expect(wrapper.find(".jse-json-panel .jse-toolbar").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it("switches root type from the visual toolbar type selector", async () => {
     const wrapper = mount(SchemaVisualEditor, {
       props: {

@@ -17,6 +17,7 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
+import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { type Component, computed, inject } from "vue";
 import { AddFieldButtonKey } from "../../chrome.ts";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
@@ -53,6 +54,15 @@ const props = withDefaults(
      * the visual root meta panel remains editable afterward.
      */
     description?: string;
+    /**
+     * Optional shell title shown in the visual toolbar (e.g. from `JsonSchemaEditor`).
+     * Merges the former outer editor header into the left visual toolbar only.
+     */
+    shellTitle?: string;
+    /** Show fullscreen toggle in the visual toolbar (driven by parent shell). */
+    showFullscreenToggle?: boolean;
+    /** Current fullscreen state for the shell toggle icon. */
+    fullscreen?: boolean;
     readOnly?: boolean;
     /**
      * Lowest-rank built-in entries. Theme packs pass their set; nested under
@@ -73,6 +83,9 @@ const props = withDefaults(
     rootType: undefined,
     title: undefined,
     description: undefined,
+    shellTitle: undefined,
+    showFullscreenToggle: false,
+    fullscreen: false,
     readOnly: false,
     defaultRenderers: () => [],
     enableEnumType: undefined,
@@ -85,6 +98,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   "update:schema": [schema: JSONSchema];
   "update:rootType": [rootType: EditorFieldType];
+  toggleFullscreen: [];
 }>();
 
 const t = useTranslation();
@@ -187,8 +201,10 @@ const handleRootTypeChange = (nextType: EditorFieldType) => {
 
 <template>
   <div :class="mergeThemeClass('jse-visual-panel', theme.panel)" :style="tokenStyle">
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
+    <div :class="mergeThemeClass('jse-toolbar', theme.header)" data-jse-visual-toolbar>
       <div class="jse-row-gap">
+        <span v-if="shellTitle" class="jse-title" data-jse-shell-title>{{ shellTitle }}</span>
+        <span v-if="shellTitle && readOnly" class="jse-badge jse-badge-null">RO</span>
         <TypeSelectField
           :read-only="readOnly"
           :path="[]"
@@ -201,11 +217,24 @@ const handleRootTypeChange = (nextType: EditorFieldType) => {
           t.visualEditorNoFieldsHint2
         }}</span>
       </div>
-      <component
-        :is="AddFieldButton"
-        v-if="AddFieldButton && !readOnly && isObjectRoot"
-        :path="[]"
-      />
+      <div class="jse-row-gap">
+        <component
+          :is="AddFieldButton"
+          v-if="AddFieldButton && !readOnly && isObjectRoot"
+          :path="[]"
+        />
+        <button
+          v-if="showFullscreenToggle"
+          type="button"
+          class="jse-btn jse-btn-ghost jse-btn-icon"
+          :aria-label="t.schemaEditorToggleFullscreen"
+          data-jse-fullscreen-toggle
+          @click="emit('toggleFullscreen')"
+        >
+          <Minimize2 v-if="fullscreen" :size="15" aria-hidden="true" />
+          <Maximize2 v-else :size="15" aria-hidden="true" />
+        </button>
+      </div>
     </div>
 
     <div class="jse-visual-body">

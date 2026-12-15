@@ -19,7 +19,8 @@ RFC 2119 keywords apply. Complements [ADR-0006](../adr/0006-root-schema-type-con
 6. Vue `JsonSchemaEditor` and standalone `SchemaVisualEditor` MUST accept optional `rootType?: EditorFieldType` and emit `update:rootType` whenever the committed root schema's derived type changes (including after `update:schema`).
 7. React `JsonSchemaEditor` and standalone `SchemaVisualEditor` MUST accept optional `rootType?: EditorFieldType` and call `onRootTypeChange` with the same semantics as Vue §6.
 8. When a controlled `rootType` prop is present, hosts MUST apply `resolveRootTypeControl` (or equivalent store `setRootType`) so the store schema matches that type before / alongside schema prop sync.
-9. `SchemaVisualEditor` MUST expose a root-type selector in the visual toolbar (`.jse-toolbar > .jse-row-gap`, replacing the static visual-mode title), wired through the `typeSelector` registry slot and `store.setRootType` (see [ADR-0009](../adr/0009-root-type-toolbar-selector.md)). External UI MAY still bind to `rootType` / events.
+9. `SchemaVisualEditor` MUST expose a root-type selector in the visual toolbar (`.jse-toolbar` / `[data-jse-visual-toolbar]`), wired through the `typeSelector` registry slot and `store.setRootType` (see [ADR-0009](../adr/0009-root-type-toolbar-selector.md)). External UI MAY still bind to `rootType` / events.
+10. When hosted inside `JsonSchemaEditor`, the left visual toolbar MUST also carry the shell title and optional fullscreen control (single row). The right JSON panel toolbar MUST remain independent.
 
 ## 3. Visual editing
 

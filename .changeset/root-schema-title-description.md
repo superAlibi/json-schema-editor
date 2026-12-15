@@ -7,4 +7,4 @@
 "@jse-editor/react-shadcn": minor
 ---
 
-Add an editable root title/description panel (optional `title`/`description` props as one-shot seeds), preserve title on type convert, and replace the visual toolbar label with a root-type selector.
+Add an editable root title/description panel (optional `title`/`description` props as one-shot seeds), preserve title on type convert, replace the visual toolbar label with a root-type selector, and merge shell title/fullscreen into that left visual toolbar (JSON panel header unchanged).

@@ -13,7 +13,6 @@ import {
   type EditorThemePreset,
   mergeThemePresets,
 } from "@jse-editor/ui-schema";
-import { Maximize2, Minimize2 } from "lucide-vue-next";
 import { type Component, computed, ref } from "vue";
 import { provideEditorRenderers } from "../../composables/useEditorRenderers.ts";
 import { providePropertyExpandState } from "../../composables/usePropertyExpand.ts";
@@ -29,8 +28,8 @@ const props = withDefaults(
     schema?: JSONSchema;
     /**
      * Controlled root schema editor type (`EditorFieldType`).
-     * When set, the store root is converted to match (see ADR-0006).
-     * Hosts may bind their own UI; the editor toolbar does not include a root type picker.
+     * When set, the store root is converted to match (see ADR-0006 / ADR-0009).
+     * The visual toolbar includes a root type picker; hosts may still bind their own UI.
      */
     rootType?: EditorFieldType;
     /**
@@ -197,31 +196,19 @@ const rootClasses = computed(() => {
 
 <template>
   <div :class="rootClasses" :style="tokenStyle" data-jse-root>
-    <div :class="mergeThemeClass('jse-toolbar', theme.header)">
-      <div class="jse-row-gap">
-        <span class="jse-title">{{ t.schemaEditorTitle }}</span>
-        <span v-if="readOnly" class="jse-badge jse-badge-null">RO</span>
-      </div>
-
-      <button
-        v-if="showFullscreen"
-        type="button"
-        class="jse-btn jse-btn-ghost jse-btn-icon"
-        :aria-label="t.schemaEditorToggleFullscreen"
-        @click="isFullscreen = !isFullscreen"
-      >
-        <Minimize2 v-if="isFullscreen" :size="15" aria-hidden="true" />
-        <Maximize2 v-else :size="15" aria-hidden="true" />
-      </button>
-    </div>
-
     <div
       ref="splitRef"
       class="jse-split"
       :class="{ 'jse-split-single': !showJsonEditor }"
       :style="splitStyle"
     >
-      <SchemaVisualEditor :read-only="readOnly" />
+      <SchemaVisualEditor
+        :read-only="readOnly"
+        :shell-title="t.schemaEditorTitle"
+        :show-fullscreen-toggle="showFullscreen"
+        :fullscreen="isFullscreen"
+        @toggle-fullscreen="isFullscreen = !isFullscreen"
+      />
       <button
         v-if="showJsonEditor"
         type="button"
